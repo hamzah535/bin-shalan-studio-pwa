@@ -189,6 +189,7 @@ input:focus,select:focus{border-color:var(--primary)}
         <button class="chip" data-chip="تعديل تصميم أو ألوان">🎨 تعديل تصميم أو ألوان</button>
         <button class="chip" data-chip="إصلاح خطأ في التطبيق">🛠️ إصلاح خطأ في التطبيق</button>
         <button class="chip" data-chip="تحسين التقارير والطباعة">🖨️ تحسين التقارير والطباعة</button>
+        <button class="chip" id="downloadSourceChip" type="button">📦 تحميل السورس كود (ZIP)</button>
       </div>
       <div class="composer">
         <textarea id="promptInput" rows="2" placeholder="اكتب التعديل أو الميزة المطلوبة هنا... (Ctrl+Enter للإرسال)" aria-label="نص الطلب"></textarea>
@@ -215,6 +216,7 @@ input:focus,select:focus{border-color:var(--primary)}
     <header><h2>🏗️ البناءات والالتزامات</h2><button class="btn icon-btn close-side" data-close="builds" aria-label="إغلاق">✕</button></header>
     <div class="body">
       <a class="btn success block" id="latestReleaseBtn" target="_blank" rel="noopener">⬇️ تحميل آخر APK (latest)</a>
+      <button class="btn block" id="downloadSourceBtn" style="margin-top:8px">📦 تحميل السورس كود كاملاً (ZIP)</button>
       <div class="actions">
         <button class="btn" id="refreshStatusBtn">🔄 تحديث الحالة</button>
         <button class="btn" id="dispatchBtn">▶️ تشغيل بناء APK يدوياً</button>
@@ -269,10 +271,15 @@ input:focus,select:focus{border-color:var(--primary)}
       </div>
       <div class="field">
         <label for="modelSelect">نموذج Gemini</label>
-        <select id="modelSelect">
-          <option value="gemini-2.5-pro" selected>gemini-2.5-pro (الأدق — افتراضي)</option>
-          <option value="gemini-2.5-flash">gemini-2.5-flash (الأسرع)</option>
-        </select>
+        <div class="input-row">
+          <select id="modelSelect">
+            <option value="gemini-3.8-flash" selected>gemini-3.8-flash (الأحدث — افتراضي)</option>
+            <option value="gemini-3.8-pro">gemini-3.8-pro (الأقوى للمهام المعقدة)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (سريع — بديل)</option>
+          </select>
+          <button class="btn small" type="button" id="refreshModelsBtn" title="جلب النماذج المتاحة لمفتاحك">🔄 جلب المتاح</button>
+        </div>
+        <div class="hint" id="modelsHint">يمكنك جلب قائمة النماذج المتاحة لمفتاحك مباشرة، وسينتقل الاستوديو تلقائياً لنموذج بديل إذا أوقفت Google أي نموذج قديم.</div>
       </div>
 
       <div class="section-title">روابط مباشرة لإنشاء المفاتيح</div>
@@ -308,7 +315,8 @@ var LS = {
   theme: 'binshalan_studio_theme_v1',
   mem: {}
 };
-var DEFAULTS = { geminiKey: '', githubToken: '', repo: 'hamzah535/bin-shalan-flutter', branch: 'main', model: 'gemini-2.5-pro', mode: 'auto' };
+var DEFAULTS = { geminiKey: '', githubToken: '', repo: 'hamzah535/bin-shalan-flutter', branch: 'main', model: 'gemini-3.8-flash', mode: 'auto' };
+var DEPRECATED_MODELS = { 'gemini-2.5-pro': 'gemini-3.8-flash', 'gemini-1.5-pro': 'gemini-3.8-flash', 'gemini-1.5-flash': 'gemini-3.8-flash' };
 var UPDATE_SERVICE_PATH = 'lib/core/services/app_update_service.dart';
 var PROTECTED_FILES = ['.github/workflows/build-apk.yml', 'android/key.properties'];
 var MAX_PLAN_FILES = 10;
@@ -656,6 +664,8 @@ function fillSettingsForm() {
   $('githubToken').value = settings.githubToken || '';
   $('repoInput').value = settings.repo || DEFAULTS.repo;
   $('branchInput').value = settings.branch || DEFAULTS.branch;
+  if (DEPRECATED_MODELS[settings.model]) { settings.model = DEPRECATED_MODELS[settings.model]; saveSettings(); }
+  ensureModelOption(settings.model || DEFAULTS.model);
   $('modelSelect').value = settings.model || DEFAULTS.model;
   $('storageNote').textContent = storageAvailable() ? 'التخزين المحلي (localStorage) متاح في هذا المتصفح.' : 'تنبيه: التخزين المحلي غير متاح (وضع تصفح خاص؟) — ستُحفظ الإعدادات مؤقتاً حتى إغلاق الصفحة فقط.';
 }
@@ -718,17 +728,86 @@ async function ghFileText(path, ref) {
   return '';
 }
 
+function ensureModelOption(id, label) {
+  var sel = $('modelSelect');
+  if (!sel || !id) return;
+  for (var i = 0; i < sel.options.length; i++) {
+    if (sel.options[i].value === id) return;
+  }
+  var opt = document.createElement('option');
+  opt.value = id;
+  opt.textContent = label || id;
+  sel.appendChild(opt);
+}
+async function fetchAvailableGeminiModels(silent) {
+  var hint = $('modelsHint');
+  if (!settings.geminiKey) {
+    if (!silent && hint) hint.textContent = 'أدخل مفتاح Gemini أولاً لجلب النماذج المتاحة.';
+    return [];
+  }
+  if (!silent && hint) hint.textContent = '⏳ جاري جلب النماذج المتاحة لمفتاحك...';
+  try {
+    var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', { headers: { 'x-goog-api-key': settings.geminiKey } });
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw new Error((data.error && data.error.message) || ('HTTP ' + res.status));
+    var list = (data.models || []).filter(function (m) {
+      var id = (m.name || '').replace(/^models\//, '');
+      var methods = m.supportedGenerationMethods || [];
+      return /^gemini-/.test(id) && methods.indexOf('generateContent') !== -1 && !/embedding|imagen|veo|tts|audio|robotics|computer-use|aqa/i.test(id) && !DEPRECATED_MODELS[id];
+    }).map(function (m) {
+      var id = m.name.replace(/^models\//, '');
+      return { id: id, label: id + (m.displayName ? ' — ' + m.displayName : '') };
+    });
+    // Sort newest/recommended first
+    list.sort(function (a, b) {
+      var score = function (id) {
+        if (id === 'gemini-3.8-flash') return 100;
+        if (id === 'gemini-3.8-pro') return 95;
+        if (/^gemini-3/.test(id)) return 80;
+        if (/^gemini-2\.5-flash$/.test(id)) return 70;
+        if (/^gemini-2\.5/.test(id)) return 60;
+        return 10;
+      };
+      return score(b.id) - score(a.id) || a.id.localeCompare(b.id);
+    });
+    if (list.length) {
+      var sel = $('modelSelect');
+      var cur = settings.model || DEFAULTS.model;
+      sel.innerHTML = '';
+      list.forEach(function (it) { ensureModelOption(it.id, it.label); });
+      var hasCur = list.some(function (it) { return it.id === cur; });
+      settings.model = hasCur ? cur : list[0].id;
+      sel.value = settings.model;
+      saveSettings();
+      updateWelcomeKeys();
+      if (!silent && hint) hint.textContent = '✅ تم جلب ' + list.length + ' نموذجاً متاحاً لمفتاحك (المحدد: ' + settings.model + ').';
+    }
+    return list.map(function (it) { return it.id; });
+  } catch (e) {
+    if (!silent && hint) hint.textContent = 'تعذّر جلب القائمة: ' + e.message;
+    return [];
+  }
+}
 async function geminiGenerate(opts) {
   if (!settings.geminiKey) throw new Error('لم يتم إدخال مفتاح Gemini API. افتح الإعدادات وأدخله.');
+  if (DEPRECATED_MODELS[settings.model]) {
+    settings.model = DEPRECATED_MODELS[settings.model];
+    ensureModelOption(settings.model);
+    if ($('modelSelect')) $('modelSelect').value = settings.model;
+    saveSettings();
+    updateWelcomeKeys();
+  }
+  var triedModels = {};
   var model = settings.model || DEFAULTS.model;
-  var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
   var body = {
     systemInstruction: { parts: [{ text: opts.system }] },
     contents: opts.contents,
     generationConfig: { responseMimeType: 'application/json', temperature: opts.temperature == null ? 0.2 : opts.temperature, maxOutputTokens: 65536 }
   };
   var lastErr = null;
-  for (var attempt = 0; attempt < 3; attempt++) {
+  for (var attempt = 0; attempt < 4; attempt++) {
+    triedModels[model] = true;
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
     var res;
     try {
       res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': settings.geminiKey }, body: JSON.stringify(body) });
@@ -736,9 +815,30 @@ async function geminiGenerate(opts) {
     var text = await res.text();
     var data = null; try { data = JSON.parse(text); } catch (e) {}
     if (res.status === 429 || res.status >= 500) { lastErr = new Error('خدمة Gemini مشغولة أو تجاوزت الحد (' + res.status + '). ' + (data && data.error && data.error.message ? data.error.message : '')); await sleep(3000 * (attempt + 1)); continue; }
+    if (res.status === 404) {
+      var m404 = data && data.error && data.error.message ? data.error.message : '';
+      var suggested = (m404.match(/models\/(gemini-[a-z0-9._-]+)/i) || [])[1];
+      var nextModel = (suggested && !triedModels[suggested]) ? suggested : null;
+      if (!nextModel) {
+        var avail = await fetchAvailableGeminiModels(true);
+        var fallbacks = [DEFAULTS.model, 'gemini-3.8-flash', 'gemini-2.5-flash'].concat(avail);
+        for (var fi = 0; fi < fallbacks.length; fi++) {
+          if (fallbacks[fi] && !triedModels[fallbacks[fi]]) { nextModel = fallbacks[fi]; break; }
+        }
+      }
+      if (nextModel) {
+        model = nextModel;
+        settings.model = nextModel;
+        ensureModelOption(nextModel);
+        if ($('modelSelect')) $('modelSelect').value = nextModel;
+        saveSettings();
+        updateWelcomeKeys();
+        continue;
+      }
+    }
     if (!res.ok) {
       var m = data && data.error && data.error.message ? data.error.message : text.slice(0, 300);
-      var ar = (res.status === 400 && /API key/i.test(m)) || res.status === 401 || res.status === 403 ? 'مفتاح Gemini غير صالح أو غير مفعّل.' : res.status === 404 ? 'النموذج «' + model + '» غير متاح لهذا المفتاح — جرّب النموذج الآخر من الإعدادات.' : '';
+      var ar = (res.status === 400 && /API key/i.test(m)) || res.status === 401 || res.status === 403 ? 'مفتاح Gemini غير صالح أو غير مفعّل.' : res.status === 404 ? 'النموذج «' + model + '» غير متاح لهذا المفتاح — اضغط «جلب المتاح» في الإعدادات.' : '';
       throw new Error('خطأ Gemini (' + res.status + ') ' + ar + (m ? ' — ' + m : ''));
     }
     var cand = data && data.candidates && data.candidates[0];
@@ -759,13 +859,18 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 /* ---------------------------- connection tests ---------------------------- */
 async function testGemini() {
   readSettingsForm();
-  var el = $('geminiTestResult'); el.className = 'test-result'; el.textContent = '⏳ جاري الاختبار...';
+  var el = $('geminiTestResult'); el.className = 'test-result'; el.textContent = '⏳ جاري اختبار التوليد الفعلي...';
   try {
     if (!settings.geminiKey) throw new Error('أدخل المفتاح أولاً.');
-    var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(settings.model), { headers: { 'x-goog-api-key': settings.geminiKey } });
+    await fetchAvailableGeminiModels(false);
+    var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(settings.model) + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': settings.geminiKey },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Reply with OK' }] }], generationConfig: { maxOutputTokens: 8 } })
+    });
     var data = await res.json().catch(function () { return {}; });
     if (!res.ok) throw new Error('(' + res.status + ') ' + (data.error && data.error.message ? data.error.message : 'فشل'));
-    el.className = 'test-result ok'; el.textContent = '✅ الاتصال ناجح — النموذج متاح: ' + (data.displayName || settings.model);
+    el.className = 'test-result ok'; el.textContent = '✅ الاتصال والتوليد ناجحان — النموذج النشط: ' + settings.model;
   } catch (e) { el.className = 'test-result err'; el.textContent = '❌ ' + e.message; }
 }
 async function testGithub() {
@@ -829,6 +934,9 @@ function renderJob(m) {
       var ic = s.state === 'done' ? '✅' : s.state === 'error' ? '❌' : s.state === 'warn' ? '⚠️' : '⏳';
       return '<li><span class="ic">' + ic + '</span><span>' + esc(s.text) + '</span></li>';
     }).join('') + '</ul>';
+  }
+  if (j.zipReady) {
+    h += '<div class="alert ok" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px"><span>📦 <strong>' + esc(j.zipReady.name) + '</strong> (' + j.zipReady.count + ' ملفاً — ' + esc(j.zipReady.sizeMb) + ' MB)</span><button class="btn success small" data-download-zip="1">⬇️ تحميل الملف مرة أخرى</button></div>';
   }
   if (j.phase === 'error') h += '<div class="alert err">❌ ' + esc(j.error || 'حدث خطأ').replace(/\n/g, '<br>') + '</div>';
   if (j.phase === 'answer' || j.phase === 'preview' || j.phase === 'committed' || j.phase === 'discarded') {
@@ -1037,12 +1145,202 @@ function ensureKeys() {
   return true;
 }
 
+
+/* ---------------------------- Source Code ZIP Bundler ---------------------------- */
+var _crcTable = null;
+function crc32Bytes(bytes) {
+  if (!_crcTable) {
+    _crcTable = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      _crcTable[n] = c >>> 0;
+    }
+  }
+  var crc = 0xFFFFFFFF;
+  for (var i = 0; i < bytes.length; i++) crc = _crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function base64ToUint8(b64) {
+  var clean = String(b64 || "").replace(/\s+/g, "");
+  var bin = atob(clean);
+  var out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function buildZipBlob(entries) {
+  var enc = new TextEncoder();
+  var now = new Date();
+  var dosTime = ((now.getHours() & 0x1f) << 11) | ((now.getMinutes() & 0x3f) << 5) | ((now.getSeconds() >> 1) & 0x1f);
+  var dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7f) << 9) | (((now.getMonth() + 1) & 0x0f) << 5) | (now.getDate() & 0x1f);
+  var localParts = [];
+  var centralParts = [];
+  var offset = 0;
+  for (var i = 0; i < entries.length; i++) {
+    var nameBytes = enc.encode(entries[i].name);
+    var data = entries[i].data;
+    var crc = crc32Bytes(data);
+    var lh = new Uint8Array(30 + nameBytes.length);
+    var lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, dosTime, true);
+    lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, data.length, true);
+    lv.setUint32(22, data.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+    localParts.push(lh, data);
+
+    var ch = new Uint8Array(46 + nameBytes.length);
+    var cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, dosTime, true);
+    cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, data.length, true);
+    cv.setUint32(24, data.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    centralParts.push(ch);
+    offset += lh.length + data.length;
+  }
+  var centralSize = 0;
+  for (var j = 0; j < centralParts.length; j++) centralSize += centralParts[j].length;
+  var eocd = new Uint8Array(22);
+  var ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+  return new Blob(localParts.concat(centralParts, [eocd]), { type: "application/zip" });
+}
+function isSourceZipRequest(text) {
+  var t = String(text || "").trim();
+  if (!t) return false;
+  var asksZip = /(سورس|المصدر|الشيفرة|source\s*code|ملفات\s*التطبيق|ملف\s*مضغوط|مضغوط|\bzip\b|كود\s*التطبيق)/i.test(t);
+  var asksEdit = /(عدل|عدّل|تعديل|اضف|أضف|إضافة|غير|غيّر|تغيير|اصلاح|إصلاح|صلح|احذف|حذف|طور|طوّر|تطوير|اربط|ميزة|شاشة|زر|خطأ|مشكلة|\bfix\b|\badd\b|\bedit\b|\bchange\b)/i.test(t);
+  return asksZip && !asksEdit;
+}
+var lastZipUrl = null;
+var lastZipName = null;
+function triggerBlobDownload(url, filename) {
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { try { a.remove(); } catch (e) {} }, 1500);
+}
+async function downloadSourceZip(opts) {
+  opts = opts || {};
+  if (busy) { toast("هناك عملية قيد التنفيذ حالياً"); return; }
+  if (!settings.githubToken) {
+    addMsg({ role: "assistant", kind: "error", text: "يلزم إدخال رمز GitHub أولاً من ⚙️ الإعدادات لتحميل السورس كود من المستودع الخاص." });
+    openSettings();
+    return;
+  }
+  closeBuilds();
+  if (!opts.silentUser) addMsg({ role: "user", text: "📦 تحميل السورس كود وجميع ملفات التطبيق في ملف مضغوط (ZIP)" });
+  var m = addMsg({ role: "assistant", kind: "job", job: { phase: "running", steps: [], request: "source-zip", mode: "zip" } });
+  setBusy(true);
+  try {
+    var r = repoParts();
+    jobStep(m, "الخطوة 1: قراءة أحدث شجرة ملفات من المستودع " + r.full + " (" + settings.branch + ")...");
+    var ref = await gh("/repos/" + r.full + "/git/ref/heads/" + encodeURIComponent(settings.branch));
+    var headSha = ref.object.sha;
+    var commit = await gh("/repos/" + r.full + "/git/commits/" + headSha);
+    var treeRes = await gh("/repos/" + r.full + "/git/trees/" + commit.tree.sha + "?recursive=1");
+    checkAbort();
+    var secretRe = /(^|\/)(\.env(\..*)?|key\.properties|.*\.(jks|keystore)|firestore_backup.*\.json)$/i;
+    var blobs = (treeRes.tree || []).filter(function (item) {
+      return item.type === "blob" && !secretRe.test(item.path);
+    });
+    jobStep(m, "تم العثور على " + blobs.length + " ملفاً في الالتزام " + headSha.slice(0, 7) + " (مع استبعاد أي مفاتيح سرية).", "done");
+
+    var stepIdx = m.job.steps.length;
+    jobStep(m, "الخطوة 2: جاري تنزيل وتجميع الملفات (0 / " + blobs.length + ")...");
+    var entries = new Array(blobs.length);
+    var completed = 0;
+    var nextIdx = 0;
+    var CONCURRENCY = 10;
+    async function worker() {
+      while (nextIdx < blobs.length) {
+        checkAbort();
+        var i = nextIdx++;
+        var item = blobs[i];
+        var blobData = await gh("/repos/" + r.full + "/git/blobs/" + item.sha);
+        var bytes = blobData.encoding === "base64" ? base64ToUint8(blobData.content || "") : new TextEncoder().encode(blobData.content || "");
+        entries[i] = { name: r.repo + "/" + item.path, data: bytes };
+        completed++;
+        if (completed % 12 === 0 || completed === blobs.length) {
+          m.job.steps[stepIdx].text = "الخطوة 2: جاري تنزيل وتجميع الملفات (" + completed + " / " + blobs.length + ")...";
+          renderChat();
+        }
+      }
+    }
+    var workers = [];
+    for (var w = 0; w < Math.min(CONCURRENCY, blobs.length); w++) workers.push(worker());
+    await Promise.all(workers);
+    m.job.steps[stepIdx].state = "done";
+
+    jobStep(m, "الخطوة 3: إنشاء ملف ZIP القياسي وتجهيز التحميل...");
+    var pubEntry = entries.find(function (e) { return e && e.name.endsWith("/pubspec.yaml"); });
+    var verTag = "";
+    if (pubEntry) {
+      try {
+        var pv = parsePubspecVersion(new TextDecoder().decode(pubEntry.data));
+        if (pv) verTag = "-v" + pv.major + "." + pv.minor + "." + pv.patch + "-b" + pv.build;
+      } catch (e) {}
+    }
+    var zipBlob = buildZipBlob(entries.filter(Boolean));
+    var sizeMb = (zipBlob.size / (1024 * 1024)).toFixed(2);
+    if (lastZipUrl) { try { URL.revokeObjectURL(lastZipUrl); } catch (e) {} }
+    lastZipUrl = URL.createObjectURL(zipBlob);
+    lastZipName = r.repo + verTag + "-" + headSha.slice(0, 7) + ".zip";
+    m.job.phase = "done";
+    m.job.zipReady = { name: lastZipName, count: entries.length, sizeMb: sizeMb, sha: headSha.slice(0, 7) };
+    jobStep(m, "✅ تم تجميع " + entries.length + " ملفاً (" + sizeMb + " MB) في الملف " + lastZipName + " وبدأ التحميل تلقائياً.", "done");
+    saveChat();
+    renderChat();
+    triggerBlobDownload(lastZipUrl, lastZipName);
+    toast("✅ بدأ تحميل " + lastZipName);
+  } catch (e) {
+    m.job.phase = e && e.aborted ? "aborted" : "error";
+    m.job.error = e && e.message ? e.message : String(e);
+    jobStep(m, m.job.error, "err");
+    saveChat();
+    renderChat();
+  } finally {
+    setBusy(false);
+  }
+}
+
 async function runRequest(request, opts) {
   opts = opts || {};
   if (busy) { toast('هناك عملية قيد التنفيذ حالياً'); return; }
   request = String(request || '').trim();
   if (!request) return;
   if (!opts.silentUser) addMsg({ role: 'user', text: request });
+  if (isSourceZipRequest(request)) { return downloadSourceZip({ silentUser: true }); }
   if (!ensureKeys()) return;
   var mode = opts.mode || settings.mode || 'auto';
   var m = addMsg({ role: 'assistant', kind: 'job', job: { phase: 'running', steps: [], request: request, mode: mode } });
@@ -1314,6 +1612,8 @@ function initEvents() {
     $('settingsSaved').className = 'test-result ok'; $('settingsSaved').textContent = 'تم حذف المفاتيح من هذا الجهاز.';
   });
   $('testGeminiBtn').addEventListener('click', testGemini);
+  if ($('refreshModelsBtn')) $('refreshModelsBtn').addEventListener('click', function () { readSettingsForm(); fetchAvailableGeminiModels(false); });
+  if (DEPRECATED_MODELS[settings.model]) { settings.model = DEPRECATED_MODELS[settings.model]; saveSettings(); }
   $('testGithubBtn').addEventListener('click', testGithub);
   ['repoInput', 'branchInput', 'modelSelect'].forEach(function (id) { $(id).addEventListener('change', readSettingsForm); });
 
@@ -1322,7 +1622,7 @@ function initEvents() {
   $('stopBtn').addEventListener('click', function () { abortRequested = true; toast('سيتم الإيقاف بعد انتهاء الخطوة الحالية'); });
   $('modeAuto').addEventListener('click', function () { applyMode('auto'); });
   $('modePreview').addEventListener('click', function () { applyMode('preview'); });
-  document.querySelectorAll('.chip').forEach(function (c) {
+  document.querySelectorAll('.chip[data-chip]').forEach(function (c) {
     c.addEventListener('click', function () {
       var ta = $('promptInput');
       var label = c.dataset.chip;
@@ -1336,6 +1636,8 @@ function initEvents() {
   $('clearChatBtn').addEventListener('click', clearChat);
   $('refreshStatusBtn').addEventListener('click', refreshBuildsPanel);
   $('dispatchBtn').addEventListener('click', dispatchBuild);
+  if ($('downloadSourceChip')) $('downloadSourceChip').addEventListener('click', function () { downloadSourceZip(); });
+  if ($('downloadSourceBtn')) $('downloadSourceBtn').addEventListener('click', function () { downloadSourceZip(); });
 
   document.body.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('button') : null;
@@ -1356,6 +1658,7 @@ function initEvents() {
     if (t.dataset.stopPoll) stopPolling(t.dataset.stopPoll);
     if (t.dataset.resumePoll) startPolling(t.dataset.resumePoll);
     if (t.dataset.fixBuild) fixFailedBuild(t.dataset.fixBuild);
+    if (t.dataset.downloadZip) { if (lastZipUrl && lastZipName) triggerBlobDownload(lastZipUrl, lastZipName); else downloadSourceZip(); }
   });
 }
 
