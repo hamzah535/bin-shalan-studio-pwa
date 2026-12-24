@@ -190,6 +190,7 @@ input:focus,select:focus{border-color:var(--primary)}
         <button class="chip" data-chip="إصلاح خطأ في التطبيق">🛠️ إصلاح خطأ في التطبيق</button>
         <button class="chip" data-chip="تحسين التقارير والطباعة">🖨️ تحسين التقارير والطباعة</button>
         <button class="chip" id="downloadSourceChip" type="button">📦 تحميل السورس كود (ZIP)</button>
+        <button class="chip" id="rollbackLastChip" type="button">↩️ التراجع عن آخر تعديل</button>
       </div>
       <div class="composer">
         <textarea id="promptInput" rows="2" placeholder="اكتب التعديل أو الميزة المطلوبة هنا... (Ctrl+Enter للإرسال)" aria-label="نص الطلب"></textarea>
@@ -217,6 +218,7 @@ input:focus,select:focus{border-color:var(--primary)}
     <div class="body">
       <a class="btn success block" id="latestReleaseBtn" target="_blank" rel="noopener">⬇️ تحميل آخر APK (latest)</a>
       <button class="btn block" id="downloadSourceBtn" style="margin-top:8px">📦 تحميل السورس كود كاملاً (ZIP)</button>
+      <button class="btn danger block" id="rollbackLastBtn" style="margin-top:8px">↩️ التراجع عن آخر تعديل وبناء APK</button>
       <div class="actions">
         <button class="btn" id="refreshStatusBtn">🔄 تحديث الحالة</button>
         <button class="btn" id="dispatchBtn">▶️ تشغيل بناء APK يدوياً</button>
@@ -319,7 +321,7 @@ var DEFAULTS = { geminiKey: '', githubToken: '', repo: 'hamzah535/bin-shalan-flu
 var DEPRECATED_MODELS = { 'gemini-2.5-pro': 'gemini-3.8-flash', 'gemini-1.5-pro': 'gemini-3.8-flash', 'gemini-1.5-flash': 'gemini-3.8-flash' };
 var UPDATE_SERVICE_PATH = 'lib/core/services/app_update_service.dart';
 var PROTECTED_FILES = ['.github/workflows/build-apk.yml', 'android/key.properties'];
-var MAX_PLAN_FILES = 10;
+var MAX_PLAN_FILES = 6;
 var MAX_FILE_CHARS = 260000;
 var POLL_MS = 15000;
 var POLL_MAX_MS = 45 * 60 * 1000;
@@ -847,8 +849,24 @@ async function geminiGenerate(opts) {
       throw new Error('لم تُرجع Gemini أي نتيجة' + (pf ? ' (السبب: ' + pf + ')' : '') + '.');
     }
     var parts = (cand.content && cand.content.parts) || [];
-    var out = parts.filter(function (p) { return typeof p.text === 'string' && !p.thought; }).map(function (p) { return p.text; }).join('');
-    if (!out) throw new Error('استجابة Gemini فارغة' + (cand.finishReason ? ' (' + cand.finishReason + ')' : '') + '.');
+    var out = parts.filter(function (p) { return typeof p.text === 'string' && !p.thought; }).map(function (p) { return p.text; }).join('').trim();
+    if (!out) {
+      // Gemini 3.x occasionally returns empty text with finishReason=STOP under forced JSON mimeType on large code prompts.
+      // Retry without responseMimeType (our JSON extractor handles fenced JSON cleanly).
+      if (body.generationConfig && body.generationConfig.responseMimeType) {
+        delete body.generationConfig.responseMimeType;
+        body.generationConfig.temperature = 0.1;
+        lastErr = new Error('استجابة Gemini فارغة (' + (cand.finishReason || 'EMPTY') + ')');
+        await sleep(1000);
+        continue;
+      }
+      if (attempt < 3) {
+        lastErr = new Error('استجابة Gemini فارغة (' + (cand.finishReason || 'EMPTY') + ')');
+        await sleep(1500);
+        continue;
+      }
+      throw new Error('استجابة Gemini فارغة' + (cand.finishReason ? ' (' + cand.finishReason + ')' : '') + '. جرّب تقسيم الطلب إلى خطوة أصغر.');
+    }
     if (cand.finishReason === 'MAX_TOKENS') throw new Error('تجاوزت استجابة Gemini الحد الأقصى للطول. جرّب تقسيم الطلب إلى تعديلات أصغر أو استخدم وضع المعاينة.');
     return out;
   }
@@ -976,7 +994,7 @@ function renderJob(m) {
       h += '<div class="actions"><button class="btn small" data-stop-poll="' + m.id + '">■ إيقاف المتابعة</button></div>';
     } else if (b.state === 'success') {
       h += '<div class="status-line"><span>✅</span><strong>اكتمل بناء وتوقيع ملف APK بنجاح' + (b.runNumber ? ' (البناء #' + b.runNumber + ')' : '') + '</strong></div>';
-      h += '<a class="download-btn" href="' + esc(releaseUrl()) + '" target="_blank" rel="noopener">⬇️ تحميل وتثبيت التحديث المباشر (app-release.apk)</a>';
+      h += '<a class="download-btn" href="' + esc(releaseUrl()) + '" target="_blank" rel="noopener">⬇️ تحميل وتثبيت التحديث المباشر (app-release.apk)</a>' + (c.baseCommitSha ? '<div class="actions" style="margin-top:8px"><button class="btn danger small" data-rollback-sha="' + esc(c.baseCommitSha) + '">↩️ التراجع عن هذا التعديل واستعادة النسخة السابقة (' + esc(String(c.baseCommitSha).slice(0, 7)) + ')</button></div>' : '') + '';
       h += '<div class="hint" style="text-align:center">يتثبّت مباشرة فوق النسخة السابقة دون حذف التطبيق ودون فقدان بياناتك.</div>';
     } else if (b.state === 'failure') {
       h += '<div class="alert err"><strong>❌ فشل بناء ملف APK' + (b.runNumber ? ' (البناء #' + b.runNumber + ')' : '') + '</strong>' + (b.conclusion && b.conclusion !== 'failure' ? ' — ' + esc(b.conclusion) : '') + '</div>';
@@ -1334,6 +1352,115 @@ async function downloadSourceZip(opts) {
   }
 }
 
+
+/* ---------------------------- Rollback / Revert to Previous Version ---------------------------- */
+function isRollbackRequest(text) {
+  var t = String(text || "").trim();
+  if (!t) return false;
+  return /(تراجع|الرجوع|ارجع|أرجع|استعادة|استرجاع|الغاء|إلغاء).*(التعديل|التحديث|النسخة السابقة|الاصدار السابق|الإصدار السابق|آخر تعديل|اخر تعديل|آخر تحديث|اخر تحديث)|\b(revert|rollback|undo last)\b/i.test(t);
+}
+async function rollbackToCommit(targetSha, opts) {
+  opts = opts || {};
+  if (busy) { toast("هناك عملية قيد التنفيذ حالياً"); return; }
+  if (!settings.githubToken) {
+    addMsg({ role: "assistant", kind: "error", text: "يلزم إدخال رمز GitHub أولاً من ⚙️ الإعدادات للتراجع عن التعديل." });
+    openSettings();
+    return;
+  }
+  closeBuilds();
+  var r = repoParts();
+  var branch = settings.branch || "main";
+  try {
+    var commits = await gh("/repos/" + r.full + "/commits?sha=" + encodeURIComponent(branch) + "&per_page=10");
+    if (!commits || !commits.length) throw new Error("لا توجد التزامات في الفرع الحالي.");
+    var head = commits[0];
+    var target = null;
+    if (targetSha) {
+      target = commits.find(function (c) { return c.sha === targetSha || c.sha.indexOf(targetSha) === 0; }) || { sha: targetSha, commit: { message: "الالتزام " + String(targetSha).slice(0, 7) } };
+    } else {
+      if (commits.length < 2) throw new Error("لا يوجد التزام سابق للتراجع إليه.");
+      target = commits[1];
+    }
+    if (target.sha === head.sha) {
+      toast("هذه النسخة هي النسخة الحالية بالفعل.");
+      return;
+    }
+    var headTitle = ((head.commit && head.commit.message) || "").split("\n")[0].slice(0, 70);
+    var targetTitle = ((target.commit && target.commit.message) || "").split("\n")[0].slice(0, 70);
+    var confirmMsg = "هل تريد استعادة النسخة السابقة (" + target.sha.slice(0, 7) + ": " + targetTitle + ") والتراجع عن التعديل الحالي (" + head.sha.slice(0, 7) + ": " + headTitle + ")؟\n\nسيتم رفع رقم البناء تلقائياً (+1) ليتثبت APK النسخة السابقة مباشرة فوق التطبيق الحالي بدون حذفه.";
+    if (!window.confirm(confirmMsg)) return;
+
+    if (!opts.silentUser) addMsg({ role: "user", text: "↩️ التراجع عن التعديل الحالي واستعادة النسخة (" + target.sha.slice(0, 7) + ") وبناء APK" });
+    var m = addMsg({ role: "assistant", kind: "job", job: { phase: "running", steps: [], request: "rollback:" + target.sha.slice(0, 7), mode: "auto" } });
+    setBusy(true);
+    try {
+      jobStep(m, "الخطوة 1: قراءة شجرة النسخة المستهدفة (" + target.sha.slice(0, 7) + ") ورقم الإصدار الحالي...");
+      var headCommit = await gh("/repos/" + r.full + "/git/commits/" + head.sha);
+      var targetCommit = await gh("/repos/" + r.full + "/git/commits/" + target.sha);
+      var curPubspec = await ghFileText("pubspec.yaml", head.sha);
+      var targetPubspec = await ghFileText("pubspec.yaml", target.sha);
+      var targetUpdateSvc = await ghFileText(UPDATE_SERVICE_PATH, target.sha);
+      checkAbort();
+
+      // Compute next build number strictly higher than current HEAD so Android allows direct install over unwanted version
+      var curVer = parsePubspecVersion(curPubspec || "");
+      var nextVer = curVer ? bumpVersion(curVer) : null;
+      var changes = [];
+      if (targetPubspec && nextVer) {
+        var patchedPub = setPubspecVersion(targetPubspec, nextVer.full);
+        changes.push({ path: "pubspec.yaml", action: "upsert", content: patchedPub, auto: true });
+      }
+      if (targetUpdateSvc && nextVer) {
+        var patchedSvc = setUpdateServiceVersion(targetUpdateSvc, nextVer.name, nextVer.build);
+        if (patchedSvc !== targetUpdateSvc) {
+          changes.push({ path: UPDATE_SERVICE_PATH, action: "upsert", content: patchedSvc, auto: true });
+        }
+      }
+      jobStep(m, "تم تجهيز استعادة كل ملفات الالتزام " + target.sha.slice(0, 7) + (nextVer ? " مع رفع رقم البناء إلى " + nextVer.full + " لضمان التثبيت المباشر على الأندرويد." : "."), "done");
+
+      jobStep(m, "الخطوة 2: إنشاء التزام الاستعادة ورفعه إلى GitHub...");
+      var treeSha = targetCommit.tree.sha;
+      if (changes.length) {
+        var blobShas = {};
+        for (var i = 0; i < changes.length; i++) {
+          var blob = await gh("/repos/" + r.full + "/git/blobs", { method: "POST", body: buildBlobPayload(changes[i].content) });
+          blobShas[changes[i].path] = blob.sha;
+        }
+        var newTree = await gh("/repos/" + r.full + "/git/trees", { method: "POST", body: buildTreePayload(treeSha, changes, blobShas) });
+        treeSha = newTree.sha;
+      }
+      var commitMsg = "revert: استعادة النسخة " + target.sha.slice(0, 7) + (nextVer ? " (v" + nextVer.name + "+" + nextVer.build + ")" : "") + "\n\nRolled back from " + head.sha.slice(0, 7) + " to " + target.sha.slice(0, 7) + " via Bin Shalan Studio PWA.";
+      var newCommit = await gh("/repos/" + r.full + "/git/commits", { method: "POST", body: buildCommitPayload(commitMsg, treeSha, head.sha) });
+      await gh("/repos/" + r.full + "/git/refs/heads/" + encodeURIComponent(branch), { method: "PATCH", body: buildRefPayload(newCommit.sha) });
+      jobFinishSteps(m, "done");
+
+      m.job.phase = "committed";
+      m.job.summaryAr = "تم التراجع بنجاح واستعادة كافة ملفات التطبيق إلى النسخة " + target.sha.slice(0, 7) + " (" + targetTitle + "). يجري الآن بناء APK جديد لتثبيته مباشرة فوق النسخة غير المرغوبة.";
+      m.job.commit = {
+        sha: newCommit.sha,
+        baseCommitSha: head.sha,
+        url: "https://github.com/" + r.full + "/commit/" + newCommit.sha,
+        changes: changes,
+        version: curVer && nextVer ? { from: curVer.major + '.' + curVer.minor + '.' + curVer.patch + '+' + curVer.build, to: nextVer.full, name: nextVer.name, build: nextVer.build } : null,
+        at: Date.now()
+      };
+      m.job.build = { state: "waiting", startedAt: Date.now() };
+      saveChat(); renderChat(); scrollBottom();
+      startPolling(m.id);
+      refreshBuildsPanel();
+    } catch (e) {
+      jobFinishSteps(m, e && e.aborted ? "warn" : "error");
+      m.job.phase = "error";
+      m.job.error = "فشل التراجع: " + (e && e.message ? e.message : String(e));
+      saveChat(); renderChat();
+    } finally {
+      setBusy(false);
+    }
+  } catch (e) {
+    addMsg({ role: "assistant", kind: "error", text: "تعذّر التراجع: " + (e && e.message ? e.message : String(e)) });
+  }
+}
+
 async function runRequest(request, opts) {
   opts = opts || {};
   if (busy) { toast('هناك عملية قيد التنفيذ حالياً'); return; }
@@ -1341,6 +1468,7 @@ async function runRequest(request, opts) {
   if (!request) return;
   if (!opts.silentUser) addMsg({ role: 'user', text: request });
   if (isSourceZipRequest(request)) { return downloadSourceZip({ silentUser: true }); }
+  if (isRollbackRequest(request)) { return rollbackToCommit(null, { silentUser: true }); }
   if (!ensureKeys()) return;
   var mode = opts.mode || settings.mode || 'auto';
   var m = addMsg({ role: 'assistant', kind: 'job', job: { phase: 'running', steps: [], request: request, mode: mode } });
@@ -1417,7 +1545,7 @@ async function commitJob(m) {
     msg += '\n\nRequested via Bin Shalan local AI studio.\nRequest: ' + String(j.request || '').slice(0, 500);
     var commit = await atomicCommit(j.changes, msg);
     j.phase = 'committed';
-    j.commit = { sha: commit.sha, url: commit.url, changes: j.changes, version: j.version, at: Date.now() };
+    j.commit = { sha: commit.sha, baseCommitSha: commit.baseCommitSha, url: commit.url, changes: j.changes, version: j.version, at: Date.now() };
     j.build = { state: 'waiting', startedAt: Date.now() };
     saveChat(); renderChat(); scrollBottom();
     startPolling(m.id);
@@ -1534,9 +1662,13 @@ async function refreshBuildsPanel() {
     ]);
     var runs = ((res[0] && res[0].workflow_runs) || []).filter(function (x) { return !x.path || x.path.indexOf('build-apk.yml') >= 0; }).slice(0, 5);
     $('runsList').innerHTML = runs.length ? runs.map(function (x) {
+      var isOk = x.conclusion === 'success';
+      var actionsHtml = '<div class="actions" style="margin-top:6px">' +
+        (isOk ? '<a class="btn small" href="' + esc(x.html_url) + '#artifacts" target="_blank" rel="noopener">⬇️ تحميل APK لهذه النسخة</a>' : '') +
+        '<button class="btn small" data-rollback-sha="' + esc(x.head_sha) + '">↩️ استعادة هذه النسخة</button></div>';
       return '<div class="run-card"><div class="row"><strong>البناء #' + x.run_number + '</strong>' + runPill(x) + '</div>' +
         '<div class="row"><span class="hint" style="overflow-wrap:anywhere">' + esc((x.display_title || x.head_commit && x.head_commit.message || '').split('\n')[0].slice(0, 80)) + '</span></div>' +
-        '<div class="row"><span class="hint"><code>' + esc(String(x.head_sha).slice(0, 7)) + '</code> · ' + esc(fmtTime(x.created_at)) + '</span><a href="' + esc(x.html_url) + '" target="_blank" rel="noopener">التفاصيل</a></div></div>';
+        '<div class="row"><span class="hint"><code>' + esc(String(x.head_sha).slice(0, 7)) + '</code> · ' + esc(fmtTime(x.created_at)) + '</span><a href="' + esc(x.html_url) + '" target="_blank" rel="noopener">التفاصيل</a></div>' + actionsHtml + '</div>';
     }).join('') : '<div class="hint">لا توجد عمليات بناء.</div>';
     var commits = res[1] || [];
     $('commitsList').innerHTML = commits.length ? commits.map(function (c) {
@@ -1638,6 +1770,8 @@ function initEvents() {
   $('dispatchBtn').addEventListener('click', dispatchBuild);
   if ($('downloadSourceChip')) $('downloadSourceChip').addEventListener('click', function () { downloadSourceZip(); });
   if ($('downloadSourceBtn')) $('downloadSourceBtn').addEventListener('click', function () { downloadSourceZip(); });
+  if ($('rollbackLastChip')) $('rollbackLastChip').addEventListener('click', function () { rollbackToCommit(null); });
+  if ($('rollbackLastBtn')) $('rollbackLastBtn').addEventListener('click', function () { rollbackToCommit(null); });
 
   document.body.addEventListener('click', function (e) {
     var t = e.target.closest ? e.target.closest('button') : null;
@@ -1659,6 +1793,7 @@ function initEvents() {
     if (t.dataset.resumePoll) startPolling(t.dataset.resumePoll);
     if (t.dataset.fixBuild) fixFailedBuild(t.dataset.fixBuild);
     if (t.dataset.downloadZip) { if (lastZipUrl && lastZipName) triggerBlobDownload(lastZipUrl, lastZipName); else downloadSourceZip(); }
+    if (t.dataset.rollbackSha) rollbackToCommit(t.dataset.rollbackSha);
   });
 }
 
