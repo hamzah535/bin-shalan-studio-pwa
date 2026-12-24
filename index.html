@@ -807,7 +807,9 @@ async function geminiGenerate(opts) {
     generationConfig: { responseMimeType: 'application/json', temperature: opts.temperature == null ? 0.2 : opts.temperature, maxOutputTokens: 65536 }
   };
   var lastErr = null;
-  for (var attempt = 0; attempt < 4; attempt++) {
+  var sameModelBusyCount = 0;
+  var cachedAvail = null;
+  for (var attempt = 0; attempt < 7; attempt++) {
     triedModels[model] = true;
     var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
     var res;
@@ -816,7 +818,27 @@ async function geminiGenerate(opts) {
     } catch (e) { lastErr = new Error('تعذّر الاتصال بخدمة Gemini (تحقق من الإنترنت). ' + (e && e.message ? e.message : '')); await sleep(1500 * (attempt + 1)); continue; }
     var text = await res.text();
     var data = null; try { data = JSON.parse(text); } catch (e) {}
-    if (res.status === 429 || res.status >= 500) { lastErr = new Error('خدمة Gemini مشغولة أو تجاوزت الحد (' + res.status + '). ' + (data && data.error && data.error.message ? data.error.message : '')); await sleep(3000 * (attempt + 1)); continue; }
+    if (res.status === 429 || res.status >= 500) {
+      lastErr = new Error('خدمة Gemini مشغولة أو تجاوزت الحد (' + res.status + ' على ' + model + '). ' + (data && data.error && data.error.message ? data.error.message : ''));
+      sameModelBusyCount++;
+      if (sameModelBusyCount >= 2) {
+        if (!cachedAvail) cachedAvail = await fetchAvailableGeminiModels(true);
+        var busyFallbacks = ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-3.8-pro'].concat(cachedAvail || []);
+        var altModel = null;
+        for (var bi = 0; bi < busyFallbacks.length; bi++) {
+          if (busyFallbacks[bi] && !triedModels[busyFallbacks[bi]]) { altModel = busyFallbacks[bi]; break; }
+        }
+        if (altModel) {
+          model = altModel;
+          sameModelBusyCount = 0;
+          toast('⚡ ضغط مؤقت — تم التحويل تلقائياً إلى ' + altModel);
+          await sleep(800);
+          continue;
+        }
+      }
+      await sleep(2500 * sameModelBusyCount);
+      continue;
+    }
     if (res.status === 404) {
       var m404 = data && data.error && data.error.message ? data.error.message : '';
       var suggested = (m404.match(/models\/(gemini-[a-z0-9._-]+)/i) || [])[1];
