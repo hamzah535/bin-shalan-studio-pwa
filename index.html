@@ -1,169 +1,2926 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1f4fd1">
-  <meta name="description" content="استوديو بن شعلان — واجهة محلية للقوالب والحاسبات والروابط">
-  <title>استوديو تطوير تطبيق بن شعلان v6</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>استوديو تطوير تطبيق بن شعلان — النسخة المحلية المستقلة</title>
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface2:#eef2f9; --border:#dbe2ee; --text:#16213a; --muted:#5b6780;
+  --primary:#1f4fd1; --primary-2:#3b6cf0; --primary-soft:#e6edff; --on-primary:#ffffff;
+  --ok:#0f8a4b; --ok-soft:#e3f6ec; --err:#c62828; --err-soft:#fdeaea; --warn:#9a6700; --warn-soft:#fff4d6;
+  --user:#1f4fd1; --shadow:0 6px 24px rgba(20,35,70,.10); --radius:16px;
+  --font:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic","Noto Kufi Arabic",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
+}
+html[data-theme="dark"]{
+  --bg:#0d1220; --surface:#151c2e; --surface2:#1c2540; --border:#2a3552; --text:#e8edf8; --muted:#9aa6c0;
+  --primary:#6d93ff; --primary-2:#8aa8ff; --primary-soft:#1d2a4d; --on-primary:#0b1020;
+  --ok:#3ddc84; --ok-soft:#12301f; --err:#ff7b7b; --err-soft:#3a1a1d; --warn:#ffd166; --warn-soft:#3a2f12;
+  --user:#2f55c8; --shadow:0 6px 24px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.65;min-height:100vh;display:flex;flex-direction:column}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--primary)}
+code,.mono,pre{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
+.app-header{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+.brand .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--primary),#7a4dff);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto}
+.brand h1{font-size:16px;margin:0;line-height:1.3}
+.brand .sub{font-size:12px;color:var(--muted)}
+.header-actions{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:10px;padding:7px 12px;display:inline-flex;align-items:center;gap:6px;justify-content:center;transition:filter .15s;text-decoration:none;white-space:nowrap}
+.btn:hover{filter:brightness(.96)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+[hidden]{display:none !important}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-weight:700}
+.btn.success{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700}
+.btn.danger{color:var(--err)}
+.btn.small{padding:4px 9px;font-size:13px;border-radius:8px}
+.btn.block{width:100%}
+.icon-btn{width:38px;height:38px;padding:0;font-size:17px}
+.layout{display:flex;flex:1 1 auto;min-height:0;width:100%;max-width:1500px;margin:0 auto}
+.chat-col{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.chat{flex:1 1 auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.welcome{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.welcome h2{margin:0 0 6px;font-size:17px}
+.welcome p{margin:4px 0;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--ok-soft);color:var(--ok);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.msg{display:flex;flex-direction:column;max-width:min(860px,100%);min-width:0}
+.msg.user{align-self:flex-start}
+.msg.assistant,.msg.system{align-self:stretch}
+.bubble{border-radius:var(--radius);padding:10px 14px;border:1px solid var(--border);background:var(--surface);min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.msg.user .bubble{background:var(--user);color:#fff;border-color:var(--user);border-bottom-right-radius:4px;white-space:pre-wrap}
+.msg.system .bubble{background:var(--surface2)}
+.meta{font-size:11.5px;color:var(--muted);margin:2px 6px}
+.bubble h3{margin:0 0 6px;font-size:15px}
+.bubble p{margin:4px 0}
+.status-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.spinner{width:16px;height:16px;border-radius:50%;border:2px solid var(--border);border-top-color:var(--primary);animation:spin .8s linear infinite;flex:0 0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.steps{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:6px}
+.steps li{display:flex;gap:8px;align-items:flex-start}
+.steps .ic{width:20px;flex:0 0 auto;text-align:center}
+.files{list-style:none;padding:0;margin:6px 0;display:flex;flex-wrap:wrap;gap:6px}
+.files li{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:2px 8px;font-size:12.5px;direction:ltr;font-family:var(--mono);max-width:100%;overflow-wrap:anywhere}
+.files li.del{color:var(--err);text-decoration:line-through}
+.files li.new{color:var(--ok)}
+.preview-file{border:1px solid var(--border);border-radius:10px;margin:6px 0;background:var(--surface2)}
+.preview-file summary{cursor:pointer;padding:6px 10px;direction:ltr;text-align:left;font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+.preview-file pre{margin:0;padding:8px 10px;max-height:320px;overflow:auto;font-size:12px;white-space:pre;text-align:left;border-top:1px solid var(--border);background:var(--surface)}
+.alert{border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}
+.alert.warn{background:var(--warn-soft);color:var(--warn)}
+.alert.err{background:var(--err-soft);color:var(--err)}
+.alert.ok{background:var(--ok-soft);color:var(--ok)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.download-btn{display:flex;width:100%;padding:14px;font-size:16px;border-radius:12px;background:var(--ok);color:#fff !important;font-weight:800;text-align:center;justify-content:center;text-decoration:none;margin-top:8px}
+.pipeline{border-top:1px dashed var(--border);margin-top:10px;padding-top:8px}
+.timer{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.composer-wrap{position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 80%,transparent);padding:8px 14px 12px;z-index:10}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
+.chip{flex:0 0 auto;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--text)}
+.chip:hover{border-color:var(--primary);color:var(--primary)}
+.composer{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px;box-shadow:var(--shadow)}
+textarea#promptInput{width:100%;min-height:64px;max-height:220px;resize:vertical;border:none;outline:none;background:transparent;line-height:1.6}
+.composer-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.mode-toggle{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:3px;gap:2px;flex:1 1 260px;min-width:0}
+.mode-toggle button{flex:1 1 0;border:none;background:transparent;border-radius:999px;padding:6px 8px;font-size:13px;color:var(--muted);min-width:0}
+.mode-toggle button.active{background:var(--primary);color:var(--on-primary);font-weight:700}
+.send-btn{flex:0 0 auto;padding:9px 18px}
+.composer-note{font-size:12px;color:var(--muted);margin-top:4px}
+.overlay{position:fixed;inset:0;background:rgba(5,10,25,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(440px,100vw);background:var(--surface);z-index:50;box-shadow:var(--shadow);transform:translateX(-105%);transition:transform .22s ease;display:flex;flex-direction:column;border-right:1px solid var(--border)}
+.drawer.open{transform:translateX(0)}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border)}
+.drawer header h2{margin:0;font-size:16px}
+.drawer .body{padding:14px;overflow-y:auto;flex:1 1 auto}
+.modal{position:fixed;inset:0;z-index:50;display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto}
+.modal.open{display:flex}
+.modal .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);width:min(640px,100%);box-shadow:var(--shadow);max-width:100%}
+.modal header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)}
+.modal header h2{margin:0;font-size:16px}
+.modal .body{padding:14px 16px}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:600;margin-bottom:4px;font-size:14px}
+.input-row{display:flex;gap:6px;align-items:stretch}
+.input-row input{flex:1 1 auto;min-width:0}
+input[type=text],input[type=password],select{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);outline:none;direction:ltr;text-align:left}
+input:focus,select:focus{border-color:var(--primary)}
+.hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+.test-result{font-size:13px;margin-top:6px;min-height:1em;overflow-wrap:anywhere}
+.test-result.ok{color:var(--ok)}
+.test-result.err{color:var(--err)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.links{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.section-title{font-size:14px;font-weight:700;margin:14px 0 6px;color:var(--muted)}
+.run-card,.commit-card{border:1px solid var(--border);border-radius:12px;padding:8px 10px;margin-bottom:8px;background:var(--surface2);font-size:13.5px;min-width:0}
+.run-card .row,.commit-card .row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.err{background:var(--err-soft);color:var(--err)}
+.pill.run{background:var(--primary-soft);color:var(--primary)}
+.pill.muted{background:var(--border);color:var(--muted)}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 16px;border-radius:999px;z-index:80;font-size:14px;display:none;max-width:90vw}
+.toast.show{display:block}
+@media (max-width:1024px){.side-desktop{display:none}}
+@media (min-width:1025px){
+  .drawer.side{position:sticky;top:61px;bottom:auto;height:calc(100vh - 61px);transform:none;width:360px;flex:0 0 360px;box-shadow:none;border-right:none;border-left:1px solid var(--border);z-index:5}
+  .drawer.side .close-side{display:none}
+  #buildsToggle{display:none}
+}
+@media (max-width:520px){
+  body{font-size:14.5px}
+  .app-header{padding:8px 10px}
+  .brand h1{font-size:14.5px}
+  .brand .logo{width:34px;height:34px}
+  .chat{padding:12px 10px 6px}
+  .composer-wrap{padding:6px 10px 10px}
+  .grid2{grid-template-columns:1fr}
+  .mode-toggle button{font-size:12px;padding:6px 4px}
+  .send-btn{padding:9px 14px}
+  .hide-mobile{display:none}
+}
+
+/* ======================= v5 styles ======================= */
+.ver-badge{display:inline-block;background:var(--primary-soft);color:var(--primary);border-radius:999px;padding:0 8px;font-size:11px;font-weight:800;margin-inline-start:4px}
+.work-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.work-toggle{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:3px;gap:2px;flex:1 1 240px;min-width:0;box-shadow:var(--shadow)}
+.work-toggle button{flex:1 1 0;border:none;background:transparent;border-radius:999px;padding:7px 8px;font-size:13px;color:var(--muted);min-width:0;white-space:nowrap}
+.work-toggle button.active{background:var(--primary);color:var(--on-primary);font-weight:700}
+.work-toggle button#workAsk.active{background:#7a4dff;color:#fff}
+.gate-pill{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.gate-pill.on{border-color:var(--ok);color:var(--ok);background:var(--ok-soft);font-weight:700}
+.chip.accent{border-color:var(--primary);color:var(--primary);font-weight:700}
+.chip.fail{border-color:var(--err);color:var(--err);background:var(--err-soft);font-weight:700}
+.consult-tag{display:inline-block;background:#efe9ff;color:#5b2fd6;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;margin-bottom:6px}
+html[data-theme="dark"] .consult-tag{background:#2a214d;color:#c3b1ff}
+.md-body{line-height:1.75}
+.md-body h4,.md-body h5{margin:10px 0 4px;font-size:15px}
+.md-body ul,.md-body ol{margin:4px 0;padding-inline-start:22px}
+.md-body pre{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px;overflow:auto;font-size:12px;text-align:left;white-space:pre}
+.md-body code{background:var(--surface2);border-radius:4px;padding:0 4px;font-size:12.5px}
+.diff-card{border:1px solid var(--primary);border-radius:12px;padding:10px;margin-top:10px;background:var(--surface)}
+.diff-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.diff-stats{font-family:var(--mono);direction:ltr;font-size:12.5px}
+.diff-stats .add,.dl-add{color:var(--ok);font-weight:700}
+.diff-stats .del,.dl-del{color:var(--err);font-weight:700}
+.diff-file{border:1px solid var(--border);border-radius:10px;margin:6px 0;background:var(--surface2)}
+.diff-file>summary{cursor:pointer;padding:6px 10px;font-size:12.5px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.diff-file>summary .p{direction:ltr;font-family:var(--mono);overflow-wrap:anywhere;flex:1 1 auto}
+.diff-view{margin:0;border-top:1px solid var(--border);background:var(--surface);max-height:420px;overflow:auto;direction:ltr;text-align:left;font-family:var(--mono);font-size:12px;line-height:1.5}
+.dl{display:flex;white-space:pre}
+.dl .n{flex:0 0 38px;text-align:right;padding:0 6px;color:var(--muted);user-select:none;opacity:.8}
+.dl .t{flex:1 1 auto;padding:0 6px}
+.dl.add{background:rgba(15,138,75,.14)}
+.dl.del{background:rgba(198,40,40,.14)}
+.dl.skip{color:var(--muted);background:var(--surface2);font-style:italic}
+.dl.skip .t{white-space:normal}
+.commit-box{margin-top:8px;font-size:13px;background:var(--surface2);border-radius:8px;padding:6px 10px}
+.drawer.wide{width:min(720px,100vw)}
+.fx-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.fx-toolbar input[type=search],.fx-toolbar select{flex:1 1 180px;min-width:0;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg)}
+.fx-group{border:1px solid var(--border);border-radius:10px;margin-bottom:6px;background:var(--surface2)}
+.fx-group>summary{cursor:pointer;padding:6px 10px;font-weight:700;font-size:13px;direction:ltr;text-align:left}
+.fx-file{display:flex;justify-content:space-between;gap:8px;width:100%;border:none;border-top:1px solid var(--border);background:transparent;padding:6px 10px;font-size:12.5px;direction:ltr;text-align:left;font-family:var(--mono);overflow-wrap:anywhere}
+.fx-file:hover{background:var(--primary-soft)}
+.fx-file .sz{color:var(--muted);flex:0 0 auto;font-size:11px}
+.fx-hit{border:1px solid var(--border);border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:12.5px}
+.fx-hit .ln{direction:ltr;text-align:left;font-family:var(--mono);white-space:pre-wrap;color:var(--muted)}
+.code-view{margin:8px 0 0;border:1px solid var(--border);border-radius:10px;background:var(--surface);max-height:65vh;overflow:auto;direction:ltr;text-align:left;font-family:var(--mono);font-size:12px;line-height:1.5}
+.code-view .dl.hl{background:var(--warn-soft)}
+.sheet-cat{margin-bottom:12px}
+.sheet-cat h3{font-size:14px;margin:0 0 6px;color:var(--primary)}
+.preset{display:block;width:100%;text-align:right;border:1px solid var(--border);background:var(--surface2);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13.5px;line-height:1.5}
+.preset:hover{border-color:var(--primary)}
+.saved-row{display:flex;gap:6px;align-items:stretch;margin-bottom:6px}
+.saved-row .preset{flex:1 1 auto;margin:0}
+.sess-card{border:1px solid var(--border);border-radius:12px;padding:8px 10px;margin-bottom:8px;background:var(--surface2)}
+.sess-card.current{border-color:var(--primary);background:var(--primary-soft)}
+.sess-card .t{font-weight:700;overflow-wrap:anywhere}
+.switch-row{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface2)}
+.switch-row input{width:20px;height:20px;margin-top:3px;flex:0 0 auto}
+.fail-alert{border:1px solid var(--err);background:var(--err-soft);color:var(--err);border-radius:12px;padding:10px;margin:10px 0}
+.log-excerpt{max-height:300px;overflow:auto;direction:ltr;text-align:left;font-family:var(--mono);font-size:11.5px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px;white-space:pre-wrap}
+@media (max-width:520px){.work-toggle button{font-size:12px;padding:6px 4px}.drawer.wide{width:100vw}}
+</style>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon-192.png">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="استوديو بن شعلان">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <img class="logo" src="./icon-192.png" alt="">
-        <div>
-          <h1>استوديو تطوير تطبيق بن شعلان</h1>
-          <p>النسخة المحلية المستقلة · v6</p>
-        </div>
-      </div>
-      <button class="icon-btn" id="searchBtn" type="button" aria-label="بحث سريع">⌕</button>
-      <button class="icon-btn" id="themeBtn" type="button" aria-label="تبديل المظهر">◐</button>
-    </header>
-
-    <div class="status-row">
-      <span class="pill" id="offlinePill">جارٍ التحقق من الاتصال</span>
-      <span class="pill">بدون مفاتيح · بدون خادم</span>
-    </div>
-    <div class="banner hidden" id="updateBanner">
-      <span>تحديث متاح</span>
-      <button class="btn primary" id="applyUpdateBtn" type="button">تحديث الآن</button>
-    </div>
-
-    <nav class="bottom-nav" aria-label="التنقل الرئيسي">
-      <button class="nav-btn active" data-view="home" type="button">الرئيسية</button>
-      <button class="nav-btn" data-view="prompts" type="button">القوالب</button>
-      <button class="nav-btn" data-view="calc" type="button">الحاسبات</button>
-      <button class="nav-btn" data-view="links" type="button">الروابط</button>
-      <button class="nav-btn" data-view="backup" type="button">النسخ</button>
-    </nav>
-
-    <main class="main">
-      <section class="view" id="view-home">
-        <div class="panel">
-          <h2>مرحباً بك</h2>
-          <p class="muted">هذه واجهة محلية للقوالب العربية والحاسبات والروابط. لا تُحفظ هنا أي مفاتيح، ولا توجد أرقام مالية جاهزة.</p>
-        </div>
-        <a class="panel card" id="aiStudioCard" href="https://ai.studio/apps/ccdfafde-4173-4980-9b3d-adc1098cd19a" target="_blank" rel="noopener noreferrer">
-          <h3>فتح Google AI Studio</h3>
-          <p class="muted">بطاقة تشغيل مباشرة للتطبيق المحفوظ في AI Studio.</p>
-        </a>
-        <div class="panel">
-          <h3>اختصارات سريعة</h3>
-          <div class="row">
-            <button class="btn" data-jump="prompts" type="button">مكتبة القوالب</button>
-            <button class="btn" data-jump="calc" type="button">الحاسبات السريعة</button>
-            <button class="btn" data-jump="links" type="button">روابط العمل</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="view hidden" id="view-prompts">
-        <div class="panel">
-          <h2>مكتبة القوالب والأوامر الذكية</h2>
-          <input id="promptSearch" type="search" placeholder="ابحث في القوالب...">
-          <div class="chips" id="promptCats"></div>
-        </div>
-        <div class="panel">
-          <h3>إضافة قالب مخصص</h3>
-          <div class="grid">
-            <input id="customTitle" type="text" placeholder="عنوان القالب">
-            <select id="customCategory"></select>
-            <textarea id="customBody" placeholder="نص القالب"></textarea>
-            <button class="btn primary" id="saveCustomBtn" type="button">حفظ القالب</button>
-          </div>
-        </div>
-        <div class="cards" id="promptList"></div>
-      </section>
-
-      <section class="view hidden" id="view-calc">
-        <div class="panel">
-          <h2>الحاسبات السريعة</h2>
-          <p class="muted">كل الحقول فارغة. أدخل أرقامك فقط. لا تُحفظ نتائج الشركة ولا توجد قيم جاهزة.</p>
-        </div>
-        <div class="panel">
-          <h3>حاسبة الزكاة — 3 خطوات</h3>
-          <div class="grid">
-            <label>إجمالي مبيعات المخزون<input id="zakatSales" inputmode="decimal" placeholder="أدخل المبلغ"></label>
-            <label>مردود المبيعات<input id="zakatReturns" inputmode="decimal" placeholder="أدخل المبلغ"></label>
-            <label>المدفوع سابقاً<input id="zakatPaid" inputmode="decimal" placeholder="أدخل المبلغ"></label>
-            <button class="btn primary" id="zakatBtn" type="button">احسب الزكاة</button>
-            <div id="zakatOut"></div>
-          </div>
-        </div>
-        <div class="panel">
-          <h3>حاسبة هامش الربح والتسعير</h3>
-          <div class="grid">
-            <label>التكلفة<input id="marginCost" inputmode="decimal" placeholder="أدخل التكلفة"></label>
-            <label>سعر البيع<input id="marginPrice" inputmode="decimal" placeholder="أدخل سعر البيع"></label>
-            <button class="btn primary" id="marginBtn" type="button">احسب الهامش</button>
-            <div id="marginOut"></div>
-          </div>
-        </div>
-        <div class="panel">
-          <h3>محول العملات السريع</h3>
-          <p class="muted">أدخل أسعار الصرف يدوياً مقابل الدولار، ثم احفظها على هذا الجهاز.</p>
-          <div class="grid">
-            <label>المبلغ<input id="fxAmount" inputmode="decimal" placeholder="أدخل المبلغ"></label>
-            <div class="row">
-              <label class="grow">من<select id="fxFrom"></select></label>
-              <label class="grow">إلى<select id="fxTo"></select></label>
-            </div>
-            <label>سعر الريال اليمني مقابل 1 دولار<input id="rateYER" inputmode="decimal" placeholder="أدخل السعر"></label>
-            <label>سعر الريال السعودي مقابل 1 دولار<input id="rateSAR" inputmode="decimal" placeholder="أدخل السعر"></label>
-            <label>سعر الدرهم الإماراتي مقابل 1 دولار<input id="rateAED" inputmode="decimal" placeholder="أدخل السعر"></label>
-            <label>سعر الدولار<input id="rateUSD" inputmode="decimal" value="1"></label>
-            <div class="row">
-              <button class="btn primary" id="fxBtn" type="button">حوّل الآن</button>
-              <button class="btn" id="saveRatesBtn" type="button">حفظ الأسعار</button>
-            </div>
-            <div id="fxOut"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="view hidden" id="view-links">
-        <div class="panel">
-          <h2>روابط مساحة العمل</h2>
-          <div class="grid">
-            <input id="linkTitle" type="text" placeholder="اسم الرابط">
-            <input id="linkUrl" type="url" placeholder="https://">
-            <button class="btn primary" id="addLinkBtn" type="button">إضافة رابط</button>
-          </div>
-        </div>
-        <div class="cards" id="linkList"></div>
-      </section>
-
-      <section class="view hidden" id="view-backup">
-        <div class="panel">
-          <h2>النسخ الاحتياطي</h2>
-          <p class="muted">صدّر أو استورد القوالب المخصصة والمفضلة والروابط وأسعار الصرف المحفوظة محلياً.</p>
-          <div class="row">
-            <button class="btn primary" id="exportBtn" type="button">تصدير JSON</button>
-            <label class="btn">استيراد JSON<input id="importFile" type="file" accept="application/json" hidden></label>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <div class="overlay" id="searchOverlay">
-    <div class="sheet">
-      <div class="row">
-        <input class="grow" id="globalSearch" type="search" placeholder="ابحث عن قالب أو حاسبة أو رابط">
-        <button class="btn" id="closeSearchBtn" type="button">إغلاق</button>
-      </div>
-      <div class="cards" id="searchResults"></div>
+<header class="app-header">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">بش</div>
+    <div style="min-width:0">
+      <h1>استوديو تطوير تطبيق بن شعلان</h1>
+      <div class="sub">النسخة المحلية المستقلة — بدون تسجيل دخول وبدون خادم <span class="ver-badge" id="studioVersionBadge">v7</span></div>
     </div>
   </div>
-  <div class="toast" id="toast"></div>
+  <div class="header-actions">
+    <button class="btn icon-btn" id="themeToggle" title="الوضع الليلي/النهاري" aria-label="تبديل الوضع الليلي والنهاري">🌙</button>
+    <button class="btn" id="filesToggle" title="تصفح ملفات المستودع والبحث">📂<span class="hide-mobile"> الملفات</span></button>
+    <button class="btn" id="sessionsToggle" title="جلسات المحادثة">💬<span class="hide-mobile"> الجلسات</span></button>
+    <button class="btn" id="buildsToggle" title="البناءات والالتزامات">🏗️<span class="hide-mobile"> البناءات</span></button>
+    <button class="btn" id="settingsToggle" title="الإعدادات والمفاتيح">⚙️<span class="hide-mobile"> الإعدادات</span></button>
+  </div>
+</header>
 
-  <script src="./calc.js"></script>
-  <script src="./prompts.js"></script>
-  <script src="./app.js"></script>
+<div class="layout">
+  <main class="chat-col">
+    <section class="chat" id="chat" aria-live="polite">
+      <div class="welcome" id="welcome">
+        <h2>مرحباً بك 👋</h2>
+        <p>اكتب أي تعديل أو ميزة تريدها لتطبيق «المحلل المالي – بن شعلان» بالعربية، وسيتولى الاستوديو فحص المستودع، وتوليد التعديلات عبر Gemini، ورفعها إلى GitHub في التزام واحد، ثم متابعة بناء ملف APK الموقّع وتجهيز رابط التحميل المباشر.</p>
+        <p><span class="badge">🔒 مفاتيحك تُحفظ محلياً في متصفح جهازك فقط ولا تمر بأي خادم وسيط</span></p>
+        <p id="welcomeKeys"></p>
+      </div>
+    </section>
+
+    <div class="composer-wrap">
+      <div class="chips" id="chips" aria-label="طلبات سريعة">
+        <button class="chip accent" id="presetsChip" type="button">⚡ القوالب</button>
+        <button class="chip fail" id="failChip" type="button" hidden>🔧 إصلاح فشل البناء</button>
+        <button class="chip" data-chip="إضافة ميزة أو شاشة جديدة">➕ إضافة ميزة أو شاشة جديدة</button>
+        <button class="chip" data-chip="تعديل تصميم أو ألوان">🎨 تعديل تصميم أو ألوان</button>
+        <button class="chip" data-chip="إصلاح خطأ في التطبيق">🛠️ إصلاح خطأ في التطبيق</button>
+        <button class="chip" data-chip="تحسين التقارير والطباعة">🖨️ تحسين التقارير والطباعة</button>
+        <button class="chip" id="downloadSourceChip" type="button">📦 تحميل السورس كود (ZIP)</button>
+        <button class="chip" id="rollbackLastChip" type="button">↩️ التراجع عن آخر تعديل</button>
+        <button class="chip" id="filesChip" type="button">📂 تصفح الملفات</button>
+        <button class="chip" id="sessionsChip" type="button">💬 الجلسات</button>
+      </div>
+      <div class="work-row">
+        <div class="work-toggle" role="group" aria-label="وضع الاستوديو">
+          <button id="workEdit" type="button" aria-pressed="true" title="تعديل فعلي ثم الرفع والبناء">🛠️ تعديل وبناء</button>
+          <button id="workAsk" type="button" aria-pressed="false" title="سؤال وتحليل وخطة بدون تعديل أي ملف">💬 استشارة وتحليل</button>
+        </div>
+        <button class="gate-pill on" id="previewGatePill" type="button" aria-pressed="true" title="تبديل معاينة التعديلات قبل الرفع">👁️ معاينة قبل الرفع: مفعّلة</button>
+      </div>
+      <div class="composer">
+        <textarea id="promptInput" rows="2" placeholder="اكتب التعديل أو الميزة المطلوبة هنا... (Ctrl+Enter للإرسال)" aria-label="نص الطلب"></textarea>
+        <div class="composer-bar">
+          <div class="mode-toggle" role="group" aria-label="إجراءات سريعة" style="background:transparent;border:none;padding:0;gap:6px;flex-wrap:wrap">
+            <button class="btn small" id="composerPresetsBtn" type="button">⚡ القوالب</button>
+            <button class="btn small" id="composerFilesBtn" type="button">📂 الملفات</button>
+          </div>
+          <button class="btn" id="stopBtn" hidden>■ إيقاف</button>
+          <button class="btn primary send-btn" id="sendBtn">إرسال ➤</button>
+        </div>
+        <div class="composer-note" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <span id="modeNote"></span>
+          <span style="display:flex;gap:6px">
+            <button class="btn small" id="exportChatBtn">تصدير المحادثة</button>
+            <button class="btn small danger" id="clearChatBtn">مسح المحادثة</button>
+          </span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="drawer side side-desktop-host" id="buildsDrawer" aria-label="البناءات والالتزامات">
+    <header><h2>🏗️ البناءات والالتزامات</h2><button class="btn icon-btn close-side" data-close="builds" aria-label="إغلاق">✕</button></header>
+    <div class="body">
+      <a class="btn success block" id="latestReleaseBtn" target="_blank" rel="noopener">⬇️ تحميل آخر APK (latest)</a>
+      <button class="btn block" id="downloadSourceBtn" style="margin-top:8px">📦 تحميل السورس كود كاملاً (ZIP)</button>
+      <button class="btn danger block" id="rollbackLastBtn" style="margin-top:8px">↩️ التراجع عن آخر تعديل وبناء APK</button>
+      <div class="actions">
+        <button class="btn" id="refreshStatusBtn">🔄 تحديث الحالة</button>
+        <button class="btn" id="dispatchBtn">▶️ تشغيل بناء APK يدوياً</button>
+      </div>
+      <div id="latestFailAlert"></div>
+      <div class="test-result" id="buildsStatus"></div>
+      <div class="section-title">آخر 5 عمليات بناء (Build Android APK)</div>
+      <div id="runsList"><div class="hint">اضغط «تحديث الحالة» لعرض البناءات.</div></div>
+      <div class="section-title">آخر 5 التزامات على الفرع</div>
+      <div id="commitsList"><div class="hint">اضغط «تحديث الحالة» لعرض الالتزامات.</div></div>
+    </div>
+  </aside>
+</div>
+
+
+<aside class="drawer wide" id="filesDrawer" aria-label="ملفات المستودع">
+  <header><h2>📂 ملفات المستودع والبحث</h2><button class="btn icon-btn" data-close-v5="files" aria-label="إغلاق">✕</button></header>
+  <div class="body">
+    <div id="filesBrowseView">
+      <div class="fx-toolbar">
+        <input type="search" id="filesSearch" placeholder="ابحث في أسماء الملفات أو اكتب نصاً للبحث داخل الكود..." aria-label="بحث">
+        <button class="btn small" id="filesContentSearchBtn">🔎 بحث داخل الكود</button>
+        <button class="btn small" id="filesRefreshBtn">🔄 تحديث</button>
+      </div>
+      <div class="test-result" id="filesStatus"></div>
+      <div id="filesContentResults"></div>
+      <div class="section-title">الملفات حسب المجلد</div>
+      <div id="filesList"><div class="hint">افتح اللوحة لقراءة شجرة الملفات.</div></div>
+    </div>
+    <div id="fileViewer" hidden>
+      <div class="actions" style="margin-top:0">
+        <button class="btn small" id="viewerBackBtn">➜ رجوع للقائمة</button>
+        <button class="btn small" id="viewerCopyBtn">📋 نسخ الكود</button>
+        <button class="btn small primary" id="viewerEditBtn">✏️ اطلب تعديل هذا الملف</button>
+        <button class="btn small" id="viewerAskBtn">💬 اسأل عن هذا الملف</button>
+      </div>
+      <div style="margin-top:8px"><code id="viewerPath"></code></div>
+      <div class="hint" id="viewerInfo"></div>
+      <div class="code-view" id="viewerCode"></div>
+    </div>
+  </div>
+</aside>
+
+<aside class="drawer" id="sessionsDrawer" aria-label="جلسات المحادثة">
+  <header><h2>💬 جلسات المحادثة</h2><button class="btn icon-btn" data-close-v5="sessions" aria-label="إغلاق">✕</button></header>
+  <div class="body">
+    <button class="btn primary block" id="newSessionBtn">➕ محادثة جديدة</button>
+    <button class="btn block" id="exportSessionBtn" style="margin-top:8px">⬇️ تصدير ملخص الجلسة الحالية</button>
+    <div class="hint">تُحفظ الجلسات محلياً على هذا الجهاز فقط.</div>
+    <div class="section-title">الجلسات السابقة</div>
+    <div id="sessionsList"></div>
+  </div>
+</aside>
+
+<div class="modal" id="presetsModal" role="dialog" aria-modal="true" aria-labelledby="presetsTitle">
+  <div class="card">
+    <header><h2 id="presetsTitle">⚡ القوالب السريعة</h2><button class="btn icon-btn" data-close-v5="presetsModal" aria-label="إغلاق">✕</button></header>
+    <div class="body" id="presetsBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="diffModal" role="dialog" aria-modal="true" aria-labelledby="diffTitle">
+  <div class="card" style="width:min(980px,100%)">
+    <header><h2 id="diffTitle">🔍 معاينة التغييرات قبل الاعتماد</h2><button class="btn icon-btn" data-close-v5="diffModal" aria-label="إغلاق">✕</button></header>
+    <div class="body" id="diffModalBody"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="card">
+    <header><h2 id="settingsTitle">⚙️ الإعدادات والمفاتيح</h2><button class="btn icon-btn" data-close="settings" aria-label="إغلاق">✕</button></header>
+    <div class="body">
+      <p><span class="badge">🔒 مفاتيحك تُحفظ محلياً في متصفح جهازك فقط ولا تمر بأي خادم وسيط</span></p>
+      <p class="hint">يتصل هذا الملف مباشرةً فقط بـ <code>generativelanguage.googleapis.com</code> و<code>api.github.com</code> عبر HTTPS. لا تستخدم هذا الملف على جهاز مشترك.</p>
+
+      <div class="field">
+        <label for="geminiKey">مفتاح Gemini API (GEMINI_API_KEY)</label>
+        <div class="input-row">
+          <input type="password" id="geminiKey" autocomplete="off" spellcheck="false" placeholder="AIza...">
+          <button class="btn" data-toggle-vis="geminiKey" aria-label="إظهار/إخفاء">👁️</button>
+        </div>
+        <div class="actions"><button class="btn small" id="testGeminiBtn">اختبار الاتصال بـ Gemini</button></div>
+        <div class="test-result" id="geminiTestResult"></div>
+      </div>
+
+      <div class="field">
+        <label for="githubToken">رمز GitHub (GITHUB_TOKEN) — بصلاحيتي repo و workflow</label>
+        <div class="input-row">
+          <input type="password" id="githubToken" autocomplete="off" spellcheck="false" placeholder="ghp_... أو github_pat_...">
+          <button class="btn" data-toggle-vis="githubToken" aria-label="إظهار/إخفاء">👁️</button>
+        </div>
+        <div class="actions"><button class="btn small" id="testGithubBtn">اختبار الاتصال بـ GitHub</button></div>
+        <div class="test-result" id="githubTestResult"></div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="repoInput">المستودع (owner/repo)</label>
+          <input type="text" id="repoInput" spellcheck="false" value="hamzah535/bin-shalan-flutter">
+        </div>
+        <div class="field">
+          <label for="branchInput">الفرع</label>
+          <input type="text" id="branchInput" spellcheck="false" value="main">
+        </div>
+      </div>
+      <div class="field">
+        <label for="modelSelect">نموذج Gemini</label>
+        <div class="input-row">
+          <select id="modelSelect">
+            <option value="gemini-3.8-flash" selected>gemini-3.8-flash (الأحدث — افتراضي)</option>
+            <option value="gemini-3.8-pro">gemini-3.8-pro (الأقوى للمهام المعقدة)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (سريع — بديل)</option>
+          </select>
+          <button class="btn small" type="button" id="refreshModelsBtn" title="جلب النماذج المتاحة لمفتاحك">🔄 جلب المتاح</button>
+        </div>
+        <div class="hint" id="modelsHint">يمكنك جلب قائمة النماذج المتاحة لمفتاحك مباشرة، وسينتقل الاستوديو تلقائياً لنموذج بديل إذا أوقفت Google أي نموذج قديم.</div>
+      </div>
+
+      <div class="section-title">خيارات التعديل والأمان</div>
+      <label class="switch-row" for="previewGateToggle">
+        <input type="checkbox" id="previewGateToggle" checked>
+        <span><strong>👁️ معاينة التعديلات قبل الرفع</strong><br><span class="hint">عند التفعيل يعرض الاستوديو فروقات كل ملف (الأسطر المضافة والمحذوفة) ورسالة الالتزام ورقم الإصدار الجديد، ولن يُرفع شيء قبل ضغطك «✅ اعتماد والرفع للبناء». أوقفه للرفع والبناء المباشر.</span></span>
+      </label>
+
+      <div class="section-title">الاستوديو نفسه</div>
+      <button class="btn block" id="forceUpdateBtn" type="button">🔄 تحديث الاستوديو لأحدث نسخة</button>
+      <div class="hint">يمسح النسخة المخزنة مؤقتاً (Service Worker والكاش) ويعيد تحميل أحدث نسخة من الاستوديو. مفاتيحك ومحادثاتك وإعداداتك لا تتأثر.</div>
+      <div class="test-result" id="forceUpdateStatus"></div>
+      <div class="hint">إصدار واجهة الاستوديو: <strong>v7</strong></div>
+
+      <div class="section-title">روابط مباشرة لإنشاء المفاتيح</div>
+      <div class="links">
+        <a class="btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">🔑 إنشاء مفتاح Gemini API في Google AI Studio</a>
+        <a class="btn" href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">🐙 إنشاء رمز GitHub (فعّل repo و workflow)</a>
+      </div>
+
+      <div class="actions" style="margin-top:16px">
+        <button class="btn primary" id="saveSettingsBtn">💾 حفظ الإعدادات</button>
+        <button class="btn danger" id="forgetKeysBtn">🗑️ حذف المفاتيح من هذا الجهاز</button>
+      </div>
+      <div class="test-result" id="settingsSaved"></div>
+      <p class="hint" id="storageNote"></p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ======================================================================
+ *  استوديو تطوير تطبيق بن شعلان — النسخة المحلية المستقلة
+ *  Pure browser ES6. Keys live only in this browser's localStorage.
+ * ==================================================================== */
+
+var LS = {
+  settings: 'binshalan_studio_settings_v1',
+  chat: 'binshalan_studio_chat_v1',
+  theme: 'binshalan_studio_theme_v1',
+  mem: {}
+};
+var DEFAULTS = { geminiKey: '', githubToken: '', repo: 'hamzah535/bin-shalan-flutter', branch: 'main', model: 'gemini-3.8-flash', mode: 'auto', workMode: 'edit', previewGate: true };
+var DEPRECATED_MODELS = { 'gemini-2.5-pro': 'gemini-3.8-flash', 'gemini-1.5-pro': 'gemini-3.8-flash', 'gemini-1.5-flash': 'gemini-3.8-flash' };
+var UPDATE_SERVICE_PATH = 'lib/core/services/app_update_service.dart';
+var PROTECTED_FILES = ['.github/workflows/build-apk.yml', 'android/key.properties'];
+var MAX_PLAN_FILES = 6;
+var MAX_FILE_CHARS = 260000;
+var POLL_MS = 15000;
+var POLL_MAX_MS = 45 * 60 * 1000;
+
+/* ---------------------------- storage ---------------------------- */
+function storageGet(k) {
+  try { var v = window.localStorage.getItem(k); return v === null ? (LS.mem[k] || null) : v; } catch (e) { return LS.mem[k] || null; }
+}
+function storageSet(k, v) {
+  LS.mem[k] = v;
+  try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; }
+}
+function storageRemove(k) {
+  delete LS.mem[k];
+  try { window.localStorage.removeItem(k); } catch (e) {}
+}
+function storageAvailable() {
+  try { window.localStorage.setItem('__bs_probe', '1'); window.localStorage.removeItem('__bs_probe'); return true; } catch (e) { return false; }
+}
+
+/* ---------------------------- UTF-8 / base64 ---------------------------- */
+function decodeBase64Utf8(b64) {
+  var clean = String(b64 || '').replace(/[^A-Za-z0-9+/=_-]/g, '').replace(/-/g, '+').replace(/_/g, '/');
+  var bin = atob(clean);
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+function encodeUtf8Base64(str) {
+  var bytes = new TextEncoder().encode(String(str));
+  var bin = '';
+  var CHUNK = 0x8000;
+  for (var i = 0; i < bytes.length; i += CHUNK) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(bin);
+}
+
+/* ---------------------------- Gemini JSON parsing ---------------------------- */
+function stripFences(text) {
+  var t = String(text || '').trim();
+  var m = t.match(/^```(?:json|JSON)?\s*([\s\S]*?)\s*```$/);
+  if (m) return m[1].trim();
+  t = t.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  return t.trim();
+}
+function extractBalancedJson(text) {
+  var t = String(text || '');
+  var start = -1;
+  for (var i = 0; i < t.length; i++) { if (t[i] === '{' || t[i] === '[') { start = i; break; } }
+  if (start < 0) return null;
+  var open = t[start], close = open === '{' ? '}' : ']';
+  var depth = 0, inStr = false, esc = false;
+  for (var j = start; j < t.length; j++) {
+    var c = t[j];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (c === '\\') esc = true;
+      else if (c === '"') inStr = false;
+      continue;
+    }
+    if (c === '"') { inStr = true; continue; }
+    if (c === open) depth++;
+    else if (c === close) { depth--; if (depth === 0) return t.slice(start, j + 1); }
+  }
+  return null;
+}
+function parseModelJson(text) {
+  var raw = String(text == null ? '' : text);
+  var attempts = [raw.trim(), stripFences(raw)];
+  var bal = extractBalancedJson(stripFences(raw));
+  if (bal) attempts.push(bal);
+  var lastErr = null;
+  for (var i = 0; i < attempts.length; i++) {
+    if (!attempts[i]) continue;
+    try { return JSON.parse(attempts[i]); } catch (e) { lastErr = e; }
+  }
+  // Repair: raw newlines/tabs inside strings (some models emit them)
+  try {
+    var src = bal || stripFences(raw);
+    var out = '', inStr = false, esc = false;
+    for (var k = 0; k < src.length; k++) {
+      var ch = src[k];
+      if (inStr) {
+        if (esc) { esc = false; out += ch; continue; }
+        if (ch === '\\') { esc = true; out += ch; continue; }
+        if (ch === '"') { inStr = false; out += ch; continue; }
+        if (ch === '\n') { out += '\\n'; continue; }
+        if (ch === '\r') { out += '\\r'; continue; }
+        if (ch === '\t') { out += '\\t'; continue; }
+        out += ch; continue;
+      }
+      if (ch === '"') inStr = true;
+      out += ch;
+    }
+    return JSON.parse(out);
+  } catch (e2) { lastErr = e2; }
+  var err = new Error('تعذّر قراءة استجابة Gemini كـ JSON صالح: ' + (lastErr && lastErr.message ? lastErr.message : ''));
+  err.rawText = raw.slice(0, 2000);
+  throw err;
+}
+
+/* ---------------------------- guardrails ---------------------------- */
+function normalizePath(p) {
+  var s = String(p || '').trim().replace(/\\/g, '/').replace(/^\.\//, '').replace(/^\/+/, '');
+  return s;
+}
+function isUnsafePath(p) {
+  var s = normalizePath(p);
+  if (!s) return true;
+  if (/^[a-zA-Z]:/.test(s)) return true;
+  var parts = s.split('/');
+  for (var i = 0; i < parts.length; i++) { if (parts[i] === '..' || parts[i] === '') return true; }
+  return false;
+}
+function isProtectedPath(p) {
+  var s = normalizePath(p).toLowerCase();
+  if (s.indexOf('.github/workflows/') === 0) return true;
+  if (PROTECTED_FILES.indexOf(s) >= 0) return true;
+  if (/\.(jks|keystore|p12|pem)$/.test(s)) return true;
+  if (/(^|\/)key\.properties$/.test(s)) return true;
+  if (/(^|\/)\.env(\..*)?$/.test(s)) return true;
+  return false;
+}
+function userMentionsWorkflow(text) {
+  return /(workflow|github\s*actions|ci\s*\/\s*cd|\bci\b|keystore|key\.properties|\.jks|signing|سير\s*العمل|ملف\s*البناء|بناء\s*الـ?\s*apk\s*في\s*github|التوقيع|مفتاح\s*التوقيع)/i.test(String(text || ''));
+}
+function isBinaryPath(p) {
+  return /\.(png|jpe?g|gif|webp|ico|ttf|otf|woff2?|zip|apk|aab|jar|pdf|so|dylib|dll|bin)$/i.test(normalizePath(p));
+}
+
+/* ---------------------------- versions ---------------------------- */
+function parsePubspecVersion(text) {
+  var m = String(text || '').match(/^version:\s*['"]?(\d+)\.(\d+)\.(\d+)(?:\+(\d+))?['"]?\s*$/m);
+  if (!m) return null;
+  return { major: +m[1], minor: +m[2], patch: +m[3], build: m[4] != null ? +m[4] : 0, raw: m[0] };
+}
+function bumpVersion(v) {
+  var patch = v.patch + 1;
+  var build = (v.build || 0) + 1;
+  return { major: v.major, minor: v.minor, patch: patch, build: build, name: v.major + '.' + v.minor + '.' + patch, full: v.major + '.' + v.minor + '.' + patch + '+' + build };
+}
+function setPubspecVersion(text, full) {
+  var s = String(text || '');
+  if (/^version:\s*.*$/m.test(s)) return s.replace(/^version:\s*.*$/m, 'version: ' + full);
+  return s.replace(/^(description:.*)$/m, '$1\nversion: ' + full);
+}
+function readUpdateServiceVersion(text) {
+  var s = String(text || '');
+  var mv = s.match(/const\s+currentVersion\s*=\s*'([^']*)'/);
+  var mb = s.match(/const\s+currentBuild\s*=\s*(\d+)/);
+  return { version: mv ? mv[1] : null, build: mb ? +mb[1] : null };
+}
+function setUpdateServiceVersion(text, name, build) {
+  return String(text || '')
+    .replace(/(const\s+currentVersion\s*=\s*')[^']*(')/, '$1' + name + '$2')
+    .replace(/(const\s+currentBuild\s*=\s*)\d+/, '$1' + build);
+}
+
+/* ---------------------------- change validation ---------------------------- */
+/**
+ * Validates & normalizes model changes.
+ * ctx: { userText, existingPaths:Set|null, pubspecText, updateServiceText|null, bumpVersion:boolean }
+ * returns { changes:[{path,action,content,isNew}], blocked:[{path,reason}], warnings:[], version:{...}|null }
+ */
+function validateChanges(modelChanges, ctx) {
+  ctx = ctx || {};
+  var warnings = [], blocked = [];
+  var allowProtected = userMentionsWorkflow(ctx.userText);
+  var existing = ctx.existingPaths || null;
+  var map = {};
+  var order = [];
+  var list = Array.isArray(modelChanges) ? modelChanges : [];
+  for (var i = 0; i < list.length; i++) {
+    var c = list[i] || {};
+    var path = normalizePath(c.path);
+    var action = String(c.action || 'upsert').toLowerCase();
+    if (action === 'update' || action === 'create' || action === 'modify' || action === 'add' || action === 'write') action = 'upsert';
+    if (action === 'remove') action = 'delete';
+    if (isUnsafePath(path)) { blocked.push({ path: String(c.path || ''), reason: 'مسار غير آمن أو غير صالح' }); continue; }
+    if (action !== 'upsert' && action !== 'delete') { blocked.push({ path: path, reason: 'إجراء غير معروف: ' + action }); continue; }
+    if (isProtectedPath(path) && !allowProtected) { blocked.push({ path: path, reason: 'ملف محمي (سير البناء/التوقيع) ولم تطلب تعديله صراحة' }); continue; }
+    if (action === 'upsert' && typeof c.content !== 'string') { blocked.push({ path: path, reason: 'لا يوجد محتوى نصي للملف' }); continue; }
+    if (action === 'upsert' && isBinaryPath(path)) { blocked.push({ path: path, reason: 'ملف ثنائي لا يمكن تعديله نصياً' }); continue; }
+    if (action === 'delete' && (path === 'pubspec.yaml' || path === 'lib/main.dart')) { blocked.push({ path: path, reason: 'لا يُسمح بحذف ملف أساسي' }); continue; }
+    if (action === 'delete' && existing && !existing.has(path)) { warnings.push('تجاهل حذف ملف غير موجود: ' + path); continue; }
+    if (!(path in map)) order.push(path);
+    map[path] = { path: path, action: action, content: action === 'upsert' ? c.content : null };
+  }
+  var changes = order.map(function (p) { return map[p]; });
+  changes.forEach(function (c) { c.isNew = existing ? !existing.has(c.path) : false; });
+
+  var version = null;
+  var hasRealChange = changes.some(function (c) { return true; });
+  if (hasRealChange && ctx.bumpVersion !== false && typeof ctx.pubspecText === 'string') {
+    var cur = parsePubspecVersion(ctx.pubspecText);
+    if (cur) {
+      var next = bumpVersion(cur);
+      var psIdx = -1;
+      for (var k = 0; k < changes.length; k++) if (changes[k].path === 'pubspec.yaml' && changes[k].action === 'upsert') psIdx = k;
+      var basePs = psIdx >= 0 ? changes[psIdx].content : ctx.pubspecText;
+      var proposed = parsePubspecVersion(basePs);
+      var target = next;
+      if (proposed && proposed.build > cur.build && (proposed.major > cur.major || (proposed.major === cur.major && (proposed.minor > cur.minor || (proposed.minor === cur.minor && proposed.patch > cur.patch) || proposed.minor > cur.minor)))) {
+        target = { major: proposed.major, minor: proposed.minor, patch: proposed.patch, build: proposed.build, name: proposed.major + '.' + proposed.minor + '.' + proposed.patch, full: proposed.major + '.' + proposed.minor + '.' + proposed.patch + '+' + proposed.build };
+      }
+      var newPs = setPubspecVersion(basePs, target.full);
+      if (psIdx >= 0) changes[psIdx].content = newPs;
+      else { changes.push({ path: 'pubspec.yaml', action: 'upsert', content: newPs, isNew: false, auto: true }); }
+
+      if (typeof ctx.updateServiceText === 'string' && ctx.updateServiceText.length) {
+        var usIdx = -1;
+        for (var u = 0; u < changes.length; u++) if (changes[u].path === UPDATE_SERVICE_PATH && changes[u].action === 'upsert') usIdx = u;
+        var baseUs = usIdx >= 0 ? changes[usIdx].content : ctx.updateServiceText;
+        var newUs = setUpdateServiceVersion(baseUs, target.name, target.build);
+        var delUs = changes.some(function (c) { return c.path === UPDATE_SERVICE_PATH && c.action === 'delete'; });
+        if (!delUs) {
+          if (usIdx >= 0) changes[usIdx].content = newUs;
+          else if (newUs !== ctx.updateServiceText) changes.push({ path: UPDATE_SERVICE_PATH, action: 'upsert', content: newUs, isNew: false, auto: true });
+        }
+      }
+      version = { from: cur.major + '.' + cur.minor + '.' + cur.patch + '+' + cur.build, to: target.full, name: target.name, build: target.build };
+    } else {
+      warnings.push('لم يتم العثور على سطر version في pubspec.yaml، لذلك لم يُرفع رقم الإصدار تلقائياً.');
+    }
+  }
+  return { changes: changes, blocked: blocked, warnings: warnings, version: version };
+}
+
+/* ---------------------------- atomic commit payload builders ---------------------------- */
+function buildBlobPayload(content) {
+  return { content: String(content == null ? '' : content), encoding: 'utf-8' };
+}
+function buildTreePayload(baseTreeSha, changes, blobShas) {
+  var tree = changes.map(function (c) {
+    if (c.action === 'delete') return { path: c.path, mode: '100644', type: 'blob', sha: null };
+    var sha = blobShas[c.path];
+    if (!sha) throw new Error('لا يوجد blob للملف ' + c.path);
+    return { path: c.path, mode: '100644', type: 'blob', sha: sha };
+  });
+  return { base_tree: baseTreeSha, tree: tree };
+}
+function buildCommitPayload(message, treeSha, parentSha) {
+  return { message: String(message || 'Update app via local AI studio'), tree: treeSha, parents: [parentSha] };
+}
+function buildRefPayload(commitSha) { return { sha: commitSha, force: false }; }
+
+function findRunForCommit(runs, sha, workflowFile) {
+  var list = Array.isArray(runs) ? runs : [];
+  var matches = list.filter(function (r) { return r && r.head_sha === sha; });
+  if (workflowFile) {
+    var wf = matches.filter(function (r) { return !r.path || String(r.path).indexOf(workflowFile) >= 0; });
+    if (wf.length) matches = wf;
+  }
+  matches.sort(function (a, b) { return (b.run_attempt || 1) - (a.run_attempt || 1) || (b.id - a.id); });
+  return matches[0] || null;
+}
+
+var Engine = {
+  decodeBase64Utf8: decodeBase64Utf8,
+  encodeUtf8Base64: encodeUtf8Base64,
+  parseModelJson: parseModelJson,
+  stripFences: stripFences,
+  normalizePath: normalizePath,
+  isProtectedPath: isProtectedPath,
+  userMentionsWorkflow: userMentionsWorkflow,
+  parsePubspecVersion: parsePubspecVersion,
+  bumpVersion: bumpVersion,
+  validateChanges: validateChanges,
+  buildBlobPayload: buildBlobPayload,
+  buildTreePayload: buildTreePayload,
+  buildCommitPayload: buildCommitPayload,
+  buildRefPayload: buildRefPayload,
+  findRunForCommit: findRunForCommit,
+  setUpdateServiceVersion: setUpdateServiceVersion
+};
+if (typeof globalThis !== 'undefined') globalThis.BinShalanStudioEngine = Engine;
+if (typeof document === 'undefined') return;
+
+/* ======================================================================
+ *  UI
+ * ==================================================================== */
+var $ = function (id) { return document.getElementById(id); };
+var settings = loadSettings();
+var chat = loadChat();
+var busy = false;
+var abortRequested = false;
+var activePolls = {};
+var pendingPreviews = {};
+
+function loadSettings() {
+  var s = {};
+  try { s = JSON.parse(storageGet(LS.settings) || '{}') || {}; } catch (e) { s = {}; }
+  var out = {};
+  Object.keys(DEFAULTS).forEach(function (k) { out[k] = (s[k] != null && s[k] !== '') || k === 'geminiKey' || k === 'githubToken' ? (s[k] != null ? s[k] : DEFAULTS[k]) : DEFAULTS[k]; });
+  if (typeof s.previewGate !== 'boolean') out.previewGate = true; // v5: preview-before-upload is ON by default for safety
+  if (out.workMode !== 'ask') out.workMode = 'edit';
+  return out;
+}
+function saveSettings() { storageSet(LS.settings, JSON.stringify(settings)); }
+function loadChat() {
+  try { var a = JSON.parse(storageGet(LS.chat) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function saveChat() {
+  // keep previews but cap history
+  if (chat.length > 200) chat = chat.slice(chat.length - 200);
+  storageSet(LS.chat, JSON.stringify(chat));
+  if (typeof syncCurrentSession === 'function' && sessionsStore) syncCurrentSession();
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function fmtTime(ts) { try { return new Date(ts).toLocaleString('ar', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }); } catch (e) { return ''; } }
+function fmtDuration(ms) { var s = Math.max(0, Math.floor(ms / 1000)); var m = Math.floor(s / 60); s = s % 60; return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+function repoParts() {
+  var r = String(settings.repo || DEFAULTS.repo).trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/, '').replace(/^\/|\/$/g, '');
+  var p = r.split('/');
+  return { owner: p[0] || 'hamzah535', repo: p[1] || 'bin-shalan-flutter', full: (p[0] || 'hamzah535') + '/' + (p[1] || 'bin-shalan-flutter') };
+}
+function releaseUrl() { var r = repoParts(); return 'https://github.com/' + r.full + '/releases/tag/latest'; }
+function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2600); }
+
+/* ---------------------------- theme ---------------------------- */
+function applyTheme(th) {
+  document.documentElement.setAttribute('data-theme', th);
+  $('themeToggle').textContent = th === 'dark' ? '☀️' : '🌙';
+  storageSet(LS.theme, th);
+}
+function initTheme() {
+  var th = storageGet(LS.theme);
+  if (!th) { try { th = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { th = 'light'; } }
+  applyTheme(th);
+}
+
+/* ---------------------------- drawers / modal ---------------------------- */
+function isDesktop() { return window.innerWidth >= 1025; }
+function openSettings() { $('settingsModal').classList.add('open'); $('overlay').classList.add('show'); fillSettingsForm(); }
+function closeSettings() { $('settingsModal').classList.remove('open'); if (!$('buildsDrawer').classList.contains('open') || isDesktop()) $('overlay').classList.remove('show'); }
+function openBuilds() { if (isDesktop()) return; $('buildsDrawer').classList.add('open'); $('overlay').classList.add('show'); refreshBuildsPanel(); }
+function closeBuilds() { $('buildsDrawer').classList.remove('open'); if (!$('settingsModal').classList.contains('open')) $('overlay').classList.remove('show'); }
+function closeAll() { closeSettings(); closeBuilds(); }
+
+/* ---------------------------- settings ---------------------------- */
+function fillSettingsForm() {
+  $('geminiKey').value = settings.geminiKey || '';
+  $('githubToken').value = settings.githubToken || '';
+  $('repoInput').value = settings.repo || DEFAULTS.repo;
+  $('branchInput').value = settings.branch || DEFAULTS.branch;
+  if (DEPRECATED_MODELS[settings.model]) { settings.model = DEPRECATED_MODELS[settings.model]; saveSettings(); }
+  ensureModelOption(settings.model || DEFAULTS.model);
+  $('modelSelect').value = settings.model || DEFAULTS.model;
+  $('storageNote').textContent = storageAvailable() ? 'التخزين المحلي (localStorage) متاح في هذا المتصفح.' : 'تنبيه: التخزين المحلي غير متاح (وضع تصفح خاص؟) — ستُحفظ الإعدادات مؤقتاً حتى إغلاق الصفحة فقط.';
+}
+function readSettingsForm() {
+  settings.geminiKey = $('geminiKey').value.trim();
+  settings.githubToken = $('githubToken').value.trim();
+  settings.repo = $('repoInput').value.trim() || DEFAULTS.repo;
+  settings.branch = $('branchInput').value.trim() || DEFAULTS.branch;
+  settings.model = $('modelSelect').value || DEFAULTS.model;
+  saveSettings();
+  updateWelcomeKeys();
+}
+function updateWelcomeKeys() {
+  var el = $('welcomeKeys');
+  var missing = [];
+  if (!settings.geminiKey) missing.push('مفتاح Gemini');
+  if (!settings.githubToken) missing.push('رمز GitHub');
+  if (missing.length) el.innerHTML = '<span class="alert warn" style="display:inline-block">⚠️ غير مُدخل بعد: ' + esc(missing.join(' و ')) + '. افتح <button class="btn small" data-open-settings>⚙️ الإعدادات</button> لإدخالهما.</span>';
+  else el.innerHTML = '<span class="hint">✅ المفاتيح محفوظة محلياً. المستودع: <code>' + esc(repoParts().full) + '</code> — الفرع: <code>' + esc(settings.branch) + '</code> — النموذج: <code>' + esc(settings.model) + '</code></span>';
+  $('latestReleaseBtn').href = releaseUrl();
+}
+
+/* ---------------------------- HTTP helpers ---------------------------- */
+function ghHeaders(extra) {
+  var h = { 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  if (settings.githubToken) h['Authorization'] = 'Bearer ' + settings.githubToken;
+  if (extra) Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+  return h;
+}
+async function gh(path, opts) {
+  opts = opts || {};
+  var url = path.indexOf('http') === 0 ? path : 'https://api.github.com' + path;
+  var init = { method: opts.method || 'GET', headers: ghHeaders(opts.body ? { 'Content-Type': 'application/json' } : null), cache: 'no-store' };
+  if (opts.body) init.body = JSON.stringify(opts.body);
+  var res;
+  try { res = await fetch(url, init); }
+  catch (e) { throw new Error('تعذّر الاتصال بـ GitHub (تحقق من الإنترنت). ' + (e && e.message ? e.message : '')); }
+  var text = await res.text();
+  var data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+  if (!res.ok) {
+    if (opts.allow404 && res.status === 404) return null;
+    var msg = data && data.message ? data.message : text.slice(0, 300);
+    var ar = res.status === 401 ? 'رمز GitHub غير صالح أو منتهي.' : res.status === 403 ? 'لا توجد صلاحية كافية أو تم تجاوز حد الطلبات.' : res.status === 404 ? 'غير موجود (تحقق من اسم المستودع والفرع وصلاحية الرمز).' : res.status === 409 ? 'تعارض: تغيّر الفرع أثناء العملية.' : res.status === 422 ? 'طلب غير صالح أو تعارض في المرجع.' : '';
+    var err = new Error('خطأ GitHub (' + res.status + ') ' + ar + (msg ? ' — ' + msg : ''));
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+async function ghFileText(path, ref) {
+  var r = repoParts();
+  var enc = path.split('/').map(encodeURIComponent).join('/');
+  var data = await gh('/repos/' + r.full + '/contents/' + enc + '?ref=' + encodeURIComponent(ref || settings.branch), { allow404: true });
+  if (!data) return null;
+  if (Array.isArray(data)) return null;
+  if (data.encoding === 'base64') return decodeBase64Utf8(data.content || '');
+  if (data.content) return data.content;
+  if (data.download_url) { var rr = await fetch(data.download_url); return await rr.text(); }
+  return '';
+}
+
+function ensureModelOption(id, label) {
+  var sel = $('modelSelect');
+  if (!sel || !id) return;
+  for (var i = 0; i < sel.options.length; i++) {
+    if (sel.options[i].value === id) return;
+  }
+  var opt = document.createElement('option');
+  opt.value = id;
+  opt.textContent = label || id;
+  sel.appendChild(opt);
+}
+async function fetchAvailableGeminiModels(silent) {
+  var hint = $('modelsHint');
+  if (!settings.geminiKey) {
+    if (!silent && hint) hint.textContent = 'أدخل مفتاح Gemini أولاً لجلب النماذج المتاحة.';
+    return [];
+  }
+  if (!silent && hint) hint.textContent = '⏳ جاري جلب النماذج المتاحة لمفتاحك...';
+  try {
+    var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', { headers: { 'x-goog-api-key': settings.geminiKey } });
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw new Error((data.error && data.error.message) || ('HTTP ' + res.status));
+    var list = (data.models || []).filter(function (m) {
+      var id = (m.name || '').replace(/^models\//, '');
+      var methods = m.supportedGenerationMethods || [];
+      return /^gemini-/.test(id) && methods.indexOf('generateContent') !== -1 && !/embedding|imagen|veo|tts|audio|robotics|computer-use|aqa/i.test(id) && !DEPRECATED_MODELS[id];
+    }).map(function (m) {
+      var id = m.name.replace(/^models\//, '');
+      return { id: id, label: id + (m.displayName ? ' — ' + m.displayName : '') };
+    });
+    // Sort newest/recommended first
+    list.sort(function (a, b) {
+      var score = function (id) {
+        if (id === 'gemini-3.8-flash') return 100;
+        if (id === 'gemini-3.8-pro') return 95;
+        if (/^gemini-3/.test(id)) return 80;
+        if (/^gemini-2\.5-flash$/.test(id)) return 70;
+        if (/^gemini-2\.5/.test(id)) return 60;
+        return 10;
+      };
+      return score(b.id) - score(a.id) || a.id.localeCompare(b.id);
+    });
+    if (list.length) {
+      var sel = $('modelSelect');
+      var cur = settings.model || DEFAULTS.model;
+      sel.innerHTML = '';
+      list.forEach(function (it) { ensureModelOption(it.id, it.label); });
+      var hasCur = list.some(function (it) { return it.id === cur; });
+      settings.model = hasCur ? cur : list[0].id;
+      sel.value = settings.model;
+      saveSettings();
+      updateWelcomeKeys();
+      if (!silent && hint) hint.textContent = '✅ تم جلب ' + list.length + ' نموذجاً متاحاً لمفتاحك (المحدد: ' + settings.model + ').';
+    }
+    return list.map(function (it) { return it.id; });
+  } catch (e) {
+    if (!silent && hint) hint.textContent = 'تعذّر جلب القائمة: ' + e.message;
+    return [];
+  }
+}
+async function geminiGenerate(opts) {
+  if (!settings.geminiKey) throw new Error('لم يتم إدخال مفتاح Gemini API. افتح الإعدادات وأدخله.');
+  if (DEPRECATED_MODELS[settings.model]) {
+    settings.model = DEPRECATED_MODELS[settings.model];
+    ensureModelOption(settings.model);
+    if ($('modelSelect')) $('modelSelect').value = settings.model;
+    saveSettings();
+    updateWelcomeKeys();
+  }
+  var triedModels = {};
+  var model = settings.model || DEFAULTS.model;
+  var body = {
+    systemInstruction: { parts: [{ text: opts.system }] },
+    contents: opts.contents,
+    generationConfig: { responseMimeType: 'application/json', temperature: opts.temperature == null ? 0.2 : opts.temperature, maxOutputTokens: 65536 }
+  };
+  var lastErr = null;
+  var sameModelBusyCount = 0;
+  var cachedAvail = null;
+  for (var attempt = 0; attempt < 7; attempt++) {
+    triedModels[model] = true;
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+    var res;
+    try {
+      res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': settings.geminiKey }, body: JSON.stringify(body) });
+    } catch (e) { lastErr = new Error('تعذّر الاتصال بخدمة Gemini (تحقق من الإنترنت). ' + (e && e.message ? e.message : '')); await sleep(1500 * (attempt + 1)); continue; }
+    var text = await res.text();
+    var data = null; try { data = JSON.parse(text); } catch (e) {}
+    if (res.status === 429 || res.status >= 500) {
+      lastErr = new Error('خدمة Gemini مشغولة أو تجاوزت الحد (' + res.status + ' على ' + model + '). ' + (data && data.error && data.error.message ? data.error.message : ''));
+      sameModelBusyCount++;
+      if (sameModelBusyCount >= 2) {
+        if (!cachedAvail) cachedAvail = await fetchAvailableGeminiModels(true);
+        var busyFallbacks = ['gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-3.8-pro'].concat(cachedAvail || []);
+        var altModel = null;
+        for (var bi = 0; bi < busyFallbacks.length; bi++) {
+          if (busyFallbacks[bi] && !triedModels[busyFallbacks[bi]]) { altModel = busyFallbacks[bi]; break; }
+        }
+        if (altModel) {
+          model = altModel;
+          sameModelBusyCount = 0;
+          toast('⚡ ضغط مؤقت — تم التحويل تلقائياً إلى ' + altModel);
+          await sleep(800);
+          continue;
+        }
+      }
+      await sleep(2500 * sameModelBusyCount);
+      continue;
+    }
+    if (res.status === 404) {
+      var m404 = data && data.error && data.error.message ? data.error.message : '';
+      var suggested = (m404.match(/models\/(gemini-[a-z0-9._-]+)/i) || [])[1];
+      var nextModel = (suggested && !triedModels[suggested]) ? suggested : null;
+      if (!nextModel) {
+        var avail = await fetchAvailableGeminiModels(true);
+        var fallbacks = [DEFAULTS.model, 'gemini-3.8-flash', 'gemini-2.5-flash'].concat(avail);
+        for (var fi = 0; fi < fallbacks.length; fi++) {
+          if (fallbacks[fi] && !triedModels[fallbacks[fi]]) { nextModel = fallbacks[fi]; break; }
+        }
+      }
+      if (nextModel) {
+        model = nextModel;
+        settings.model = nextModel;
+        ensureModelOption(nextModel);
+        if ($('modelSelect')) $('modelSelect').value = nextModel;
+        saveSettings();
+        updateWelcomeKeys();
+        continue;
+      }
+    }
+    if (!res.ok) {
+      var m = data && data.error && data.error.message ? data.error.message : text.slice(0, 300);
+      var ar = (res.status === 400 && /API key/i.test(m)) || res.status === 401 || res.status === 403 ? 'مفتاح Gemini غير صالح أو غير مفعّل.' : res.status === 404 ? 'النموذج «' + model + '» غير متاح لهذا المفتاح — اضغط «جلب المتاح» في الإعدادات.' : '';
+      throw new Error('خطأ Gemini (' + res.status + ') ' + ar + (m ? ' — ' + m : ''));
+    }
+    var cand = data && data.candidates && data.candidates[0];
+    if (!cand) {
+      var pf = data && data.promptFeedback && data.promptFeedback.blockReason;
+      throw new Error('لم تُرجع Gemini أي نتيجة' + (pf ? ' (السبب: ' + pf + ')' : '') + '.');
+    }
+    var parts = (cand.content && cand.content.parts) || [];
+    var out = parts.filter(function (p) { return typeof p.text === 'string' && !p.thought; }).map(function (p) { return p.text; }).join('').trim();
+    if (!out) {
+      // Gemini 3.x occasionally returns empty text with finishReason=STOP under forced JSON mimeType on large code prompts.
+      // Retry without responseMimeType (our JSON extractor handles fenced JSON cleanly).
+      if (body.generationConfig && body.generationConfig.responseMimeType) {
+        delete body.generationConfig.responseMimeType;
+        body.generationConfig.temperature = 0.1;
+        lastErr = new Error('استجابة Gemini فارغة (' + (cand.finishReason || 'EMPTY') + ')');
+        await sleep(1000);
+        continue;
+      }
+      if (attempt < 3) {
+        lastErr = new Error('استجابة Gemini فارغة (' + (cand.finishReason || 'EMPTY') + ')');
+        await sleep(1500);
+        continue;
+      }
+      throw new Error('استجابة Gemini فارغة' + (cand.finishReason ? ' (' + cand.finishReason + ')' : '') + '. جرّب تقسيم الطلب إلى خطوة أصغر.');
+    }
+    if (cand.finishReason === 'MAX_TOKENS') throw new Error('تجاوزت استجابة Gemini الحد الأقصى للطول. جرّب تقسيم الطلب إلى تعديلات أصغر أو استخدم وضع المعاينة.');
+    return out;
+  }
+  throw lastErr || new Error('فشل الاتصال بـ Gemini.');
+}
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+/* ---------------------------- connection tests ---------------------------- */
+async function testGemini() {
+  readSettingsForm();
+  var el = $('geminiTestResult'); el.className = 'test-result'; el.textContent = '⏳ جاري اختبار التوليد الفعلي...';
+  try {
+    if (!settings.geminiKey) throw new Error('أدخل المفتاح أولاً.');
+    await fetchAvailableGeminiModels(false);
+    var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(settings.model) + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': settings.geminiKey },
+      body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Reply with OK' }] }], generationConfig: { maxOutputTokens: 8 } })
+    });
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw new Error('(' + res.status + ') ' + (data.error && data.error.message ? data.error.message : 'فشل'));
+    el.className = 'test-result ok'; el.textContent = '✅ الاتصال والتوليد ناجحان — النموذج النشط: ' + settings.model;
+  } catch (e) { el.className = 'test-result err'; el.textContent = '❌ ' + e.message; }
+}
+async function testGithub() {
+  readSettingsForm();
+  var el = $('githubTestResult'); el.className = 'test-result'; el.textContent = '⏳ جاري الاختبار...';
+  try {
+    if (!settings.githubToken) throw new Error('أدخل الرمز أولاً.');
+    var r = repoParts();
+    var repo = await gh('/repos/' + r.full);
+    var br = await gh('/repos/' + r.full + '/branches/' + encodeURIComponent(settings.branch));
+    var perms = repo.permissions || {};
+    el.className = 'test-result ok';
+    el.textContent = '✅ الاتصال ناجح — ' + repo.full_name + (repo.private ? ' (خاص)' : '') + ' — الفرع ' + br.name + ' @ ' + String(br.commit.sha).slice(0, 7) + (perms.push === false ? ' — ⚠️ الرمز لا يملك صلاحية الكتابة!' : perms.push ? ' — صلاحية الكتابة متاحة' : '');
+  } catch (e) { el.className = 'test-result err'; el.textContent = '❌ ' + e.message; }
+}
+
+/* ---------------------------- chat rendering ---------------------------- */
+function addMsg(m) { m.id = m.id || uid(); m.ts = m.ts || Date.now(); chat.push(m); saveChat(); renderChat(); scrollBottom(); return m; }
+function getMsg(id) { for (var i = 0; i < chat.length; i++) if (chat[i].id === id) return chat[i]; return null; }
+function updateMsg(id, patch) { var m = getMsg(id); if (!m) return; Object.keys(patch).forEach(function (k) { m[k] = patch[k]; }); saveChat(); renderChat(); }
+function scrollBottom() { try { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, document.body.scrollHeight); } }
+
+function renderChat() {
+  var box = $('chat');
+  Array.prototype.slice.call(box.querySelectorAll('.msg')).forEach(function (n) { n.remove(); });
+  chat.forEach(function (m) { box.appendChild(renderMsg(m)); });
+}
+function renderMsg(m) {
+  var wrap = document.createElement('div');
+  wrap.className = 'msg ' + (m.role || 'assistant');
+  wrap.dataset.id = m.id;
+  var b = document.createElement('div');
+  b.className = 'bubble';
+  if (m.role === 'user') b.textContent = m.text || '';
+  else if (m.kind === 'job' && m.job && m.job.phase === 'consult') b.innerHTML = renderConsult(m);
+  else if (m.kind === 'job' && m.job && m.job.phase === 'diagnosis') b.innerHTML = renderDiagnosis(m);
+  else if (m.kind === 'job') b.innerHTML = renderJob(m);
+  else if (m.kind === 'error') b.innerHTML = '<div class="alert err" style="margin:0">❌ ' + esc(m.text).replace(/\n/g, '<br>') + '</div>' + (m.details ? '<details class="preview-file"><summary>تفاصيل</summary><pre>' + esc(m.details) + '</pre></details>' : '');
+  else b.innerHTML = esc(m.text || '').replace(/\n/g, '<br>');
+  wrap.appendChild(b);
+  var meta = document.createElement('div'); meta.className = 'meta';
+  meta.textContent = (m.role === 'user' ? 'أنت' : 'الاستوديو') + ' · ' + fmtTime(m.ts);
+  wrap.appendChild(meta);
+  return wrap;
+}
+function filesListHtml(changes) {
+  if (!changes || !changes.length) return '';
+  return '<ul class="files">' + changes.map(function (c) {
+    var cls = c.action === 'delete' ? 'del' : c.isNew ? 'new' : '';
+    var tag = c.action === 'delete' ? ' (حذف)' : c.isNew ? ' (جديد)' : '';
+    var auto = c.auto ? ' ⟲' : '';
+    return '<li class="' + cls + '">' + esc(c.path + tag + auto) + '</li>';
+  }).join('') + '</ul>';
+}
+function renderJob(m) {
+  var j = m.job || {};
+  var h = '';
+  if (j.phase === 'running') {
+    h += '<div class="status-line"><span class="spinner"></span><strong>' + esc(j.statusText || 'جاري العمل...') + '</strong></div>';
+  }
+  if (j.steps && j.steps.length) {
+    h += '<ul class="steps">' + j.steps.map(function (s) {
+      var ic = s.state === 'done' ? '✅' : s.state === 'error' ? '❌' : s.state === 'warn' ? '⚠️' : '⏳';
+      return '<li><span class="ic">' + ic + '</span><span>' + esc(s.text) + '</span></li>';
+    }).join('') + '</ul>';
+  }
+  if (j.zipReady) {
+    h += '<div class="alert ok" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px"><span>📦 <strong>' + esc(j.zipReady.name) + '</strong> (' + j.zipReady.count + ' ملفاً — ' + esc(j.zipReady.sizeMb) + ' MB)</span><button class="btn success small" data-download-zip="1">⬇️ تحميل الملف مرة أخرى</button></div>';
+  }
+  if (j.phase === 'error') h += '<div class="alert err">❌ ' + esc(j.error || 'حدث خطأ').replace(/\n/g, '<br>') + '</div>';
+  if (j.phase === 'answer' || j.phase === 'preview' || j.phase === 'committed' || j.phase === 'discarded') {
+    if (j.summaryAr) h += '<h3>' + (j.phase === 'preview' ? '👁️ معاينة التغييرات قبل الاعتماد' : j.phase === 'answer' ? '💬 الإجابة' : '📝 ملخص التعديلات') + '</h3><div>' + esc(j.summaryAr).replace(/\n/g, '<br>') + '</div>';
+  }
+  if (j.plan && j.plan.length && (j.phase === 'preview' || j.phase === 'answer')) h += '<div class="hint">الملفات التي فُحصت: </div>' + '<ul class="files">' + j.plan.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>';
+  if (j.changes && j.changes.length && j.phase !== 'committed') {
+    h += '<div class="hint">الملفات المعدّلة (' + j.changes.length + '):</div>' + filesListHtml(j.changes);
+    if (j.version) h += '<div class="hint">الإصدار: <code>' + esc(j.version.from) + '</code> ← <code>' + esc(j.version.to) + '</code></div>';
+
+  }
+  if (j.blocked && j.blocked.length) h += '<div class="alert warn">🛡️ تم منع تعديلات على ملفات محمية:<br>' + j.blocked.map(function (b) { return '<code>' + esc(b.path) + '</code>: ' + esc(b.reason); }).join('<br>') + '</div>';
+  if (j.warnings && j.warnings.length) h += '<div class="alert warn">' + j.warnings.map(esc).join('<br>') + '</div>';
+  if (j.phase === 'preview' && j.changes && j.changes.length) h += diffPreviewHtml(m, false);
+  else if (j.phase === 'preview') h += '<div class="alert warn">لا توجد تغييرات للمعاينة.</div>';
+  if (j.phase === 'discarded') h += '<div class="alert warn">تم تجاهل هذه المعاينة ولم يُرفع أي شيء.</div>';
+  if (j.phase === 'committing') h += '<div class="status-line"><span class="spinner"></span><strong>جاري رفع التعديلات إلى GitHub في التزام واحد...</strong></div>';
+
+  if (j.commit) {
+    var c = j.commit;
+    h += '<div class="pipeline"><div class="status-line"><span>✅</span><strong>تم رفع التعديلات إلى GitHub</strong> — <a href="' + esc(c.url) + '" target="_blank" rel="noopener">الالتزام <code>' + esc(c.sha.slice(0, 7)) + '</code></a></div>';
+    h += filesListHtml(c.changes);
+    if (c.version) h += '<div class="hint">رقم الإصدار الجديد: <code>' + esc(c.version.to) + '</code></div>';
+    var b = j.build || {};
+    if (b.state === 'waiting' || b.state === 'running') {
+      h += '<div class="status-line"><span class="spinner"></span><strong>' + esc(b.state === 'waiting' ? 'بانتظار بدء بناء ملف APK في GitHub Actions...' : 'جاري بناء وتوقيع ملف APK' + (b.runNumber ? ' (البناء #' + b.runNumber + ')' : '') + '...') + '</strong> <span class="timer" data-timer="' + m.id + '">' + fmtDuration(Date.now() - (b.startedAt || Date.now())) + '</span></div>';
+      if (b.stepName) h += '<div class="hint">الخطوة الحالية: <code>' + esc(b.stepName) + '</code></div>';
+      if (b.runUrl) h += '<div class="hint"><a href="' + esc(b.runUrl) + '" target="_blank" rel="noopener">متابعة البناء على GitHub</a></div>';
+      h += '<div class="actions"><button class="btn small" data-stop-poll="' + m.id + '">■ إيقاف المتابعة</button></div>';
+    } else if (b.state === 'success') {
+      h += '<div class="status-line"><span>✅</span><strong>اكتمل بناء وتوقيع ملف APK بنجاح' + (b.runNumber ? ' (البناء #' + b.runNumber + ')' : '') + '</strong></div>';
+      h += '<a class="download-btn" href="' + esc(releaseUrl()) + '" target="_blank" rel="noopener">⬇️ تحميل وتثبيت التحديث المباشر (app-release.apk)</a>' + (c.baseCommitSha ? '<div class="actions" style="margin-top:8px"><button class="btn danger small" data-rollback-sha="' + esc(c.baseCommitSha) + '">↩️ التراجع عن هذا التعديل واستعادة النسخة السابقة (' + esc(String(c.baseCommitSha).slice(0, 7)) + ')</button></div>' : '') + '';
+      h += '<div class="hint" style="text-align:center">يتثبّت مباشرة فوق النسخة السابقة دون حذف التطبيق ودون فقدان بياناتك.</div>';
+    } else if (b.state === 'failure') {
+      h += '<div class="alert err"><strong>❌ فشل بناء ملف APK' + (b.runNumber ? ' (البناء #' + b.runNumber + ')' : '') + '</strong>' + (b.conclusion && b.conclusion !== 'failure' ? ' — ' + esc(b.conclusion) : '') + '</div>';
+      if (b.failedSteps && b.failedSteps.length) h += '<ul class="steps">' + b.failedSteps.map(function (s) { return '<li><span class="ic">❌</span><span>' + esc(s) + '</span></li>'; }).join('') + '</ul>';
+      if (b.runUrl) h += '<div class="hint"><a href="' + esc(b.runUrl) + '" target="_blank" rel="noopener">عرض سجل البناء على GitHub</a></div>';
+      h += '<div class="actions"><button class="btn primary" data-fix-build="' + m.id + '">🔧 تحليل وإصلاح الخطأ تلقائياً</button></div>';
+    } else if (b.state === 'stopped') {
+      h += '<div class="alert warn">تم إيقاف متابعة البناء. يمكنك التحقق من الحالة من لوحة «البناءات».</div>';
+      h += '<div class="actions"><button class="btn small" data-resume-poll="' + m.id + '">▶️ استئناف المتابعة</button><a class="btn small" href="' + esc(releaseUrl()) + '" target="_blank" rel="noopener">⬇️ صفحة آخر APK</a></div>';
+    } else if (b.state === 'timeout') {
+      h += '<div class="alert warn">استغرقت المتابعة وقتاً طويلاً دون اكتمال. تحقق من لوحة «البناءات».</div><div class="actions"><button class="btn small" data-resume-poll="' + m.id + '">▶️ استئناف المتابعة</button></div>';
+    }
+    h += '</div>';
+  }
+  return h;
+}
+
+/* ---------------------------- job helpers ---------------------------- */
+function jobStep(m, text, state) {
+  var j = m.job; j.steps = j.steps || [];
+  j.steps.forEach(function (s) { if (s.state === 'active') s.state = 'done'; });
+  j.steps.push({ text: text, state: state || 'active' });
+  j.statusText = text;
+  saveChat(); renderChat();
+}
+function jobFinishSteps(m, state) { (m.job.steps || []).forEach(function (s) { if (s.state === 'active') s.state = state || 'done'; }); }
+
+/* ---------------------------- repo inspection ---------------------------- */
+async function inspectRepo() {
+  var r = repoParts();
+  var branch = settings.branch || 'main';
+  var ref = await gh('/repos/' + r.full + '/git/ref/heads/' + encodeURIComponent(branch));
+  var headSha = ref.object.sha;
+  var treeData = await gh('/repos/' + r.full + '/git/trees/' + encodeURIComponent(headSha) + '?recursive=1');
+  var blobs = (treeData.tree || []).filter(function (t) { return t.type === 'blob'; });
+  var paths = blobs.map(function (t) { return t.path; });
+  var sizes = {}; blobs.forEach(function (t) { sizes[t.path] = t.size || 0; });
+  var pubspec = await ghFileText('pubspec.yaml', headSha);
+  if (pubspec == null) throw new Error('لم يتم العثور على pubspec.yaml في المستودع.');
+  return { headSha: headSha, paths: paths, sizes: sizes, truncated: !!treeData.truncated, pubspec: pubspec, pathSet: new Set(paths) };
+}
+
+function recentContext(excludeId) {
+  var items = chat.filter(function (m) { return m.id !== excludeId && (m.role === 'user' || (m.job && (m.job.summaryAr || m.job.phase === 'committed'))); }).slice(-8);
+  return items.map(function (m) {
+    if (m.role === 'user') return 'المستخدم: ' + m.text;
+    var j = m.job || {};
+    var s = 'الاستوديو: ' + (j.summaryAr || '');
+    if (j.commit) s += ' [تم الرفع: ' + j.commit.sha.slice(0, 7) + ']';
+    return s;
+  }).join('\n');
+}
+
+var PLANNER_SYSTEM = [
+  'You are a senior Flutter/Dart engineer planning changes for the Arabic financial analyzer app "المحلل المالي – بن شعلان" (repo bin-shalan-flutter).',
+  'Given the repository file tree, pubspec.yaml and the user request (Arabic), choose the files that must be READ to implement the request.',
+  'Return ONLY JSON: {"files": ["path", ...], "planAr": "short Arabic plan", "intent": "edit" | "question"}',
+  'Rules: at most ' + MAX_PLAN_FILES + ' files; only paths that exist in the tree; prefer lib/**/*.dart, pubspec.yaml, test/*.dart, android manifests only if needed.',
+  'Never choose binary files (png, jpg, ttf, ico, zip). Never choose .github/workflows/*, android/key.properties or *.jks unless the user explicitly asks about the build workflow/CI/signing.',
+  'If the user only asks a question or explanation and no code change is needed, set intent="question" and still list the files needed to answer.',
+  'Include lib/app/router.dart or lib/core/widgets/shell.dart when the request adds a new screen/page.'
+].join('\n');
+
+var EDITOR_SYSTEM = [
+  'You are an expert Flutter/Dart engineer editing the Arabic financial analyzer app "المحلل المالي – مجموعة بن شعلان" (repo bin-shalan-flutter).',
+  'Implement the user request precisely and minimally, preserving existing architecture (Riverpod, go_router), Arabic RTL UI, accounting correctness, and existing features.',
+  'Return ONLY a JSON object with this exact shape:',
+  '{"summaryAr": "clear Arabic summary of what changed and why", "commitMessage": "concise English commit message", "intent": "edit" | "question", "changes": [{"path": "lib/...", "action": "upsert" | "delete", "content": "FULL new content of the file"}]}',
+  'Rules:',
+  '- For every upsert, "content" MUST be the COMPLETE final file content (not a diff, not partial), preserving unrelated code exactly.',
+  '- New files are allowed (action "upsert" with a new path).',
+  '- If the user only asks a question, set intent="question", answer in summaryAr, and return changes=[].',
+  '- Do NOT modify .github/workflows/build-apk.yml, android/key.properties, or any *.jks / keystore / signing file unless the user explicitly asks about the workflow/CI/signing.',
+  '- Do NOT change pubspec.yaml version manually unless necessary; the studio bumps version/build automatically. Keep dependency versions compatible.',
+  '- Keep all Arabic strings valid UTF-8. Do not remove existing features.',
+  '- Make sure Dart code compiles: correct imports, null-safety, matching widget constructors.',
+  '- Do not include markdown fences in the JSON.'
+].join('\n');
+
+async function planFiles(request, repo, context) {
+  var textFiles = repo.paths.filter(function (p) { return !isBinaryPath(p); });
+  var prompt = 'Repository file tree (' + textFiles.length + ' text files):\n' + textFiles.join('\n') +
+    '\n\npubspec.yaml:\n' + repo.pubspec +
+    (context ? '\n\nRecent conversation:\n' + context : '') +
+    '\n\nUser request:\n' + request;
+  var out = await geminiGenerate({ system: PLANNER_SYSTEM, contents: [{ role: 'user', parts: [{ text: prompt }] }] });
+  var json = parseModelJson(out);
+  var files = Array.isArray(json.files) ? json.files : [];
+  var set = repo.pathSet;
+  var picked = [];
+  files.forEach(function (f) { var p = normalizePath(f); if (set.has(p) && picked.indexOf(p) < 0 && !isBinaryPath(p)) picked.push(p); });
+  if (picked.indexOf('pubspec.yaml') < 0 && set.has('pubspec.yaml')) picked.unshift('pubspec.yaml');
+  return { files: picked.slice(0, MAX_PLAN_FILES + 1), planAr: String(json.planAr || ''), intent: json.intent === 'question' ? 'question' : 'edit' };
+}
+
+async function fetchFiles(paths, ref) {
+  var out = {};
+  var queue = paths.slice();
+  async function worker() {
+    while (queue.length) {
+      var p = queue.shift();
+      var t = await ghFileText(p, ref);
+      if (t != null) out[p] = t;
+    }
+  }
+  await Promise.all([worker(), worker(), worker()]);
+  return out;
+}
+
+async function generateEdits(request, repo, plan, contents, context, extraNote) {
+  var parts = ['User request:\n' + request];
+  if (context) parts.push('Recent conversation:\n' + context);
+  if (plan && plan.planAr) parts.push('Plan:\n' + plan.planAr);
+  if (extraNote) parts.push(extraNote);
+  parts.push('Repository files (path list):\n' + repo.paths.filter(function (p) { return !isBinaryPath(p); }).join('\n'));
+  Object.keys(contents).forEach(function (p) {
+    var c = contents[p];
+    var cut = c.length > MAX_FILE_CHARS ? c.slice(0, MAX_FILE_CHARS) + '\n/* TRUNCATED */' : c;
+    parts.push('===== FILE: ' + p + ' =====\n' + cut + '\n===== END FILE =====');
+  });
+  var out = await geminiGenerate({ system: EDITOR_SYSTEM, contents: [{ role: 'user', parts: [{ text: parts.join('\n\n') }] }] });
+  var json = parseModelJson(out);
+  if (!json || typeof json !== 'object') throw new Error('استجابة Gemini غير متوقعة.');
+  return json;
+}
+
+/* ---------------------------- atomic commit ---------------------------- */
+async function atomicCommit(changes, message) {
+  var r = repoParts();
+  var branch = settings.branch || 'main';
+  var ref = await gh('/repos/' + r.full + '/git/ref/heads/' + encodeURIComponent(branch));
+  var baseCommitSha = ref.object.sha;
+  var baseCommit = await gh('/repos/' + r.full + '/git/commits/' + baseCommitSha);
+  var baseTreeSha = baseCommit.tree.sha;
+  var blobShas = {};
+  for (var i = 0; i < changes.length; i++) {
+    var c = changes[i];
+    if (c.action !== 'upsert') continue;
+    var blob = await gh('/repos/' + r.full + '/git/blobs', { method: 'POST', body: buildBlobPayload(c.content) });
+    blobShas[c.path] = blob.sha;
+  }
+  var newTree = await gh('/repos/' + r.full + '/git/trees', { method: 'POST', body: buildTreePayload(baseTreeSha, changes, blobShas) });
+  var commit = await gh('/repos/' + r.full + '/git/commits', { method: 'POST', body: buildCommitPayload(message, newTree.sha, baseCommitSha) });
+  await gh('/repos/' + r.full + '/git/refs/heads/' + encodeURIComponent(branch), { method: 'PATCH', body: buildRefPayload(commit.sha) });
+  return { sha: commit.sha, url: 'https://github.com/' + r.full + '/commit/' + commit.sha, baseCommitSha: baseCommitSha };
+}
+
+/* ---------------------------- main flow ---------------------------- */
+function setBusy(b) {
+  busy = b;
+  $('sendBtn').disabled = b;
+  $('stopBtn').hidden = !b;
+  if (!b) abortRequested = false;
+}
+function checkAbort() { if (abortRequested) { var e = new Error('تم إيقاف العملية بناءً على طلبك. لم يُرفع أي شيء.'); e.aborted = true; throw e; } }
+
+function ensureKeys() {
+  var missing = [];
+  if (!settings.geminiKey) missing.push('مفتاح Gemini API');
+  if (!settings.githubToken) missing.push('رمز GitHub');
+  if (missing.length) {
+    addMsg({ role: 'assistant', kind: 'error', text: 'يلزم إدخال ' + missing.join(' و ') + ' أولاً من ⚙️ الإعدادات.' });
+    openSettings();
+    return false;
+  }
+  return true;
+}
+
+
+/* ---------------------------- Source Code ZIP Bundler ---------------------------- */
+var _crcTable = null;
+function crc32Bytes(bytes) {
+  if (!_crcTable) {
+    _crcTable = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      _crcTable[n] = c >>> 0;
+    }
+  }
+  var crc = 0xFFFFFFFF;
+  for (var i = 0; i < bytes.length; i++) crc = _crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function base64ToUint8(b64) {
+  var clean = String(b64 || "").replace(/\s+/g, "");
+  var bin = atob(clean);
+  var out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function buildZipBlob(entries) {
+  var enc = new TextEncoder();
+  var now = new Date();
+  var dosTime = ((now.getHours() & 0x1f) << 11) | ((now.getMinutes() & 0x3f) << 5) | ((now.getSeconds() >> 1) & 0x1f);
+  var dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7f) << 9) | (((now.getMonth() + 1) & 0x0f) << 5) | (now.getDate() & 0x1f);
+  var localParts = [];
+  var centralParts = [];
+  var offset = 0;
+  for (var i = 0; i < entries.length; i++) {
+    var nameBytes = enc.encode(entries[i].name);
+    var data = entries[i].data;
+    var crc = crc32Bytes(data);
+    var lh = new Uint8Array(30 + nameBytes.length);
+    var lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, dosTime, true);
+    lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, data.length, true);
+    lv.setUint32(22, data.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+    localParts.push(lh, data);
+
+    var ch = new Uint8Array(46 + nameBytes.length);
+    var cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, dosTime, true);
+    cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, data.length, true);
+    cv.setUint32(24, data.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    centralParts.push(ch);
+    offset += lh.length + data.length;
+  }
+  var centralSize = 0;
+  for (var j = 0; j < centralParts.length; j++) centralSize += centralParts[j].length;
+  var eocd = new Uint8Array(22);
+  var ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+  return new Blob(localParts.concat(centralParts, [eocd]), { type: "application/zip" });
+}
+function isSourceZipRequest(text) {
+  var t = String(text || "").trim();
+  if (!t) return false;
+  var asksZip = /(سورس|المصدر|الشيفرة|source\s*code|ملفات\s*التطبيق|ملف\s*مضغوط|مضغوط|\bzip\b|كود\s*التطبيق)/i.test(t);
+  var asksEdit = /(عدل|عدّل|تعديل|اضف|أضف|إضافة|غير|غيّر|تغيير|اصلاح|إصلاح|صلح|احذف|حذف|طور|طوّر|تطوير|اربط|ميزة|شاشة|زر|خطأ|مشكلة|\bfix\b|\badd\b|\bedit\b|\bchange\b)/i.test(t);
+  return asksZip && !asksEdit;
+}
+var lastZipUrl = null;
+var lastZipName = null;
+function triggerBlobDownload(url, filename) {
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { try { a.remove(); } catch (e) {} }, 1500);
+}
+async function downloadSourceZip(opts) {
+  opts = opts || {};
+  if (busy) { toast("هناك عملية قيد التنفيذ حالياً"); return; }
+  if (!settings.githubToken) {
+    addMsg({ role: "assistant", kind: "error", text: "يلزم إدخال رمز GitHub أولاً من ⚙️ الإعدادات لتحميل السورس كود من المستودع الخاص." });
+    openSettings();
+    return;
+  }
+  closeBuilds();
+  if (!opts.silentUser) addMsg({ role: "user", text: "📦 تحميل السورس كود وجميع ملفات التطبيق في ملف مضغوط (ZIP)" });
+  var m = addMsg({ role: "assistant", kind: "job", job: { phase: "running", steps: [], request: "source-zip", mode: "zip" } });
+  setBusy(true);
+  try {
+    var r = repoParts();
+    jobStep(m, "الخطوة 1: قراءة أحدث شجرة ملفات من المستودع " + r.full + " (" + settings.branch + ")...");
+    var ref = await gh("/repos/" + r.full + "/git/ref/heads/" + encodeURIComponent(settings.branch));
+    var headSha = ref.object.sha;
+    var commit = await gh("/repos/" + r.full + "/git/commits/" + headSha);
+    var treeRes = await gh("/repos/" + r.full + "/git/trees/" + commit.tree.sha + "?recursive=1");
+    checkAbort();
+    var secretRe = /(^|\/)(\.env(\..*)?|key\.properties|.*\.(jks|keystore)|firestore_backup.*\.json)$/i;
+    var blobs = (treeRes.tree || []).filter(function (item) {
+      return item.type === "blob" && !secretRe.test(item.path);
+    });
+    jobStep(m, "تم العثور على " + blobs.length + " ملفاً في الالتزام " + headSha.slice(0, 7) + " (مع استبعاد أي مفاتيح سرية).", "done");
+
+    var stepIdx = m.job.steps.length;
+    jobStep(m, "الخطوة 2: جاري تنزيل وتجميع الملفات (0 / " + blobs.length + ")...");
+    var entries = new Array(blobs.length);
+    var completed = 0;
+    var nextIdx = 0;
+    var CONCURRENCY = 10;
+    async function worker() {
+      while (nextIdx < blobs.length) {
+        checkAbort();
+        var i = nextIdx++;
+        var item = blobs[i];
+        var blobData = await gh("/repos/" + r.full + "/git/blobs/" + item.sha);
+        var bytes = blobData.encoding === "base64" ? base64ToUint8(blobData.content || "") : new TextEncoder().encode(blobData.content || "");
+        entries[i] = { name: r.repo + "/" + item.path, data: bytes };
+        completed++;
+        if (completed % 12 === 0 || completed === blobs.length) {
+          m.job.steps[stepIdx].text = "الخطوة 2: جاري تنزيل وتجميع الملفات (" + completed + " / " + blobs.length + ")...";
+          renderChat();
+        }
+      }
+    }
+    var workers = [];
+    for (var w = 0; w < Math.min(CONCURRENCY, blobs.length); w++) workers.push(worker());
+    await Promise.all(workers);
+    m.job.steps[stepIdx].state = "done";
+
+    jobStep(m, "الخطوة 3: إنشاء ملف ZIP القياسي وتجهيز التحميل...");
+    var pubEntry = entries.find(function (e) { return e && e.name.endsWith("/pubspec.yaml"); });
+    var verTag = "";
+    if (pubEntry) {
+      try {
+        var pv = parsePubspecVersion(new TextDecoder().decode(pubEntry.data));
+        if (pv) verTag = "-v" + pv.major + "." + pv.minor + "." + pv.patch + "-b" + pv.build;
+      } catch (e) {}
+    }
+    var zipBlob = buildZipBlob(entries.filter(Boolean));
+    var sizeMb = (zipBlob.size / (1024 * 1024)).toFixed(2);
+    if (lastZipUrl) { try { URL.revokeObjectURL(lastZipUrl); } catch (e) {} }
+    lastZipUrl = URL.createObjectURL(zipBlob);
+    lastZipName = r.repo + verTag + "-" + headSha.slice(0, 7) + ".zip";
+    m.job.phase = "done";
+    m.job.zipReady = { name: lastZipName, count: entries.length, sizeMb: sizeMb, sha: headSha.slice(0, 7) };
+    jobStep(m, "✅ تم تجميع " + entries.length + " ملفاً (" + sizeMb + " MB) في الملف " + lastZipName + " وبدأ التحميل تلقائياً.", "done");
+    saveChat();
+    renderChat();
+    triggerBlobDownload(lastZipUrl, lastZipName);
+    toast("✅ بدأ تحميل " + lastZipName);
+  } catch (e) {
+    m.job.phase = e && e.aborted ? "aborted" : "error";
+    m.job.error = e && e.message ? e.message : String(e);
+    jobStep(m, m.job.error, "err");
+    saveChat();
+    renderChat();
+  } finally {
+    setBusy(false);
+  }
+}
+
+
+/* ---------------------------- Rollback / Revert to Previous Version ---------------------------- */
+function isRollbackRequest(text) {
+  var t = String(text || "").trim();
+  if (!t) return false;
+  return /(تراجع|الرجوع|ارجع|أرجع|استعادة|استرجاع|الغاء|إلغاء).*(التعديل|التحديث|النسخة السابقة|الاصدار السابق|الإصدار السابق|آخر تعديل|اخر تعديل|آخر تحديث|اخر تحديث)|\b(revert|rollback|undo last)\b/i.test(t);
+}
+async function rollbackToCommit(targetSha, opts) {
+  opts = opts || {};
+  if (busy) { toast("هناك عملية قيد التنفيذ حالياً"); return; }
+  if (!settings.githubToken) {
+    addMsg({ role: "assistant", kind: "error", text: "يلزم إدخال رمز GitHub أولاً من ⚙️ الإعدادات للتراجع عن التعديل." });
+    openSettings();
+    return;
+  }
+  closeBuilds();
+  var r = repoParts();
+  var branch = settings.branch || "main";
+  try {
+    var commits = await gh("/repos/" + r.full + "/commits?sha=" + encodeURIComponent(branch) + "&per_page=10");
+    if (!commits || !commits.length) throw new Error("لا توجد التزامات في الفرع الحالي.");
+    var head = commits[0];
+    var target = null;
+    if (targetSha) {
+      target = commits.find(function (c) { return c.sha === targetSha || c.sha.indexOf(targetSha) === 0; }) || { sha: targetSha, commit: { message: "الالتزام " + String(targetSha).slice(0, 7) } };
+    } else {
+      if (commits.length < 2) throw new Error("لا يوجد التزام سابق للتراجع إليه.");
+      target = commits[1];
+    }
+    if (target.sha === head.sha) {
+      toast("هذه النسخة هي النسخة الحالية بالفعل.");
+      return;
+    }
+    var headTitle = ((head.commit && head.commit.message) || "").split("\n")[0].slice(0, 70);
+    var targetTitle = ((target.commit && target.commit.message) || "").split("\n")[0].slice(0, 70);
+    var confirmMsg = "هل تريد استعادة النسخة السابقة (" + target.sha.slice(0, 7) + ": " + targetTitle + ") والتراجع عن التعديل الحالي (" + head.sha.slice(0, 7) + ": " + headTitle + ")؟\n\nسيتم رفع رقم البناء تلقائياً (+1) ليتثبت APK النسخة السابقة مباشرة فوق التطبيق الحالي بدون حذفه.";
+    if (!window.confirm(confirmMsg)) return;
+
+    if (!opts.silentUser) addMsg({ role: "user", text: "↩️ التراجع عن التعديل الحالي واستعادة النسخة (" + target.sha.slice(0, 7) + ") وبناء APK" });
+    var m = addMsg({ role: "assistant", kind: "job", job: { phase: "running", steps: [], request: "rollback:" + target.sha.slice(0, 7), mode: "auto" } });
+    setBusy(true);
+    try {
+      jobStep(m, "الخطوة 1: قراءة شجرة النسخة المستهدفة (" + target.sha.slice(0, 7) + ") ورقم الإصدار الحالي...");
+      var headCommit = await gh("/repos/" + r.full + "/git/commits/" + head.sha);
+      var targetCommit = await gh("/repos/" + r.full + "/git/commits/" + target.sha);
+      var curPubspec = await ghFileText("pubspec.yaml", head.sha);
+      var targetPubspec = await ghFileText("pubspec.yaml", target.sha);
+      var targetUpdateSvc = await ghFileText(UPDATE_SERVICE_PATH, target.sha);
+      checkAbort();
+
+      // Compute next build number strictly higher than current HEAD so Android allows direct install over unwanted version
+      var curVer = parsePubspecVersion(curPubspec || "");
+      var nextVer = curVer ? bumpVersion(curVer) : null;
+      var changes = [];
+      if (targetPubspec && nextVer) {
+        var patchedPub = setPubspecVersion(targetPubspec, nextVer.full);
+        changes.push({ path: "pubspec.yaml", action: "upsert", content: patchedPub, auto: true });
+      }
+      if (targetUpdateSvc && nextVer) {
+        var patchedSvc = setUpdateServiceVersion(targetUpdateSvc, nextVer.name, nextVer.build);
+        if (patchedSvc !== targetUpdateSvc) {
+          changes.push({ path: UPDATE_SERVICE_PATH, action: "upsert", content: patchedSvc, auto: true });
+        }
+      }
+      jobStep(m, "تم تجهيز استعادة كل ملفات الالتزام " + target.sha.slice(0, 7) + (nextVer ? " مع رفع رقم البناء إلى " + nextVer.full + " لضمان التثبيت المباشر على الأندرويد." : "."), "done");
+
+      jobStep(m, "الخطوة 2: إنشاء التزام الاستعادة ورفعه إلى GitHub...");
+      var treeSha = targetCommit.tree.sha;
+      if (changes.length) {
+        var blobShas = {};
+        for (var i = 0; i < changes.length; i++) {
+          var blob = await gh("/repos/" + r.full + "/git/blobs", { method: "POST", body: buildBlobPayload(changes[i].content) });
+          blobShas[changes[i].path] = blob.sha;
+        }
+        var newTree = await gh("/repos/" + r.full + "/git/trees", { method: "POST", body: buildTreePayload(treeSha, changes, blobShas) });
+        treeSha = newTree.sha;
+      }
+      var commitMsg = "revert: استعادة النسخة " + target.sha.slice(0, 7) + (nextVer ? " (v" + nextVer.name + "+" + nextVer.build + ")" : "") + "\n\nRolled back from " + head.sha.slice(0, 7) + " to " + target.sha.slice(0, 7) + " via Bin Shalan Studio PWA.";
+      var newCommit = await gh("/repos/" + r.full + "/git/commits", { method: "POST", body: buildCommitPayload(commitMsg, treeSha, head.sha) });
+      await gh("/repos/" + r.full + "/git/refs/heads/" + encodeURIComponent(branch), { method: "PATCH", body: buildRefPayload(newCommit.sha) });
+      jobFinishSteps(m, "done");
+
+      m.job.phase = "committed";
+      m.job.summaryAr = "تم التراجع بنجاح واستعادة كافة ملفات التطبيق إلى النسخة " + target.sha.slice(0, 7) + " (" + targetTitle + "). يجري الآن بناء APK جديد لتثبيته مباشرة فوق النسخة غير المرغوبة.";
+      m.job.commit = {
+        sha: newCommit.sha,
+        baseCommitSha: head.sha,
+        url: "https://github.com/" + r.full + "/commit/" + newCommit.sha,
+        changes: changes,
+        version: curVer && nextVer ? { from: curVer.major + '.' + curVer.minor + '.' + curVer.patch + '+' + curVer.build, to: nextVer.full, name: nextVer.name, build: nextVer.build } : null,
+        at: Date.now()
+      };
+      m.job.build = { state: "waiting", startedAt: Date.now() };
+      saveChat(); renderChat(); scrollBottom();
+      startPolling(m.id);
+      refreshBuildsPanel();
+    } catch (e) {
+      jobFinishSteps(m, e && e.aborted ? "warn" : "error");
+      m.job.phase = "error";
+      m.job.error = "فشل التراجع: " + (e && e.message ? e.message : String(e));
+      saveChat(); renderChat();
+    } finally {
+      setBusy(false);
+    }
+  } catch (e) {
+    addMsg({ role: "assistant", kind: "error", text: "تعذّر التراجع: " + (e && e.message ? e.message : String(e)) });
+  }
+}
+
+async function runRequest(request, opts) {
+  opts = opts || {};
+  if (busy) { toast('هناك عملية قيد التنفيذ حالياً'); return; }
+  request = String(request || '').trim();
+  if (!request) return;
+  if (!opts.silentUser) addMsg({ role: 'user', text: request });
+  if (isSourceZipRequest(request)) { return downloadSourceZip({ silentUser: true }); }
+  if (isRollbackRequest(request)) { return rollbackToCommit(null, { silentUser: true }); }
+  if (!ensureKeys()) return;
+  if (!opts.forceEdit && !opts.fixBuild && (opts.workMode || settings.workMode) === 'ask') return runConsult(request, opts);
+  var mode = settings.previewGate === false ? 'auto' : 'preview';
+  if (opts.mode === 'auto' || opts.mode === 'preview') mode = opts.mode;
+  var m = addMsg({ role: 'assistant', kind: 'job', job: { phase: 'running', steps: [], request: request, mode: mode } });
+  setBusy(true);
+  try {
+    jobStep(m, 'الخطوة 1: فحص المستودع وقراءة شجرة الملفات و pubspec.yaml...');
+    var repo = await inspectRepo();
+    checkAbort();
+    var ver = parsePubspecVersion(repo.pubspec);
+    jobStep(m, 'تم فحص المستودع: ' + repo.paths.length + ' ملفاً' + (ver ? ' — الإصدار الحالي ' + ver.major + '.' + ver.minor + '.' + ver.patch + '+' + ver.build : '') + ' — آخر التزام ' + repo.headSha.slice(0, 7), 'done');
+
+    var context = recentContext(m.id);
+    jobStep(m, 'الخطوة 2: تحديد الملفات ذات الصلة عبر Gemini (' + settings.model + ')...');
+    var plan = await planFiles(request, repo, context);
+    checkAbort();
+    jobStep(m, 'تم اختيار ' + plan.files.length + ' ملفاً: ' + plan.files.join('، '), 'done');
+
+    jobStep(m, 'الخطوة 3: قراءة الملفات المختارة وتوليد التعديلات عبر Gemini...');
+    var contents = await fetchFiles(plan.files, repo.headSha);
+    checkAbort();
+    var result = await generateEdits(request, repo, plan, contents, context, opts.extraNote);
+    checkAbort();
+
+    var updateServiceText = null;
+    if (repo.pathSet.has(UPDATE_SERVICE_PATH)) {
+      updateServiceText = contents[UPDATE_SERVICE_PATH];
+      if (updateServiceText == null) updateServiceText = await ghFileText(UPDATE_SERVICE_PATH, repo.headSha);
+    }
+    // If model edits files that were not fetched but exist, that's fine (full content provided). Ensure pubspec base is repo.pubspec.
+    var rawChanges = Array.isArray(result.changes) ? result.changes : [];
+    var wantsEdit = result.intent !== 'question' && rawChanges.length > 0;
+    var v = validateChanges(wantsEdit ? rawChanges : [], {
+      userText: request + ' ' + (opts.extraUserText || ''),
+      existingPaths: repo.pathSet,
+      pubspecText: repo.pubspec,
+      updateServiceText: updateServiceText
+    });
+    if (v.changes.length) {
+      for (var bi = 0; bi < v.changes.length; bi++) {
+        var bc = v.changes[bi];
+        if (bc.isNew && bc.action !== 'delete') { bc.before = ''; continue; }
+        var bt = contents[bc.path];
+        if (bt == null && bc.path === 'pubspec.yaml') bt = repo.pubspec;
+        if (bt == null) { try { bt = await ghFileText(bc.path, repo.headSha); } catch (e) { bt = null; } }
+        if (typeof bt === 'string') bc.before = bt;
+      }
+    }
+    jobFinishSteps(m, 'done');
+
+    var summaryAr = String(result.summaryAr || '').trim() || (v.changes.length ? 'تم توليد التعديلات.' : 'لا توجد تعديلات مطلوبة.');
+    var jobPatch = { summaryAr: summaryAr, plan: plan.files, blocked: v.blocked, warnings: v.warnings, version: v.version, changes: v.changes, commitMessage: String(result.commitMessage || '').trim(), baseHeadSha: repo.headSha };
+
+    if (!v.changes.length) {
+      Object.assign(m.job, jobPatch, { phase: 'answer' });
+      if (rawChanges.length && v.blocked.length) m.job.warnings = (m.job.warnings || []).concat(['لم يتبقَّ أي تعديل قابل للرفع بعد تطبيق قواعد الحماية.']);
+      saveChat(); renderChat();
+      return;
+    }
+    if (mode === 'preview') {
+      Object.assign(m.job, jobPatch, { phase: 'preview' });
+      pendingPreviews[m.id] = true;
+      saveChat(); renderChat();
+      return;
+    }
+    Object.assign(m.job, jobPatch);
+    await commitJob(m);
+  } catch (e) {
+    jobFinishSteps(m, e.aborted ? 'warn' : 'error');
+    Object.assign(m.job, { phase: 'error', error: e.message || String(e) });
+    saveChat(); renderChat();
+  } finally {
+    setBusy(false);
+    scrollBottom();
+  }
+}
+
+async function commitJob(m) {
+  var j = m.job;
+  j.phase = 'committing'; saveChat(); renderChat();
+  try {
+    // Re-validate head didn't move in a conflicting way: base tree is taken from current head, so concurrent commits are preserved.
+    var msg = (j.commitMessage || 'Update app via local AI studio').split('\n')[0].slice(0, 120);
+    if (j.version) msg += ' (v' + j.version.name + '+' + j.version.build + ')';
+    msg += '\n\nRequested via Bin Shalan local AI studio.\nRequest: ' + String(j.request || '').slice(0, 500);
+    var commit = await atomicCommit(j.changes, msg);
+    j.phase = 'committed';
+    j.commit = { sha: commit.sha, baseCommitSha: commit.baseCommitSha, url: commit.url, changes: j.changes, version: j.version, at: Date.now() };
+    j.build = { state: 'waiting', startedAt: Date.now() };
+    saveChat(); renderChat(); scrollBottom();
+    startPolling(m.id);
+    refreshBuildsPanel();
+  } catch (e) {
+    j.phase = 'error'; j.error = 'فشل رفع التعديلات: ' + (e.message || e);
+    saveChat(); renderChat();
+  }
+}
+
+/* ---------------------------- build polling ---------------------------- */
+async function fetchRunJobs(runId) {
+  var r = repoParts();
+  try { return await gh('/repos/' + r.full + '/actions/runs/' + runId + '/jobs?per_page=20'); } catch (e) { return null; }
+}
+function startPolling(msgId) {
+  stopPollingTimer(msgId);
+  var m = getMsg(msgId); if (!m || !m.job || !m.job.commit) return;
+  if (!m.job.build) m.job.build = { state: 'waiting', startedAt: Date.now() };
+  if (m.job.build.state === 'stopped' || m.job.build.state === 'timeout') m.job.build.state = m.job.build.runId ? 'running' : 'waiting';
+  m.job.build.pollStartedAt = Date.now();
+  var state = { stopped: false, timer: null, tick: null };
+  activePolls[msgId] = state;
+  state.tick = setInterval(function () {
+    var el = document.querySelector('[data-timer="' + msgId + '"]');
+    var mm = getMsg(msgId);
+    if (el && mm && mm.job.build) el.textContent = fmtDuration(Date.now() - (mm.job.build.startedAt || Date.now()));
+  }, 1000);
+
+  async function poll() {
+    if (state.stopped) return;
+    var mm = getMsg(msgId); if (!mm) return stopPollingTimer(msgId);
+    var b = mm.job.build;
+    try {
+      var r = repoParts();
+      var data = await gh('/repos/' + r.full + '/actions/runs?branch=' + encodeURIComponent(settings.branch || 'main') + '&per_page=10');
+      var run = findRunForCommit((data && data.workflow_runs) || [], mm.job.commit.sha, 'build-apk.yml');
+      if (run) {
+        b.runId = run.id; b.runNumber = run.run_number; b.runUrl = run.html_url;
+        if (run.status === 'completed') {
+          if (run.conclusion === 'success') { b.state = 'success'; }
+          else {
+            b.state = 'failure'; b.conclusion = run.conclusion;
+            var jobs = await fetchRunJobs(run.id);
+            var failed = [];
+            ((jobs && jobs.jobs) || []).forEach(function (jb) {
+              (jb.steps || []).forEach(function (st) { if (st.conclusion === 'failure' || st.conclusion === 'timed_out') failed.push(jb.name + ' › ' + st.name + ' (' + st.conclusion + ')'); });
+              if (jb.conclusion === 'failure' && !failed.length) failed.push(jb.name + ' (failure)');
+            });
+            b.failedSteps = failed;
+          }
+          saveChat(); renderChat(); stopPollingTimer(msgId); refreshBuildsPanel();
+          return;
+        }
+        b.state = 'running';
+        var jobs2 = await fetchRunJobs(run.id);
+        var cur = null;
+        ((jobs2 && jobs2.jobs) || []).forEach(function (jb) { (jb.steps || []).forEach(function (st) { if (st.status === 'in_progress') cur = st.name; }); });
+        b.stepName = cur;
+      } else {
+        b.state = 'waiting';
+      }
+      saveChat(); renderChat();
+    } catch (e) {
+      b.lastError = e.message; saveChat();
+    }
+    if (Date.now() - (b.pollStartedAt || Date.now()) > POLL_MAX_MS) { b.state = 'timeout'; saveChat(); renderChat(); stopPollingTimer(msgId); return; }
+    if (!state.stopped) state.timer = setTimeout(poll, POLL_MS);
+  }
+  poll();
+}
+function stopPollingTimer(msgId) {
+  var s = activePolls[msgId];
+  if (s) { s.stopped = true; clearTimeout(s.timer); clearInterval(s.tick); delete activePolls[msgId]; }
+}
+function stopPolling(msgId) {
+  stopPollingTimer(msgId);
+  var m = getMsg(msgId); if (m && m.job && m.job.build) { m.job.build.state = 'stopped'; saveChat(); renderChat(); }
+}
+
+async function fixFailedBuild(msgId) {
+  var m = getMsg(msgId); if (!m || !m.job || !m.job.commit) return;
+  if (busy) { toast('هناك عملية قيد التنفيذ حالياً'); return; }
+  var b = m.job.build || {};
+  if (b.runId) return autoFixRun(b.runId);
+  var details = 'Build run #' + (b.runNumber || '?') + ' for commit ' + m.job.commit.sha + ' concluded: ' + (b.conclusion || 'failure') + '\nFailed steps:\n- ' + ((b.failedSteps || []).join('\n- ') || 'unknown');
+  var req = 'إصلاح خطأ البناء تلقائياً: فشل بناء APK للالتزام ' + m.job.commit.sha.slice(0, 7) + '. حلّل سبب الفشل وأصلح الكود.';
+  var changed = (m.job.commit.changes || []).map(function (c) { return c.path; });
+  addMsg({ role: 'user', text: '🔧 تحليل وإصلاح الخطأ تلقائياً (البناء #' + (b.runNumber || '?') + ')' });
+  await runRequest(req, {
+    silentUser: true,
+    forceEdit: true,
+    extraNote: 'BUILD FAILURE TO FIX:\n' + details + '\n\nFiles changed in the failing commit:\n' + changed.join('\n') + '\n\nOriginal user request that led to this commit:\n' + (m.job.request || '') + '\n\nFix compile/build errors only; keep the intended feature.'
+  });
+}
+
+/* ---------------------------- builds panel ---------------------------- */
+function runPill(run) {
+  if (run.status !== 'completed') return '<span class="pill run">' + (run.status === 'queued' ? 'في الانتظار' : 'قيد التنفيذ') + '</span>';
+  if (run.conclusion === 'success') return '<span class="pill ok">ناجح</span>';
+  if (run.conclusion === 'cancelled') return '<span class="pill muted">ملغى</span>';
+  return '<span class="pill err">فشل</span>';
+}
+async function refreshBuildsPanel() {
+  var st = $('buildsStatus');
+  if (!settings.githubToken) { st.className = 'test-result err'; st.textContent = 'أدخل رمز GitHub من الإعدادات لعرض البناءات.'; return; }
+  st.className = 'test-result'; st.textContent = '⏳ جاري تحديث الحالة...';
+  var r = repoParts();
+  try {
+    var res = await Promise.all([
+      gh('/repos/' + r.full + '/actions/runs?branch=' + encodeURIComponent(settings.branch || 'main') + '&per_page=15'),
+      gh('/repos/' + r.full + '/commits?sha=' + encodeURIComponent(settings.branch || 'main') + '&per_page=5')
+    ]);
+    var runs = ((res[0] && res[0].workflow_runs) || []).filter(function (x) { return !x.path || x.path.indexOf('build-apk.yml') >= 0; }).slice(0, 5);
+    $('runsList').innerHTML = runs.length ? runs.map(function (x) {
+      var isOk = x.conclusion === 'success';
+      var actionsHtml = '<div class="actions" style="margin-top:6px">' +
+        (isOk ? '<a class="btn small" href="' + esc(x.html_url) + '#artifacts" target="_blank" rel="noopener">⬇️ تحميل APK لهذه النسخة</a>' : '') +
+        ((x.status === 'completed' && (x.conclusion === 'failure' || x.conclusion === 'timed_out')) ? '<button class="btn small primary" data-fix-run="' + esc(x.id) + '">🔧 تحليل وإصلاح الخطأ تلقائياً</button>' : '') +
+        '<button class="btn small" data-rollback-sha="' + esc(x.head_sha) + '">↩️ استعادة هذه النسخة</button></div>';
+      return '<div class="run-card"><div class="row"><strong>البناء #' + x.run_number + '</strong>' + runPill(x) + '</div>' +
+        '<div class="row"><span class="hint" style="overflow-wrap:anywhere">' + esc((x.display_title || x.head_commit && x.head_commit.message || '').split('\n')[0].slice(0, 80)) + '</span></div>' +
+        '<div class="row"><span class="hint"><code>' + esc(String(x.head_sha).slice(0, 7)) + '</code> · ' + esc(fmtTime(x.created_at)) + '</span><a href="' + esc(x.html_url) + '" target="_blank" rel="noopener">التفاصيل</a></div>' + actionsHtml + '</div>';
+    }).join('') : '<div class="hint">لا توجد عمليات بناء.</div>';
+    var commits = res[1] || [];
+    $('commitsList').innerHTML = commits.length ? commits.map(function (c) {
+      return '<div class="commit-card"><div class="row"><span style="overflow-wrap:anywhere">' + esc(((c.commit && c.commit.message) || '').split('\n')[0].slice(0, 90)) + '</span></div>' +
+        '<div class="row"><span class="hint"><a href="' + esc(c.html_url) + '" target="_blank" rel="noopener"><code>' + esc(String(c.sha).slice(0, 7)) + '</code></a> · ' + esc(c.commit && c.commit.author ? c.commit.author.name : '') + ' · ' + esc(fmtTime(c.commit && c.commit.author ? c.commit.author.date : '')) + '</span></div></div>';
+    }).join('') : '<div class="hint">لا توجد التزامات.</div>';
+    updateFailAlert(runs);
+    st.className = 'test-result ok'; st.textContent = '✅ آخر تحديث: ' + fmtTime(Date.now());
+  } catch (e) { st.className = 'test-result err'; st.textContent = '❌ ' + e.message; }
+}
+async function dispatchBuild() {
+  if (!settings.githubToken) { openSettings(); return; }
+  var st = $('buildsStatus'); st.className = 'test-result'; st.textContent = '⏳ جاري تشغيل البناء...';
+  var r = repoParts();
+  try {
+    await gh('/repos/' + r.full + '/actions/workflows/build-apk.yml/dispatches', { method: 'POST', body: { ref: settings.branch || 'main' } });
+    st.className = 'test-result ok'; st.textContent = '✅ تم إرسال طلب البناء اليدوي. سيظهر خلال ثوانٍ.';
+    setTimeout(refreshBuildsPanel, 6000);
+  } catch (e) { st.className = 'test-result err'; st.textContent = '❌ ' + e.message; }
+}
+
+/* ---------------------------- export / clear ---------------------------- */
+function exportChat() {
+  var lines = chat.map(function (m) {
+    var who = m.role === 'user' ? 'أنت' : 'الاستوديو';
+    var t = m.role === 'user' ? m.text : m.kind === 'job' ? ((m.job.summaryAr || m.job.statusText || '') + (m.job.commit ? '\nالتزام: ' + m.job.commit.url : '') + (m.job.error ? '\nخطأ: ' + m.job.error : '')) : m.text;
+    return '[' + new Date(m.ts).toLocaleString('ar') + '] ' + who + ':\n' + t;
+  });
+  var blob = new Blob(['\ufeff' + 'استوديو تطوير تطبيق بن شعلان — سجل المحادثة\n\n' + lines.join('\n\n---\n\n')], { type: 'text/plain;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'bin-shalan-studio-chat-' + new Date().toISOString().slice(0, 10) + '.txt';
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function clearChat() {
+  if (!chat.length) { toast('المحادثة فارغة'); return; }
+  if (!window.confirm('هل تريد مسح سجل المحادثة من هذا الجهاز؟')) return;
+  Object.keys(activePolls).forEach(stopPollingTimer);
+  chat = []; saveChat(); renderChat();
+}
+
+/* ---------------------------- mode ---------------------------- */
+function applyMode(mode) {
+  settings.mode = mode === 'preview' ? 'preview' : 'auto';
+  saveSettings();
+  $('modeAuto').classList.toggle('active', settings.mode === 'auto');
+  $('modePreview').classList.toggle('active', settings.mode === 'preview');
+  $('modeNote').textContent = settings.mode === 'auto' ? 'الوضع: تطبيق وبناء مباشر (تلقائي) — يُرفع التعديل ويُبنى APK دون توقف.' : 'الوضع: معاينة التعديلات أولاً — لن يُرفع شيء قبل ضغطك «اعتماد ورفع».';
+}
+
+/* ---------------------------- events ---------------------------- */
+function send() {
+  var ta = $('promptInput');
+  var v = ta.value;
+  if (!v.trim()) return;
+  ta.value = '';
+  runRequest(v);
+}
+function initEvents() {
+  $('themeToggle').addEventListener('click', function () { applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); });
+  $('settingsToggle').addEventListener('click', openSettings);
+  $('buildsToggle').addEventListener('click', openBuilds);
+  $('overlay').addEventListener('click', closeAll);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+  document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { b.dataset.close === 'settings' ? closeSettings() : closeBuilds(); }); });
+  document.querySelectorAll('[data-toggle-vis]').forEach(function (b) {
+    b.addEventListener('click', function () { var inp = $(b.dataset.toggleVis); var show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; b.textContent = show ? '🙈' : '👁️'; });
+  });
+  $('saveSettingsBtn').addEventListener('click', function () { readSettingsForm(); $('settingsSaved').className = 'test-result ok'; $('settingsSaved').textContent = '✅ تم حفظ الإعدادات محلياً على هذا الجهاز.'; refreshBuildsPanel(); });
+  $('forgetKeysBtn').addEventListener('click', function () {
+    if (!window.confirm('حذف مفتاح Gemini ورمز GitHub من هذا الجهاز؟')) return;
+    settings.geminiKey = ''; settings.githubToken = ''; saveSettings(); fillSettingsForm(); updateWelcomeKeys();
+    $('settingsSaved').className = 'test-result ok'; $('settingsSaved').textContent = 'تم حذف المفاتيح من هذا الجهاز.';
+  });
+  $('testGeminiBtn').addEventListener('click', testGemini);
+  if ($('refreshModelsBtn')) $('refreshModelsBtn').addEventListener('click', function () { readSettingsForm(); fetchAvailableGeminiModels(false); });
+  if (DEPRECATED_MODELS[settings.model]) { settings.model = DEPRECATED_MODELS[settings.model]; saveSettings(); }
+  $('testGithubBtn').addEventListener('click', testGithub);
+  ['repoInput', 'branchInput', 'modelSelect'].forEach(function (id) { $(id).addEventListener('change', readSettingsForm); });
+
+  $('sendBtn').addEventListener('click', send);
+  $('promptInput').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } });
+  $('stopBtn').addEventListener('click', function () { abortRequested = true; toast('سيتم الإيقاف بعد انتهاء الخطوة الحالية'); });
+  document.querySelectorAll('.chip[data-chip]').forEach(function (c) {
+    c.addEventListener('click', function () {
+      var ta = $('promptInput');
+      var label = c.dataset.chip;
+      var cur = ta.value.trim();
+      ta.value = cur && cur.indexOf(label) !== 0 ? label + ': ' + cur : label + ': ';
+      ta.focus();
+      try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+    });
+  });
+  $('exportChatBtn').addEventListener('click', exportChat);
+  $('clearChatBtn').addEventListener('click', clearChat);
+  $('refreshStatusBtn').addEventListener('click', refreshBuildsPanel);
+  $('dispatchBtn').addEventListener('click', dispatchBuild);
+  if ($('downloadSourceChip')) $('downloadSourceChip').addEventListener('click', function () { downloadSourceZip(); });
+  if ($('downloadSourceBtn')) $('downloadSourceBtn').addEventListener('click', function () { downloadSourceZip(); });
+  if ($('rollbackLastChip')) $('rollbackLastChip').addEventListener('click', function () { rollbackToCommit(null); });
+  if ($('rollbackLastBtn')) $('rollbackLastBtn').addEventListener('click', function () { rollbackToCommit(null); });
+
+  document.body.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('button') : null;
+    if (!t) return;
+    if (t.hasAttribute('data-open-settings')) openSettings();
+    if (t.dataset.approve) {
+      var m = getMsg(t.dataset.approve);
+      if (m && m.job && m.job.phase === 'preview') {
+        if (!ensureKeys()) return;
+        delete pendingPreviews[m.id];
+        approvePreview(m);
+      }
+    }
+    if (t.dataset.discard) {
+      var md = getMsg(t.dataset.discard);
+      if (md && md.job && md.job.phase === 'preview') { md.job.phase = 'discarded'; md.job.changes = (md.job.changes || []).map(function (c) { return { path: c.path, action: c.action, isNew: c.isNew, auto: c.auto }; }); saveChat(); renderChat(); }
+    }
+    if (t.dataset.stopPoll) stopPolling(t.dataset.stopPoll);
+    if (t.dataset.resumePoll) startPolling(t.dataset.resumePoll);
+    if (t.dataset.fixBuild) fixFailedBuild(t.dataset.fixBuild);
+    if (t.dataset.downloadZip) { if (lastZipUrl && lastZipName) triggerBlobDownload(lastZipUrl, lastZipName); else downloadSourceZip(); }
+    if (t.dataset.rollbackSha) rollbackToCommit(t.dataset.rollbackSha);
+  });
+}
+
+function init() {
+  sessionsStore = loadSessions();
+  chat = currentSession().messages;
+  sessionsStore.list.forEach(function (s) { markInterrupted(s.messages); });
+  initTheme();
+  updateWelcomeKeys();
+  // After reload: previews remain approvable; in-flight jobs that were interrupted are marked.
+  [].forEach(function (m) {
+    if (m.job && (m.job.phase === 'running' || m.job.phase === 'committing')) {
+      m.job.phase = m.job.commit ? 'committed' : 'error';
+      if (!m.job.commit) { m.job.error = 'توقفت العملية بسبب إعادة تحميل الصفحة قبل الرفع. لم يُرفع أي شيء.'; jobFinishSteps(m, 'warn'); }
+    }
+    if (m.job && m.job.phase === 'preview' && m.job.changes) m.job.changes.forEach(function (c) { if (c.action === 'upsert' && typeof c.content !== 'string') c.content = ''; });
+  });
+  renderChat();
+  initEvents();
+  initV5();
+  $('composerPresetsBtn').addEventListener('click', function () { renderPresets(); openModal('presetsModal'); });
+  $('composerFilesBtn').addEventListener('click', openFiles);
+  // Resume polling for committed jobs whose build was still pending
+  chat.forEach(function (m) { if (m.job && m.job.commit && m.job.build && (m.job.build.state === 'waiting' || m.job.build.state === 'running')) startPolling(m.id); });
+  if (settings.githubToken) refreshBuildsPanel();
+  if (!settings.geminiKey || !settings.githubToken) { /* welcome hint already shown */ }
+}
+/* ======================================================================
+ *  v5 — smart services (consult mode, diff gate, auto-fix, explorer,
+ *  presets, sessions, force update). All keys stay in localStorage only.
+ * ==================================================================== */
+var STUDIO_VERSION = 'v7';
+var LS5 = {
+  sessions: 'binshalan_studio_sessions_v5',
+  prompts: 'binshalan_studio_custom_prompts_v5'
+};
+
+/* ---------------------------- sessions ---------------------------- */
+var sessionsStore = null;
+function sessionTitle(msgs) {
+  var first = (msgs || []).find(function (m) { return m.role === 'user' && m.text; });
+  var t = first ? String(first.text).replace(/\s+/g, ' ').trim() : '';
+  return t ? (t.length > 60 ? t.slice(0, 60) + '…' : t) : 'محادثة جديدة';
+}
+function loadSessions() {
+  var st = null;
+  try { st = JSON.parse(storageGet(LS5.sessions) || 'null'); } catch (e) { st = null; }
+  if (!st || !Array.isArray(st.list) || !st.list.length) {
+    var legacy = [];
+    try { legacy = JSON.parse(storageGet(LS.chat) || '[]'); } catch (e) { legacy = []; }
+    if (!Array.isArray(legacy)) legacy = [];
+    var id = uid();
+    st = { currentId: id, list: [{ id: id, title: sessionTitle(legacy), createdAt: (legacy[0] && legacy[0].ts) || Date.now(), updatedAt: (legacy.length && legacy[legacy.length - 1].ts) || Date.now(), messages: legacy }] };
+  }
+  st.list.forEach(function (s) { if (!Array.isArray(s.messages)) s.messages = []; });
+  if (!st.list.some(function (s) { return s.id === st.currentId; })) st.currentId = st.list[0].id;
+  return st;
+}
+function currentSession() {
+  if (!sessionsStore) sessionsStore = loadSessions();
+  return sessionsStore.list.find(function (s) { return s.id === sessionsStore.currentId; }) || sessionsStore.list[0];
+}
+function saveSessions() {
+  if (!sessionsStore) return;
+  var ok = storageSet(LS5.sessions, JSON.stringify(sessionsStore));
+  if (!ok) toast('⚠️ تعذّر حفظ الجلسات (مساحة التخزين ممتلئة؟)');
+}
+function syncCurrentSession() {
+  var s = currentSession();
+  s.messages = chat;
+  s.updatedAt = Date.now();
+  if (!s.titleLocked) s.title = sessionTitle(chat);
+  saveSessions();
+}
+function stopAllPolls() { Object.keys(activePolls).forEach(stopPollingTimer); }
+function resumeSessionPolls() {
+  chat.forEach(function (m) { if (m.job && m.job.commit && m.job.build && (m.job.build.state === 'waiting' || m.job.build.state === 'running')) startPolling(m.id); });
+}
+function markInterrupted(msgs) {
+  (msgs || []).forEach(function (m) {
+    if (m.job && (m.job.phase === 'running' || m.job.phase === 'committing')) {
+      m.job.phase = m.job.commit ? 'committed' : 'error';
+      if (!m.job.commit) { m.job.error = 'توقفت العملية بسبب إعادة تحميل الصفحة قبل الرفع. لم يُرفع أي شيء.'; jobFinishSteps(m, 'warn'); }
+    }
+  });
+}
+function switchSession(id) {
+  if (busy) { toast('انتظر انتهاء العملية الحالية قبل تبديل الجلسة'); return; }
+  syncCurrentSession();
+  var s = sessionsStore.list.find(function (x) { return x.id === id; });
+  if (!s) return;
+  stopAllPolls();
+  sessionsStore.currentId = id;
+  chat = s.messages;
+  saveSessions();
+  saveChat();
+  renderChat();
+  resumeSessionPolls();
+  closeSessions();
+  toast('💬 تم فتح: ' + s.title);
+}
+function newSession() {
+  if (busy) { toast('انتظر انتهاء العملية الحالية'); return; }
+  syncCurrentSession();
+  var cur = currentSession();
+  if (!cur.messages.length) { closeSessions(); toast('أنت بالفعل في محادثة جديدة فارغة'); return; }
+  stopAllPolls();
+  var id = uid();
+  sessionsStore.list.unshift({ id: id, title: 'محادثة جديدة', createdAt: Date.now(), updatedAt: Date.now(), messages: [] });
+  if (sessionsStore.list.length > 40) sessionsStore.list = sessionsStore.list.slice(0, 40);
+  sessionsStore.currentId = id;
+  chat = [];
+  saveSessions(); saveChat(); renderChat();
+  closeSessions();
+  $('promptInput').focus();
+  toast('➕ بدأت محادثة جديدة');
+}
+function deleteSession(id) {
+  if (busy) { toast('انتظر انتهاء العملية الحالية'); return; }
+  var s = sessionsStore.list.find(function (x) { return x.id === id; });
+  if (!s) return;
+  if (!window.confirm('حذف الجلسة «' + s.title + '» من هذا الجهاز؟')) return;
+  syncCurrentSession();
+  sessionsStore.list = sessionsStore.list.filter(function (x) { return x.id !== id; });
+  if (!sessionsStore.list.length) {
+    var nid = uid();
+    sessionsStore.list.push({ id: nid, title: 'محادثة جديدة', createdAt: Date.now(), updatedAt: Date.now(), messages: [] });
+  }
+  if (id === sessionsStore.currentId || !sessionsStore.list.some(function (x) { return x.id === sessionsStore.currentId; })) {
+    stopAllPolls();
+    sessionsStore.currentId = sessionsStore.list[0].id;
+    chat = sessionsStore.list[0].messages;
+    saveChat(); renderChat(); resumeSessionPolls();
+  }
+  saveSessions();
+  renderSessions();
+}
+function sessionSummaryText(s) {
+  var lines = (s.messages || []).map(function (m) {
+    var who = m.role === 'user' ? 'أنت' : 'الاستوديو';
+    var t = m.role === 'user' ? m.text : m.kind === 'job' ? ((m.job.summaryAr || m.job.statusText || '') + (m.job.commit ? '\nالتزام: ' + m.job.commit.url + (m.job.commit.version ? ' — الإصدار ' + m.job.commit.version.to : '') : '') + (m.job.error ? '\nخطأ: ' + m.job.error : '')) : m.text;
+    return '[' + new Date(m.ts).toLocaleString('ar') + '] ' + who + ':\n' + (t || '');
+  });
+  return '\ufeff' + 'استوديو تطوير تطبيق بن شعلان ' + STUDIO_VERSION + ' — ملخص الجلسة: ' + s.title + '\n\n' + lines.join('\n\n---\n\n');
+}
+function exportSession(id) {
+  syncCurrentSession();
+  var s = id ? sessionsStore.list.find(function (x) { return x.id === id; }) : currentSession();
+  if (!s) return;
+  if (!s.messages.length) { toast('الجلسة فارغة'); return; }
+  var blob = new Blob([sessionSummaryText(s)], { type: 'text/plain;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  triggerBlobDownload(url, 'bin-shalan-studio-session-' + new Date(s.updatedAt || Date.now()).toISOString().slice(0, 10) + '.txt');
+  setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+}
+function renderSessions() {
+  syncCurrentSession();
+  var list = sessionsStore.list.slice().sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+  $('sessionsList').innerHTML = list.map(function (s) {
+    var cur = s.id === sessionsStore.currentId;
+    var edits = s.messages.filter(function (m) { return m.job && m.job.commit; }).length;
+    return '<div class="sess-card' + (cur ? ' current' : '') + '"><div class="t">' + (cur ? '📌 ' : '') + esc(s.title) + '</div>' +
+      '<div class="hint">' + esc(fmtTime(s.updatedAt)) + ' · ' + s.messages.length + ' رسالة' + (edits ? ' · ' + edits + ' تعديل مرفوع' : '') + '</div>' +
+      '<div class="actions" style="margin-top:6px">' + (cur ? '<span class="pill run">الجلسة الحالية</span>' : '<button class="btn small primary" data-sess-open="' + s.id + '">فتح</button>') +
+      '<button class="btn small" data-sess-export="' + s.id + '">⬇️ تصدير الملخص</button>' +
+      '<button class="btn small danger" data-sess-del="' + s.id + '">🗑️ حذف</button></div></div>';
+  }).join('');
+}
+
+/* ---------------------------- drawers (v5) ---------------------------- */
+function anyModalOpen() { return ['settingsModal', 'presetsModal', 'diffModal'].some(function (id) { var el = $(id); return el && el.classList.contains('open'); }); }
+function anyDrawerOpen() { return ['buildsDrawer', 'filesDrawer', 'sessionsDrawer'].some(function (id) { var el = $(id); return el && el.classList.contains('open'); }); }
+function syncOverlay() { $('overlay').classList.toggle('show', anyModalOpen() || (anyDrawerOpen() && !(isDesktop() && $('buildsDrawer').classList.contains('open') && !['filesDrawer', 'sessionsDrawer'].some(function (id) { return $(id).classList.contains('open'); })))); }
+function openDrawer(id) {
+  ['filesDrawer', 'sessionsDrawer'].forEach(function (d) { if (d !== id) $(d).classList.remove('open'); });
+  if (id !== 'buildsDrawer') $('buildsDrawer').classList.remove('open');
+  $(id).classList.add('open');
+  $('overlay').classList.add('show');
+}
+function closeDrawer(id) { var el = $(id); if (el) el.classList.remove('open'); syncOverlay(); }
+function openFiles() { openDrawer('filesDrawer'); loadRepoTree(false); }
+function closeFiles() { closeDrawer('filesDrawer'); }
+function openSessions() { openDrawer('sessionsDrawer'); renderSessions(); }
+function closeSessions() { closeDrawer('sessionsDrawer'); }
+function openModal(id) { $(id).classList.add('open'); $('overlay').classList.add('show'); }
+function closeModal(id) { $(id).classList.remove('open'); syncOverlay(); }
+
+/* ---------------------------- work mode + preview gate ---------------------------- */
+function applyWorkMode(mode) {
+  settings.workMode = mode === 'ask' ? 'ask' : 'edit';
+  saveSettings();
+  $('workEdit').classList.toggle('active', settings.workMode === 'edit');
+  $('workAsk').classList.toggle('active', settings.workMode === 'ask');
+  $('workEdit').setAttribute('aria-pressed', String(settings.workMode === 'edit'));
+  $('workAsk').setAttribute('aria-pressed', String(settings.workMode === 'ask'));
+  $('promptInput').placeholder = settings.workMode === 'ask' ? 'اسأل أو اطلب تحليلاً/شرحاً/خطة... لن يتم تعديل أي ملف (Ctrl+Enter للإرسال)' : 'اكتب التعديل أو الميزة المطلوبة هنا... (Ctrl+Enter للإرسال)';
+  $('sendBtn').textContent = settings.workMode === 'ask' ? 'استشارة ➤' : 'إرسال ➤';
+  refreshModeNote();
+}
+function applyPreviewGate(on) {
+  settings.previewGate = !!on;
+  settings.mode = on ? 'preview' : 'auto';
+  saveSettings();
+  var p = $('previewGatePill');
+  p.classList.toggle('on', !!on);
+  p.textContent = on ? '👁️ معاينة قبل الرفع: مفعّلة' : '⚡ رفع مباشر بدون معاينة';
+  p.setAttribute('aria-pressed', String(!!on));
+  if ($('previewGateToggle')) $('previewGateToggle').checked = !!on;
+  refreshModeNote();
+}
+function refreshModeNote() {
+  var el = $('modeNote');
+  if (settings.workMode === 'ask') el.textContent = 'وضع الاستشارة والتحليل — يقرأ الملفات ويجيب ويخطط دون تعديل أي ملف ودون بناء.';
+  else el.textContent = settings.previewGate !== false ? 'وضع التعديل والبناء — ستظهر معاينة الفروقات قبل الرفع والبناء.' : 'وضع التعديل والبناء — يُرفع التعديل ويُبنى APK مباشرة دون توقف.';
+}
+
+/* ---------------------------- tiny markdown ---------------------------- */
+function mdToHtml(src) {
+  var s = String(src || '');
+  var blocks = [];
+  s = s.replace(/```[a-zA-Z0-9_-]*\n?([\s\S]*?)```/g, function (_, code) { blocks.push(code.replace(/\n$/, '')); return '\u0000B' + (blocks.length - 1) + '\u0000'; });
+  var h = esc(s);
+  h = h.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+  h = h.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  var lines = h.split('\n');
+  var out = [], list = null;
+  function closeList() { if (list) { out.push('</' + list + '>'); list = null; } }
+  lines.forEach(function (ln) {
+    var t = ln.trim();
+    var mh = t.match(/^(#{1,6})\s+(.*)$/);
+    var mu = t.match(/^[-*•]\s+(.*)$/);
+    var mo = t.match(/^\d+[.)]\s+(.*)$/);
+    if (mh) { closeList(); out.push('<h4>' + mh[2] + '</h4>'); }
+    else if (mu) { if (list !== 'ul') { closeList(); out.push('<ul>'); list = 'ul'; } out.push('<li>' + mu[1] + '</li>'); }
+    else if (mo) { if (list !== 'ol') { closeList(); out.push('<ol>'); list = 'ol'; } out.push('<li>' + mo[1] + '</li>'); }
+    else if (!t) { closeList(); }
+    else { closeList(); out.push('<p>' + ln + '</p>'); }
+  });
+  closeList();
+  return out.join('').replace(/\u0000B(\d+)\u0000/g, function (_, i) { return '<pre>' + esc(blocks[+i]) + '</pre>'; });
+}
+
+/* ---------------------------- consult (ask) mode ---------------------------- */
+var CONSULT_SYSTEM = [
+  'You are a senior Flutter/Dart software architect and consultant for the Arabic financial analyzer app "المحلل المالي – مجموعة بن شعلان" (repo bin-shalan-flutter).',
+  'CONSULTATION MODE: you must NOT modify anything. Only read, explain, diagnose, compare options and propose plans.',
+  'Answer in clear, well-structured Arabic (Markdown allowed: headings, bullet lists, short code snippets).',
+  'Base every statement on the provided repository files. Mention exact file paths and, when useful, function/class names or line references.',
+  'Never invent features, numbers or files that are not in the provided code; if something cannot be determined from the code, say so explicitly.',
+  'Never reveal secrets, keys, tokens or keystore data even if present in files.',
+  'Return ONLY a JSON object: {"answerAr": "full Arabic answer in Markdown", "relevantFiles": ["path", ...], "proposedRequestAr": "a precise, self-contained Arabic edit request that implements the proposed plan (empty string if no change is proposed)", "canImplement": true | false}'
+].join('\n');
+
+async function consultGemini(request, repo, plan, contents, context) {
+  var parts = ['User question / consultation request:\n' + request];
+  if (context) parts.push('Recent conversation:\n' + context);
+  if (plan && plan.planAr) parts.push('Planner note:\n' + plan.planAr);
+  parts.push('Repository files (path list):\n' + repo.paths.filter(function (p) { return !isBinaryPath(p); }).join('\n'));
+  Object.keys(contents).forEach(function (p) {
+    var c = contents[p];
+    var cut = c.length > MAX_FILE_CHARS ? c.slice(0, MAX_FILE_CHARS) + '\n/* TRUNCATED */' : c;
+    parts.push('===== FILE: ' + p + ' =====\n' + cut + '\n===== END FILE =====');
+  });
+  var out = await geminiGenerate({ system: CONSULT_SYSTEM, contents: [{ role: 'user', parts: [{ text: parts.join('\n\n') }] }], temperature: 0.3 });
+  var json = parseModelJson(out);
+  if (!json || typeof json !== 'object') throw new Error('استجابة Gemini غير متوقعة.');
+  return json;
+}
+
+async function runConsult(request, opts) {
+  opts = opts || {};
+  var m = addMsg({ role: 'assistant', kind: 'job', job: { phase: 'running', steps: [], request: request, mode: 'ask' } });
+  setBusy(true);
+  try {
+    jobStep(m, '🔎 استشارة: فحص المستودع وقراءة شجرة الملفات...');
+    var repo = await inspectRepo();
+    checkAbort();
+    jobStep(m, 'تم فحص المستودع: ' + repo.paths.length + ' ملفاً — آخر التزام ' + repo.headSha.slice(0, 7), 'done');
+    var context = recentContext(m.id);
+    jobStep(m, 'تحديد الملفات ذات الصلة بالسؤال عبر Gemini (' + settings.model + ')...');
+    var plan = await planFiles(request, repo, context);
+    // Files explicitly referenced by path (e.g. from the file explorer)
+    var refs = String(request).match(/[\w./-]+\.(?:dart|yaml|yml|gradle|kts|xml|json|md|properties|plist|txt|arb)/g) || [];
+    refs.forEach(function (rp) { var p = normalizePath(rp); if (repo.pathSet.has(p) && plan.files.indexOf(p) < 0 && !isBinaryPath(p)) plan.files.push(p); });
+    checkAbort();
+    jobStep(m, 'قراءة ' + plan.files.length + ' ملفاً: ' + plan.files.join('، '), 'done');
+    var contents = await fetchFiles(plan.files, repo.headSha);
+    checkAbort();
+    jobStep(m, 'تحليل الكود والإجابة عبر Gemini (بدون أي تعديل)...');
+    var res = await consultGemini(request, repo, plan, contents, context);
+    checkAbort();
+    jobFinishSteps(m, 'done');
+    var answer = String(res.answerAr || res.summaryAr || '').trim() || 'لم يتم إرجاع إجابة.';
+    var proposed = String(res.proposedRequestAr || '').trim();
+    Object.assign(m.job, {
+      phase: 'consult', summaryAr: answer, plan: plan.files, consult: true,
+      proposedRequestAr: proposed, canImplement: res.canImplement !== false && !!proposed, baseHeadSha: repo.headSha
+    });
+    saveChat(); renderChat();
+  } catch (e) {
+    jobFinishSteps(m, e.aborted ? 'warn' : 'error');
+    Object.assign(m.job, { phase: 'error', error: e.message || String(e) });
+    saveChat(); renderChat();
+  } finally {
+    setBusy(false);
+    scrollBottom();
+  }
+}
+
+function renderConsult(m) {
+  var j = m.job || {};
+  var h = '<span class="consult-tag">💬 استشارة وتحليل — لم يتم تعديل أي ملف</span>';
+  if (j.steps && j.steps.length) {
+    h += '<details class="preview-file"><summary>خطوات التحليل (' + j.steps.length + ')</summary><ul class="steps" style="padding:6px 10px">' + j.steps.map(function (s) {
+      var ic = s.state === 'done' ? '✅' : s.state === 'error' ? '❌' : s.state === 'warn' ? '⚠️' : '⏳';
+      return '<li><span class="ic">' + ic + '</span><span>' + esc(s.text) + '</span></li>';
+    }).join('') + '</ul></details>';
+  }
+  h += '<div class="md-body">' + mdToHtml(j.summaryAr || '') + '</div>';
+  if (j.plan && j.plan.length) h += '<div class="hint">الملفات التي فُحصت: </div><ul class="files">' + j.plan.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>';
+  if (j.proposedRequestAr) h += '<details class="preview-file"><summary>📋 طلب التعديل المقترح للتنفيذ</summary><pre style="direction:rtl;text-align:right;white-space:pre-wrap;font-family:var(--font)">' + esc(j.proposedRequestAr) + '</pre></details>';
+  h += '<div class="actions">';
+  if (j.canImplement) h += '<button class="btn primary" data-consult-exec="' + m.id + '">🛠️ تحويل الخطة لتعديل فعلي</button>';
+  h += '<button class="btn small" data-consult-copy="' + m.id + '">📋 نسخ الإجابة</button></div>';
+  if (j.executed) h += '<div class="hint">✅ تم تحويل هذه الخطة إلى تعديل فعلي (انظر الرسائل التالية).</div>';
+  return h;
+}
+
+async function executeConsultPlan(id) {
+  var m = getMsg(id); if (!m || !m.job || m.job.phase !== 'consult') return;
+  if (busy) { toast('هناك عملية قيد التنفيذ حالياً'); return; }
+  var req = 'نفّذ فعلياً الخطة التالية التي تمت مناقشتها في وضع الاستشارة.\n\nالطلب الأصلي: ' + (m.job.request || '') + (m.job.proposedRequestAr ? '\n\nطلب التعديل المقترح: ' + m.job.proposedRequestAr : '') + '\n\nملخص التحليل والخطة:\n' + String(m.job.summaryAr || '').slice(0, 6000);
+  m.job.executed = true; saveChat();
+  await runRequest(req, { forceEdit: true });
+}
+
+/* ---------------------------- line diff ---------------------------- */
+function splitLines(t) {
+  if (t == null) return [];
+  var s = String(t).replace(/\r\n/g, '\n');
+  if (s === '') return [];
+  var arr = s.split('\n');
+  if (arr.length && arr[arr.length - 1] === '') arr.pop();
+  return arr;
+}
+function myersOps(a, b) {
+  var N = a.length, M = b.length, max = N + M;
+  if (max === 0) return [];
+  var off = max + 1;
+  var v = new Int32Array(2 * max + 3);
+  var trace = [];
+  var found = -1;
+  outer:
+  for (var d = 0; d <= max; d++) {
+    trace.push(v.slice());
+    for (var k = -d; k <= d; k += 2) {
+      var x;
+      if (k === -d || (k !== d && v[off + k - 1] < v[off + k + 1])) x = v[off + k + 1];
+      else x = v[off + k - 1] + 1;
+      var y = x - k;
+      while (x < N && y < M && a[x] === b[y]) { x++; y++; }
+      v[off + k] = x;
+      if (x >= N && y >= M) { found = d; break outer; }
+    }
+  }
+  var ops = [];
+  var cx = N, cy = M;
+  for (var dd = found; dd > 0; dd--) {
+    var vv = trace[dd];
+    var kk = cx - cy;
+    var prevK;
+    if (kk === -dd || (kk !== dd && vv[off + kk - 1] < vv[off + kk + 1])) prevK = kk + 1; else prevK = kk - 1;
+    var prevX = vv[off + prevK];
+    var prevY = prevX - prevK;
+    while (cx > prevX && cy > prevY) { ops.push({ t: ' ', a: cx - 1, b: cy - 1 }); cx--; cy--; }
+    if (cx === prevX) { ops.push({ t: '+', b: cy - 1 }); cy--; }
+    else { ops.push({ t: '-', a: cx - 1 }); cx--; }
+    cx = prevX; cy = prevY;
+  }
+  while (cx > 0 && cy > 0) { ops.push({ t: ' ', a: cx - 1, b: cy - 1 }); cx--; cy--; }
+  while (cx > 0) { ops.push({ t: '-', a: cx - 1 }); cx--; }
+  while (cy > 0) { ops.push({ t: '+', b: cy - 1 }); cy--; }
+  return ops.reverse();
+}
+function diffLines(oldText, newText) {
+  var A = splitLines(oldText), B = splitLines(newText);
+  var p = 0;
+  while (p < A.length && p < B.length && A[p] === B[p]) p++;
+  var ea = A.length, eb = B.length;
+  while (ea > p && eb > p && A[ea - 1] === B[eb - 1]) { ea--; eb--; }
+  var a = A.slice(p, ea), b = B.slice(p, eb);
+  var ops = [];
+  for (var i = 0; i < p; i++) ops.push({ t: ' ', a: i, b: i });
+  if (a.length + b.length > 6000) {
+    for (var x = 0; x < a.length; x++) ops.push({ t: '-', a: p + x });
+    for (var y = 0; y < b.length; y++) ops.push({ t: '+', b: p + y });
+  } else {
+    myersOps(a, b).forEach(function (o) {
+      var n = { t: o.t };
+      if (o.a != null) n.a = o.a + p;
+      if (o.b != null) n.b = o.b + p;
+      ops.push(n);
+    });
+  }
+  var sa = ea, sb = eb;
+  while (sa < A.length) { ops.push({ t: ' ', a: sa, b: sb }); sa++; sb++; }
+  var added = 0, removed = 0;
+  ops.forEach(function (o) { if (o.t === '+') added++; else if (o.t === '-') removed++; });
+  return { ops: ops, added: added, removed: removed, A: A, B: B };
+}
+function diffRowsHtml(d, ctx) {
+  ctx = ctx == null ? 3 : ctx;
+  var ops = d.ops, n = ops.length;
+  var keep = new Array(n).fill(false);
+  for (var i = 0; i < n; i++) {
+    if (ops[i].t !== ' ') { for (var j = Math.max(0, i - ctx); j <= Math.min(n - 1, i + ctx); j++) keep[j] = true; }
+  }
+  var rows = [], skipped = 0, shown = 0, MAXR = 1500;
+  function flushSkip() { if (skipped) { rows.push('<div class="dl skip"><span class="n"></span><span class="n"></span><span class="t">⋯ ' + skipped + ' سطراً بدون تغيير</span></div>'); skipped = 0; } }
+  for (var k = 0; k < n; k++) {
+    var o = ops[k];
+    if (o.t === ' ' && !keep[k]) { skipped++; continue; }
+    flushSkip();
+    if (shown++ > MAXR) { rows.push('<div class="dl skip"><span class="n"></span><span class="n"></span><span class="t">⋯ تم اقتطاع العرض بعد ' + MAXR + ' سطر (الملف سيُرفع كاملاً)</span></div>'); break; }
+    var cls = o.t === '+' ? 'add' : o.t === '-' ? 'del' : '';
+    var sign = o.t === ' ' ? ' ' : o.t;
+    var na = o.a != null ? o.a + 1 : '';
+    var nb = o.b != null ? o.b + 1 : '';
+    var txt = o.t === '-' ? d.A[o.a] : d.B[o.b];
+    rows.push('<div class="dl ' + cls + '"><span class="n">' + na + '</span><span class="n">' + nb + '</span><span class="t">' + sign + ' ' + esc(txt) + '</span></div>');
+  }
+  flushSkip();
+  if (!rows.length) rows.push('<div class="dl skip"><span class="n"></span><span class="n"></span><span class="t">لا يوجد فرق في المحتوى</span></div>');
+  return rows.join('');
+}
+var diffCache = {};
+function changeDiff(msgId, c, idx) {
+  var key = msgId + ':' + idx + ':' + (c.content ? c.content.length : 0) + ':' + (c.before ? c.before.length : 0);
+  if (!diffCache[key]) diffCache[key] = diffLines(c.action === 'delete' ? (c.before || '') : (c.isNew ? '' : (c.before || '')), c.action === 'delete' ? '' : (c.content || ''));
+  return diffCache[key];
+}
+function proposedCommitMessage(j) {
+  var msg = (j.commitMessage || 'Update app via local AI studio').split('\n')[0].slice(0, 120);
+  if (j.version) msg += ' (v' + j.version.name + '+' + j.version.build + ')';
+  return msg;
+}
+function diffPreviewHtml(m, inModal) {
+  var j = m.job || {};
+  var changes = j.changes || [];
+  var totalAdd = 0, totalDel = 0;
+  var filesHtml = changes.map(function (c, i) {
+    var hasBefore = c.isNew || c.action === 'delete' || typeof c.before === 'string';
+    var label = c.action === 'delete' ? '🗑 حذف' : c.isNew ? '🆕 جديد' : '✏️ تعديل';
+    var stats = '';
+    var body = '';
+    if (hasBefore) {
+      var d = changeDiff(m.id, c, i);
+      totalAdd += d.added; totalDel += d.removed;
+      stats = '<span class="diff-stats"><span class="add">+' + d.added + '</span> / <span class="del">-' + d.removed + '</span></span>';
+      body = '<div class="diff-view">' + diffRowsHtml(d) + '</div>';
+    } else {
+      var content = c.content || '';
+      stats = '<span class="hint">' + content.split('\n').length + ' سطر</span>';
+      body = '<pre style="margin:0;padding:8px;max-height:320px;overflow:auto;font-size:12px;text-align:left;white-space:pre">' + esc(content.slice(0, 60000)) + '</pre>';
+    }
+    var open = (changes.length <= 3 || i === 0) ? ' open' : '';
+    return '<details class="diff-file"' + open + '><summary><span>' + label + '</span><span class="p">' + esc(c.path) + (c.auto ? ' ⟲ تلقائي' : '') + '</span>' + stats + '</summary>' + body + '</details>';
+  }).join('');
+  var h = '<div class="diff-card">';
+  h += '<div class="diff-head"><strong>🔍 معاينة الفروقات قبل الاعتماد (' + changes.length + ' ملف)</strong><span class="diff-stats"><span class="add">+' + totalAdd + '</span> / <span class="del">-' + totalDel + '</span></span></div>';
+  h += filesHtml;
+  h += '<div class="commit-box">📝 رسالة الالتزام المقترحة: <code>' + esc(proposedCommitMessage(j)) + '</code>' + (j.version ? '<br>🏷️ الإصدار بعد الرفع: <code>' + esc(j.version.from) + '</code> ← <code>' + esc(j.version.to) + '</code>' : '') + '</div>';
+  if (j.baseHeadSha) h += '<div class="hint">مبنية على الالتزام <code>' + esc(String(j.baseHeadSha).slice(0, 7)) + '</code>. لن يُرفع أي شيء حتى تضغط «اعتماد».</div>';
+  h += '<div class="actions"><button class="btn success" data-approve="' + m.id + '">✅ اعتماد والرفع للبناء</button><button class="btn danger" data-discard="' + m.id + '">❌ إلغاء التعديل</button>' + (inModal ? '' : '<button class="btn small" data-diff-open="' + m.id + '">⛶ عرض بملء الشاشة</button>') + '</div>';
+  h += '</div>';
+  return h;
+}
+function openDiffModal(id) {
+  var m = getMsg(id); if (!m || !m.job || m.job.phase !== 'preview') return;
+  $('diffModalBody').innerHTML = (m.job.summaryAr ? '<div style="margin-bottom:6px">' + esc(m.job.summaryAr).replace(/\n/g, '<br>') + '</div>' : '') + diffPreviewHtml(m, true);
+  $('diffModal').dataset.msg = id;
+  openModal('diffModal');
+}
+
+/* ---------------------------- build failure diagnostics ---------------------------- */
+function extractErrorLines(log) {
+  var lines = String(log || '').replace(/\u001b\[[0-9;]*m/g, '').split(/\r?\n/).map(function (l) { return l.replace(/^\S+Z\s/, ''); });
+  var re = /(##\[error\]|\berror:|\bError:|FAILURE:|BUILD FAILED|Exception|error •|Could not|\bfailed\b|Undefined name|isn't defined|not defined|No named parameter|Expected|Compilation failed|MissingPluginException|Gradle task .* failed|AAPT|Execution failed)/;
+  var noise = /(^\s*$|Download|Downloading|Installed|Resolving dependencies|Got dependencies|warning:)/i;
+  var picked = [];
+  var seen = {};
+  for (var i = 0; i < lines.length; i++) {
+    if (re.test(lines[i]) && !noise.test(lines[i])) {
+      for (var k = Math.max(0, i - 1); k <= Math.min(lines.length - 1, i + 3); k++) {
+        var L = lines[k].slice(0, 400);
+        if (!seen[L] && L.trim()) { seen[L] = true; picked.push(L); }
+      }
+    }
+    if (picked.length > 160) break;
+  }
+  var tail = lines.filter(function (l) { return l.trim(); }).slice(-40);
+  return { errors: picked, tail: tail, totalLines: lines.length };
+}
+async function fetchJobLog(jobId) {
+  var r = repoParts();
+  var url = 'https://api.github.com/repos/' + r.full + '/actions/jobs/' + jobId + '/logs';
+  try {
+    var res = await fetch(url, { headers: ghHeaders(), cache: 'no-store', redirect: 'follow' });
+    if (!res.ok) return { ok: false, reason: 'HTTP ' + res.status };
+    var text = await res.text();
+    return { ok: true, text: text };
+  } catch (e) {
+    return { ok: false, reason: 'تعذّرت قراءة السجل مباشرة من المتصفح (قيود CORS على رابط السجل)' };
+  }
+}
+async function fetchAnnotations(sha) {
+  var r = repoParts();
+  var out = [];
+  try {
+    var cr = await gh('/repos/' + r.full + '/commits/' + encodeURIComponent(sha) + '/check-runs?per_page=20');
+    var runs = (cr && cr.check_runs) || [];
+    for (var i = 0; i < runs.length; i++) {
+      var c = runs[i];
+      if (c.output && (c.output.title || c.output.summary)) out.push('[' + c.name + '] ' + (c.output.title || '') + ' ' + String(c.output.summary || '').slice(0, 1500));
+      if (c.output && c.output.annotations_count) {
+        try {
+          var anns = await gh('/repos/' + r.full + '/check-runs/' + c.id + '/annotations?per_page=50');
+          (anns || []).forEach(function (a) { out.push((a.annotation_level || '') + ' ' + (a.path || '') + (a.start_line ? ':' + a.start_line : '') + ' — ' + (a.title ? a.title + ': ' : '') + (a.message || '')); });
+        } catch (e) {}
+      }
+    }
+  } catch (e) {}
+  return out;
+}
+async function diagnoseRun(runId, headSha) {
+  var r = repoParts();
+  var jobs = await gh('/repos/' + r.full + '/actions/runs/' + runId + '/jobs?per_page=20');
+  var list = (jobs && jobs.jobs) || [];
+  var failedSteps = [];
+  var failedJobs = [];
+  list.forEach(function (jb) {
+    var bad = false;
+    (jb.steps || []).forEach(function (st) { if (st.conclusion === 'failure' || st.conclusion === 'timed_out') { failedSteps.push(jb.name + ' › ' + st.name + ' (' + st.conclusion + ')'); bad = true; } });
+    if (jb.conclusion === 'failure' || bad) failedJobs.push(jb);
+  });
+  var logTexts = [], notes = [];
+  for (var i = 0; i < failedJobs.length; i++) {
+    var lg = await fetchJobLog(failedJobs[i].id);
+    if (lg.ok) logTexts.push(lg.text); else notes.push(lg.reason);
+  }
+  var extracted = extractErrorLines(logTexts.join('\n'));
+  var annotations = [];
+  if (!extracted.errors.length && headSha) annotations = await fetchAnnotations(headSha);
+  return { failedSteps: failedSteps, errors: extracted.errors, tail: logTexts.length ? extracted.tail : [], annotations: annotations, notes: notes, logAvailable: logTexts.length > 0, jobsUrl: list[0] && list[0].html_url };
+}
+function diagnosisText(run, d) {
+  var s = 'Build run #' + (run.run_number || '?') + ' (id ' + run.id + ') for commit ' + run.head_sha + ' concluded: ' + (run.conclusion || 'failure') + '\n';
+  s += 'Failed steps:\n- ' + ((d.failedSteps || []).join('\n- ') || 'unknown') + '\n';
+  if (d.errors && d.errors.length) s += '\nCompiler / build error lines extracted from the job log:\n' + d.errors.join('\n') + '\n';
+  if (d.annotations && d.annotations.length) s += '\nGitHub check annotations:\n' + d.annotations.join('\n') + '\n';
+  if ((!d.errors || !d.errors.length) && d.tail && d.tail.length) s += '\nTail of the build log:\n' + d.tail.join('\n') + '\n';
+  if (!d.logAvailable) s += '\n(Note: the raw job log could not be downloaded in the browser; ' + ((d.notes || []).join('; ') || 'no log') + ')\n';
+  return s;
+}
+async function autoFixRun(runId) {
+  if (busy) { toast('هناك عملية قيد التنفيذ حالياً'); return; }
+  if (!ensureKeys()) return;
+  closeBuilds();
+  var r = repoParts();
+  addMsg({ role: 'user', text: '🔧 تحليل وإصلاح فشل البناء تلقائياً' });
+  var m = addMsg({ role: 'assistant', kind: 'job', job: { phase: 'running', steps: [], request: 'diagnose-run:' + runId, mode: 'diagnose' } });
+  var run, d;
+  setBusy(true);
+  try {
+    jobStep(m, 'قراءة بيانات عملية البناء والمهام والخطوات الفاشلة...');
+    run = await gh('/repos/' + r.full + '/actions/runs/' + runId);
+    d = await diagnoseRun(runId, run.head_sha);
+    jobFinishSteps(m, 'done');
+    m.job.phase = 'diagnosis';
+    m.job.diagnosis = { runId: run.id, runNumber: run.run_number, runUrl: run.html_url, headSha: run.head_sha, failedSteps: d.failedSteps, errors: d.errors, tail: d.tail, annotations: d.annotations, notes: d.notes, logAvailable: d.logAvailable };
+    saveChat(); renderChat();
+  } catch (e) {
+    jobFinishSteps(m, 'error');
+    m.job.phase = 'error'; m.job.error = 'تعذّر تحليل فشل البناء: ' + (e.message || e);
+    saveChat(); renderChat();
+    setBusy(false);
+    return;
+  }
+  setBusy(false);
+  scrollBottom();
+  var changed = [];
+  try {
+    var cm = await gh('/repos/' + r.full + '/commits/' + run.head_sha);
+    changed = ((cm && cm.files) || []).map(function (f) { return f.filename + ' (' + f.status + ')'; });
+  } catch (e) {}
+  var req = 'إصلاح فشل البناء تلقائياً: فشل بناء APK (البناء #' + run.run_number + ') للالتزام ' + String(run.head_sha).slice(0, 7) + '. حلّل سبب الفشل من سجل البناء وأصلح ملفات Dart/Gradle/pubspec المسؤولة بحيث ينجح البناء، مع الحفاظ على الميزات المطلوبة.';
+  await runRequest(req, {
+    forceEdit: true,
+    extraNote: 'BUILD FAILURE TO FIX:\n' + diagnosisText(run, d) + '\n\nFiles changed in the failing commit:\n' + (changed.join('\n') || '(unknown)') + '\n\nCommit message: ' + String((run.head_commit && run.head_commit.message) || '').slice(0, 500) + '\n\nFix compile/build errors only; keep the intended features. If the failure is caused by the workflow/signing rather than code, explain that in summaryAr and return no code changes.'
+  });
+}
+function renderDiagnosis(m) {
+  var j = m.job, d = j.diagnosis || {};
+  var h = '<h3>🔧 تحليل فشل البناء' + (d.runNumber ? ' #' + d.runNumber : '') + '</h3>';
+  if (d.failedSteps && d.failedSteps.length) h += '<ul class="steps">' + d.failedSteps.map(function (s) { return '<li><span class="ic">❌</span><span>' + esc(s) + '</span></li>'; }).join('') + '</ul>';
+  var body = (d.errors && d.errors.length) ? d.errors.join('\n') : (d.annotations && d.annotations.length) ? d.annotations.join('\n') : (d.tail && d.tail.length) ? d.tail.join('\n') : '';
+  if (body) h += '<div class="hint">' + (d.errors && d.errors.length ? 'أسطر الخطأ المستخرجة من سجل البناء:' : d.annotations && d.annotations.length ? 'ملاحظات GitHub على الفحص:' : 'نهاية سجل البناء:') + '</div><div class="log-excerpt">' + esc(body) + '</div>';
+  else h += '<div class="alert warn">لم يمكن قراءة سجل الخطأ من المتصفح' + (d.notes && d.notes.length ? ' (' + esc(d.notes.join('؛ ')) + ')' : '') + '. سيحلّل Gemini الملفات المعدّلة في الالتزام الفاشل والخطوات الفاشلة.</div>';
+  if (d.runUrl) h += '<div class="hint"><a href="' + esc(d.runUrl) + '" target="_blank" rel="noopener">عرض سجل البناء الكامل على GitHub</a></div>';
+  h += '<div class="hint">يتم الآن تمرير هذا التشخيص إلى Gemini لإصلاح الكود (ستظهر النتيجة في الرسالة التالية).</div>';
+  return h;
+}
+
+/* ---------------------------- repo explorer ---------------------------- */
+var repoTreeCache = null;
+var explorerFileCache = {};
+async function loadRepoTree(force) {
+  var st = $('filesStatus');
+  if (!settings.githubToken) { st.className = 'test-result err'; st.textContent = 'أدخل رمز GitHub من ⚙️ الإعدادات لتصفح ملفات المستودع.'; return; }
+  if (repoTreeCache && !force && repoTreeCache.key === repoParts().full + '@' + settings.branch) { renderExplorer(); return; }
+  st.className = 'test-result'; st.textContent = '⏳ جاري قراءة شجرة الملفات...';
+  try {
+    var repo = await inspectRepo();
+    repoTreeCache = { key: repoParts().full + '@' + settings.branch, headSha: repo.headSha, paths: repo.paths.slice().sort(), sizes: repo.sizes };
+    explorerFileCache = {};
+    var ver = parsePubspecVersion(repo.pubspec);
+    st.className = 'test-result ok'; st.textContent = '✅ ' + repo.paths.length + ' ملفاً — الالتزام ' + repo.headSha.slice(0, 7) + (ver ? ' — الإصدار ' + ver.major + '.' + ver.minor + '.' + ver.patch + '+' + ver.build : '');
+    renderExplorer();
+  } catch (e) { st.className = 'test-result err'; st.textContent = '❌ ' + e.message; }
+}
+function fmtSize(n) { n = n || 0; return n > 1024 * 1024 ? (n / 1048576).toFixed(1) + ' MB' : n > 1024 ? (n / 1024).toFixed(1) + ' KB' : n + ' B'; }
+function renderExplorer() {
+  if (!repoTreeCache) return;
+  var q = ($('filesSearch').value || '').trim().toLowerCase();
+  var paths = repoTreeCache.paths.filter(function (p) { return !q || p.toLowerCase().indexOf(q) >= 0; });
+  var groups = {};
+  paths.forEach(function (p) {
+    var parts = p.split('/');
+    var g = parts.length > 1 ? parts.slice(0, Math.min(2, parts.length - 1)).join('/') + '/' : '(الجذر)';
+    (groups[g] = groups[g] || []).push(p);
+  });
+  var names = Object.keys(groups).sort(function (a, b) {
+    var pri = function (x) { return x === 'lib/' ? 0 : x.indexOf('lib/') === 0 ? 1 : x === '(الجذر)' ? 2 : 3; };
+    return pri(a) - pri(b) || a.localeCompare(b);
+  });
+  $('filesList').innerHTML = names.length ? names.map(function (g) {
+    var open = q || names.length <= 4 || g === 'lib/' || g.indexOf('lib/') === 0 ? ' open' : '';
+    return '<details class="fx-group"' + open + '><summary>📁 ' + esc(g) + ' <span class="hint">(' + groups[g].length + ')</span></summary>' + groups[g].map(function (p) {
+      return '<button class="fx-file" data-fx-open="' + esc(p) + '"><span>' + esc(p) + '</span><span class="sz">' + fmtSize(repoTreeCache.sizes[p]) + '</span></button>';
+    }).join('') + '</details>';
+  }).join('') : '<div class="hint">لا توجد مسارات مطابقة.</div>';
+}
+async function searchInFiles() {
+  var q = ($('filesSearch').value || '').trim();
+  var box = $('filesContentResults');
+  if (!q) { box.innerHTML = ''; return; }
+  if (!repoTreeCache) await loadRepoTree(false);
+  if (!repoTreeCache) return;
+  box.innerHTML = '<div class="hint">⏳ جاري البحث داخل محتوى الملفات...</div>';
+  var hits = [];
+  var ql = q.toLowerCase();
+  // 1) GitHub code search (works for indexed repos)
+  try {
+    var r = repoParts();
+    var res = await gh('/search/code?q=' + encodeURIComponent(q + ' repo:' + r.full) + '&per_page=30');
+    ((res && res.items) || []).forEach(function (it) { hits.push({ path: it.path, line: null, text: '' }); });
+  } catch (e) {}
+  // 2) Local scan of text files (reliable for private repos), limited for mobile data
+  var candidates = repoTreeCache.paths.filter(function (p) { return !isBinaryPath(p) && !isProtectedPath(p) && (repoTreeCache.sizes[p] || 0) < 900000; });
+  var scanned = 0;
+  var queue = candidates.slice();
+  async function worker() {
+    while (queue.length && hits.length < 200) {
+      var p = queue.shift();
+      try {
+        if (explorerFileCache[p] == null) explorerFileCache[p] = await ghFileText(p, repoTreeCache.headSha);
+        var t = explorerFileCache[p];
+        scanned++;
+        if (t && t.toLowerCase().indexOf(ql) >= 0) {
+          var lines = t.split('\n');
+          for (var i = 0; i < lines.length && hits.length < 200; i++) {
+            if (lines[i].toLowerCase().indexOf(ql) >= 0) hits.push({ path: p, line: i + 1, text: lines[i].trim().slice(0, 220) });
+          }
+        }
+      } catch (e) {}
+      if (scanned % 15 === 0) box.innerHTML = '<div class="hint">⏳ جاري البحث داخل المحتوى (' + scanned + ' / ' + candidates.length + ')...</div>';
+    }
+  }
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  var seen = {};
+  hits = hits.filter(function (h) { var k = h.path + ':' + h.line; if (seen[k]) return false; seen[k] = true; return true; });
+  box.innerHTML = '<div class="section-title">نتائج البحث داخل المحتوى (' + hits.length + ')</div>' + (hits.length ? hits.map(function (h) {
+    return '<div class="fx-hit"><button class="fx-file" style="border:none;padding:0" data-fx-open="' + esc(h.path) + '" data-fx-line="' + (h.line || '') + '"><span>' + esc(h.path) + (h.line ? ':' + h.line : '') + '</span></button>' + (h.text ? '<div class="ln">' + esc(h.text) + '</div>' : '') + '</div>';
+  }).join('') : '<div class="hint">لا توجد نتائج داخل المحتوى.</div>');
+}
+var viewerState = { path: null, text: '' };
+async function openFileViewer(path, line) {
+  $('filesBrowseView').hidden = true;
+  $('fileViewer').hidden = false;
+  $('viewerPath').textContent = path;
+  $('viewerCode').innerHTML = '<div class="hint" style="padding:8px">⏳ جاري تحميل الملف...</div>';
+  viewerState = { path: path, text: '' };
+  try {
+    if (isBinaryPath(path)) { $('viewerCode').innerHTML = '<div class="hint" style="padding:8px">ملف ثنائي (صورة/خط/أرشيف) — لا يمكن عرضه كنص. الحجم: ' + fmtSize(repoTreeCache && repoTreeCache.sizes[path]) + '</div>'; return; }
+    if (explorerFileCache[path] == null) explorerFileCache[path] = await ghFileText(path, repoTreeCache ? repoTreeCache.headSha : null);
+    var t = explorerFileCache[path];
+    if (t == null) throw new Error('تعذّر قراءة الملف.');
+    viewerState.text = t;
+    var lines = t.split('\n');
+    var target = +line || 0;
+    $('viewerInfo').textContent = lines.length + ' سطراً · ' + fmtSize(new TextEncoder().encode(t).length) + (isProtectedPath(path) ? ' · 🛡️ ملف محمي' : '');
+    var MAXL = 20000;
+    $('viewerCode').innerHTML = lines.slice(0, MAXL).map(function (l, i) {
+      return '<div class="dl' + (target === i + 1 ? ' hl' : '') + '" id="vl-' + (i + 1) + '"><span class="n">' + (i + 1) + '</span><span class="t">' + esc(l) + '</span></div>';
+    }).join('') + (lines.length > MAXL ? '<div class="dl skip"><span class="t">⋯ تم اقتطاع العرض</span></div>' : '');
+    if (target) { var el = $('vl-' + target); if (el) el.scrollIntoView({ block: 'center' }); }
+  } catch (e) { $('viewerCode').innerHTML = '<div class="alert err">' + esc(e.message) + '</div>'; }
+}
+function closeFileViewer() { $('fileViewer').hidden = true; $('filesBrowseView').hidden = false; }
+function prefillComposer(text) {
+  var ta = $('promptInput');
+  ta.value = text;
+  ta.focus();
+  try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+}
+async function copyText(t, okMsg) {
+  try { await navigator.clipboard.writeText(t); toast(okMsg || '📋 تم النسخ'); }
+  catch (e) {
+    try { var x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); document.execCommand('copy'); x.remove(); toast(okMsg || '📋 تم النسخ'); } catch (e2) { toast('تعذّر النسخ'); }
+  }
+}
+
+/* ---------------------------- presets ---------------------------- */
+var PRESET_GROUPS = [
+  { cat: '🎨 الواجهات والألوان', items: [
+    'عدّل ألوان الواجهة الرئيسية والوضع الليلي لتكون أكثر وضوحاً وتناسقاً مع هوية بن شعلان، مع الحفاظ على كل الوظائف.',
+    'حسّن تصميم البطاقات والمؤشرات في الشاشة الرئيسية لتكون أوضح على شاشات الهاتف الصغيرة.',
+    'كبّر حجم الخطوط والأزرار في الشاشات الأساسية لتحسين سهولة الاستخدام على الجوال.',
+    'وحّد تصميم الأزرار والحقول والنوافذ المنبثقة في كل الشاشات بنفس النمط.'
+  ] },
+  { cat: '📑 التبويبات والقوائم', items: [
+    'أعد ترتيب التبويبات في القائمة الجانبية/السفلية بحيث تكون الأكثر استخداماً في الأعلى.',
+    'أضف تبويباً جديداً مع شاشة خاصة به واربطه بالموجّه (router) وبالقائمة الرئيسية.',
+    'اجعل إظهار/إخفاء التبويبات قابلاً للتحكم من الإعدادات مع حفظ الاختيار محلياً.',
+    'أضف شريط بحث وفلاتر للتبويب الذي يعرض القوائم الطويلة.'
+  ] },
+  { cat: '🖨️ التقارير والـ PDF', items: [
+    'حسّن تنسيق تقارير PDF: ترويسة بهوية الشركة، جداول واضحة، ترقيم الصفحات، ودعم كامل للعربية RTL.',
+    'أضف خيار تصدير التقرير الحالي إلى Excel/CSV بجانب الطباعة PDF.',
+    'أضف زر مشاركة تقرير PDF مباشرة عبر واتساب أو التطبيقات الأخرى.',
+    'اجعل عناوين أعمدة الجداول في التقارير لا تنقسم بين الصفحات وأضف صف الإجمالي.'
+  ] },
+  { cat: '🔐 الصلاحيات والمستخدمين', items: [
+    'راجع شاشة إدارة المستخدمين والصلاحيات وأصلح أي مشكلة في حفظ التعديلات أو مزامنتها.',
+    'أضف صلاحيات تفصيلية جديدة لكل شاشة (عرض / إضافة / تعديل / حذف) مع تطبيقها فعلياً في الواجهة.',
+    'حسّن شاشة تسجيل الدخول: رسائل خطأ واضحة، زر إظهار كلمة المرور، ودعم الأرقام العربية.',
+    'أضف سجل نشاط يوضح من قام بإضافة أو تعديل أي قيد مع التاريخ والوقت.'
+  ] },
+  { cat: '📊 الرسومات البيانية', items: [
+    'حسّن الرسومات البيانية: ألوان متمايزة، وسيلة إيضاح واضحة، وعرض القيم عند اللمس.',
+    'أضف رسماً بيانياً لمقارنة المبيعات والمصروفات شهرياً لكل فرع اعتماداً على البيانات الفعلية فقط.',
+    'اجعل نوع الرسم البياني (أعمدة / خطي / دائري) قابلاً للتبديل من المستخدم.',
+    'اعرض رسالة واضحة «لا توجد بيانات» بدلاً من رسم فارغ عند عدم توفر بيانات للفترة المختارة.'
+  ] },
+  { cat: '🧪 فحص الكود', items: [
+    'افحص الكود بحثاً عن أخطاء محتملة أو استدعاءات قد تسبب انهياراً واقترح الإصلاحات.',
+    'افحص أداء التطبيق واقترح تحسينات لتقليل البطء وإعادة البناء غير الضرورية للواجهات.',
+    'تحقق من أن جميع الحسابات المالية والتقارير تعتمد على بيانات قاعدة البيانات الفعلية دون قيم ثابتة.',
+    'افحص توافق الشاشات مع أحجام الهواتف المختلفة واتجاه RTL.'
+  ] }
+];
+function loadCustomPrompts() {
+  try { var a = JSON.parse(storageGet(LS5.prompts) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function saveCustomPrompts(a) { storageSet(LS5.prompts, JSON.stringify(a)); }
+function renderPresets() {
+  var custom = loadCustomPrompts();
+  var h = '<div class="sheet-cat"><h3>⭐ قوالبي المحفوظة</h3>';
+  h += custom.length ? custom.map(function (p) {
+    return '<div class="saved-row"><button class="preset" data-preset-run="' + esc(p.id) + '">' + esc(p.text) + '</button><button class="btn small danger" data-preset-del="' + esc(p.id) + '" aria-label="حذف">🗑️</button></div>';
+  }).join('') : '<div class="hint">لا توجد قوالب محفوظة بعد. اكتب قالباً بالأسفل واضغط «حفظ».</div>';
+  h += '<div class="input-row" style="margin-top:6px"><input type="text" id="customPromptInput" placeholder="اكتب قالباً مخصصاً لحفظه..." style="direction:rtl;text-align:right"><button class="btn primary small" id="saveCustomPromptBtn">💾 حفظ</button></div>';
+  h += '<div class="hint">لحفظ النص المكتوب حالياً في مربع الرسالة كقالب: <button class="btn small" id="saveComposerAsPromptBtn">حفظ نص مربع الرسالة</button></div></div>';
+  h += PRESET_GROUPS.map(function (g, gi) {
+    return '<div class="sheet-cat"><h3>' + g.cat + '</h3>' + g.items.map(function (it, ii) { return '<button class="preset" data-preset-text="' + gi + ':' + ii + '">' + esc(it) + '</button>'; }).join('') + '</div>';
+  }).join('');
+  $('presetsBody').innerHTML = h;
+  $('saveCustomPromptBtn').addEventListener('click', function () { addCustomPrompt($('customPromptInput').value); });
+  $('customPromptInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addCustomPrompt($('customPromptInput').value); } });
+  $('saveComposerAsPromptBtn').addEventListener('click', function () { addCustomPrompt($('promptInput').value); });
+}
+function addCustomPrompt(text) {
+  text = String(text || '').trim();
+  if (!text) { toast('اكتب نص القالب أولاً'); return; }
+  var a = loadCustomPrompts();
+  if (a.some(function (p) { return p.text === text; })) { toast('هذا القالب محفوظ مسبقاً'); return; }
+  a.unshift({ id: uid(), text: text.slice(0, 2000) });
+  saveCustomPrompts(a.slice(0, 100));
+  renderPresets();
+  toast('⭐ تم حفظ القالب');
+}
+function usePreset(text) {
+  prefillComposer(text);
+  closeModal('presetsModal');
+}
+
+/* ---------------------------- force update ---------------------------- */
+async function forceUpdateStudio() {
+  if (!window.confirm('تحديث الاستوديو لأحدث نسخة؟ سيتم مسح ذاكرة التخزين المؤقت للتطبيق فقط (تبقى مفاتيحك ومحادثاتك وإعداداتك محفوظة).')) return;
+  var st = $('forceUpdateStatus'); if (st) st.textContent = '⏳ جاري مسح النسخ المخزنة مؤقتاً...';
+  try {
+    if ('serviceWorker' in navigator) {
+      var regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(function (r) { return r.unregister(); }));
+    }
+    if (window.caches && caches.keys) {
+      var keys = await caches.keys();
+      await Promise.all(keys.map(function (k) { return caches.delete(k); }));
+    }
+  } catch (e) {}
+  var url = location.href.split('#')[0].split('?')[0] + '?updated=' + Date.now();
+  try { location.replace(url); } catch (e) { location.reload(); }
+}
+
+/* ---------------------------- latest failed build alert ---------------------------- */
+var latestFailedRun = null;
+function updateFailAlert(runs) {
+  var latest = (runs || []).find(function (x) { return x.status === 'completed'; });
+  latestFailedRun = latest && (latest.conclusion === 'failure' || latest.conclusion === 'timed_out') ? latest : null;
+  var box = $('latestFailAlert');
+  var chip = $('failChip');
+  if (latestFailedRun) {
+    if (box) box.innerHTML = '<div class="fail-alert"><strong>❌ آخر بناء (#' + latestFailedRun.run_number + ') فشل</strong><div class="hint" style="color:inherit">' + esc(String((latestFailedRun.display_title || '')).slice(0, 90)) + '</div><div class="actions" style="margin-top:6px"><button class="btn small primary" data-fix-run="' + latestFailedRun.id + '">🔧 تحليل وإصلاح الخطأ تلقائياً</button></div></div>';
+    if (chip) { chip.hidden = false; chip.dataset.run = String(latestFailedRun.id); chip.textContent = '🔧 إصلاح فشل البناء #' + latestFailedRun.run_number; }
+  } else {
+    if (box) box.innerHTML = '';
+    if (chip) chip.hidden = true;
+  }
+}
+
+/* ---------------------------- v5 events ---------------------------- */
+function initV5() {
+  $('filesToggle').addEventListener('click', openFiles);
+  $('sessionsToggle').addEventListener('click', openSessions);
+  $('workEdit').addEventListener('click', function () { applyWorkMode('edit'); });
+  $('workAsk').addEventListener('click', function () { applyWorkMode('ask'); });
+  $('previewGatePill').addEventListener('click', function () { applyPreviewGate(settings.previewGate === false); });
+  $('previewGateToggle').addEventListener('change', function () { applyPreviewGate($('previewGateToggle').checked); });
+  $('forceUpdateBtn').addEventListener('click', forceUpdateStudio);
+  $('presetsChip').addEventListener('click', function () { renderPresets(); openModal('presetsModal'); });
+  $('sessionsChip').addEventListener('click', openSessions);
+  $('filesChip').addEventListener('click', openFiles);
+  $('failChip').addEventListener('click', function () { if ($('failChip').dataset.run) autoFixRun($('failChip').dataset.run); });
+  $('newSessionBtn').addEventListener('click', newSession);
+  $('exportSessionBtn').addEventListener('click', function () { exportSession(null); });
+  $('filesRefreshBtn').addEventListener('click', function () { loadRepoTree(true); });
+  $('filesSearch').addEventListener('input', renderExplorer);
+  $('filesSearch').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); searchInFiles(); } });
+  $('filesContentSearchBtn').addEventListener('click', searchInFiles);
+  $('viewerBackBtn').addEventListener('click', closeFileViewer);
+  $('viewerCopyBtn').addEventListener('click', function () { copyText(viewerState.text || '', '📋 تم نسخ محتوى الملف'); });
+  $('viewerEditBtn').addEventListener('click', function () {
+    if (!viewerState.path) return;
+    prefillComposer('في الملف ' + viewerState.path + ': ');
+    closeFiles();
+  });
+  $('viewerAskBtn').addEventListener('click', function () {
+    if (!viewerState.path) return;
+    applyWorkMode('ask');
+    prefillComposer('اشرح لي محتوى الملف ' + viewerState.path + ' ودوره في التطبيق: ');
+    closeFiles();
+  });
+  document.querySelectorAll('[data-close-v5]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var w = b.dataset.closeV5;
+      if (w === 'files') closeFiles(); else if (w === 'sessions') closeSessions(); else closeModal(w);
+    });
+  });
+  $('overlay').addEventListener('click', function () { closeFiles(); closeSessions(); closeModal('presetsModal'); closeModal('diffModal'); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeFiles(); closeSessions(); closeModal('presetsModal'); closeModal('diffModal'); } });
+
+  document.body.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('button') : null;
+    if (!t) return;
+    var d = t.dataset;
+    if (d.consultExec) executeConsultPlan(d.consultExec);
+    if (d.consultCopy) { var mc = getMsg(d.consultCopy); if (mc && mc.job) copyText(mc.job.summaryAr || ''); }
+    if (d.diffOpen) openDiffModal(d.diffOpen);
+    if (d.fixRun) autoFixRun(d.fixRun);
+    if (d.fxOpen) openFileViewer(d.fxOpen, d.fxLine);
+    if (d.sessOpen) switchSession(d.sessOpen);
+    if (d.sessDel) deleteSession(d.sessDel);
+    if (d.sessExport) exportSession(d.sessExport);
+    if (d.presetText) { var pp = d.presetText.split(':'); usePreset(PRESET_GROUPS[+pp[0]].items[+pp[1]]); }
+    if (d.presetRun) { var cp = loadCustomPrompts().find(function (p) { return p.id === d.presetRun; }); if (cp) usePreset(cp.text); }
+    if (d.presetDel) { saveCustomPrompts(loadCustomPrompts().filter(function (p) { return p.id !== d.presetDel; })); renderPresets(); }
+    if (d.approve || d.discard) { if ($('diffModal').classList.contains('open')) closeModal('diffModal'); }
+  });
+  applyWorkMode(settings.workMode);
+  applyPreviewGate(settings.previewGate !== false);
+}
+
+if (typeof globalThis !== 'undefined') {
+  globalThis.BinShalanStudioV5 = { diffLines: diffLines, myersOps: myersOps, mdToHtml: mdToHtml, extractErrorLines: extractErrorLines, splitLines: splitLines, sessionTitle: sessionTitle };
+}
+
+async function approvePreview(m) {
+  var j = m.job;
+  if (j.baseHeadSha && settings.githubToken) {
+    try {
+      var r = repoParts();
+      var ref = await gh('/repos/' + r.full + '/git/ref/heads/' + encodeURIComponent(settings.branch || 'main'));
+      if (ref && ref.object && ref.object.sha !== j.baseHeadSha) {
+        if (!window.confirm('تنبيه: تغيّر الفرع على GitHub منذ إعداد هذه المعاينة (' + j.baseHeadSha.slice(0, 7) + ' ← ' + ref.object.sha.slice(0, 7) + '). قد تكون الفروقات المعروضة غير مطابقة تماماً للنتيجة النهائية. هل تريد المتابعة والرفع فوق أحدث التزام؟')) { j.phase = 'preview'; saveChat(); renderChat(); return; }
+      }
+    } catch (e) {}
+  }
+  commitJob(m);
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+})();
+</script>
+
+<script>
+(function() {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js').catch(function() {});
+    });
+  }
+  let deferredPrompt = null;
+  const btn = document.createElement('button');
+  btn.id = 'pwaInstallBtn';
+  btn.type = 'button';
+  btn.textContent = '📲 تثبيت كتطبيق';
+  btn.style.cssText = 'display:none;position:fixed;bottom:84px;left:16px;z-index:9999;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border:none;border-radius:999px;padding:10px 16px;font-family:inherit;font-size:13px;font-weight:700;box-shadow:0 8px 24px rgba(30,58,138,0.35);cursor:pointer;';
+  document.addEventListener('DOMContentLoaded', function() { document.body.appendChild(btn); });
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    btn.style.display = 'inline-flex';
+  });
+  btn.addEventListener('click', async function() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    try { await deferredPrompt.userChoice; } catch (_) {}
+    deferredPrompt = null;
+    btn.style.display = 'none';
+  });
+  window.addEventListener('appinstalled', function() {
+    btn.style.display = 'none';
+  });
+})();
+</script>
 </body>
 </html>
