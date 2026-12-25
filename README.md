@@ -1,2 +1,14 @@
-# bin-shalan-studio-pwa
-Standalone PWA UI shell for Bin Shalan AI Studio (local keys only, zero secrets)
+# استوديو بن شعلان PWA v6
+
+واجهة عربية محلية بالكامل للقوالب والحاسبات والروابط السريعة.
+
+- لا تحتوي على مفاتيح أو رموز وصول.
+- لا تحتوي على أرقام مالية حقيقية أو بيانات شركة.
+- كل الحسابات والمدخلات تتم في المتصفح وتُحفظ في `localStorage` فقط.
+- المسارات نسبية (`./`) لتعمل على GitHub Pages.
+
+للتجربة محلياً من هذا المجلد:
+
+```bash
+python3 -m http.server 4173 --bind 127.0.0.1
+```

@@ -1,15 +1,15 @@
 {
   "name": "استوديو تطوير تطبيق بن شعلان",
   "short_name": "استوديو بن شعلان",
-  "description": "استوديو تطوير تطبيق بن شعلان عبر Gemini API و GitHub بمفاتيح محفوظة محلياً فقط",
+  "description": "واجهة محلية مستقلة للقوالب والحاسبات والروابط، بدون مفاتيح وبدون بيانات مالية محفوظة مسبقاً",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0f172a",
-  "theme_color": "#1e3a8a",
+  "background_color": "#0d1220",
+  "theme_color": "#1f4fd1",
   "icons": [
     {
       "src": "./icon-192.png",
