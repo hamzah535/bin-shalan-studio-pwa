@@ -393,9 +393,197 @@ html[data-theme="dark"] .advisor-chip{background:linear-gradient(135deg,#3a3012,
   .advisor-card-head{flex-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+
+/* ======================= v10 — Suliman-inspired warm redesign ======================= */
+:root{
+  --bg:#F7F8FA; --surface:#FFFFFF; --surface2:#FBF6F2; --border:#F1E6DF; --text:#1F2430; --muted:#6B7280;
+  --primary:#F26D21; --primary-2:#FF8A3D; --primary-hover:#DC5B14; --primary-soft:#FFF1E8; --on-primary:#FFFFFF;
+  --peach-bg:#FFF1E8; --peach-bg-2:#FDE8D8; --warm-border:#F1E6DF;
+  --user:#F26D21;
+  --shadow:0 4px 18px rgba(15,23,42,.05); --shadow-sm:0 2px 8px rgba(15,23,42,.04); --shadow-lg:0 20px 50px rgba(60,30,10,.16);
+  --grad-primary:linear-gradient(135deg,#F26D21,#FF8A3D); --grad-header:linear-gradient(135deg,#F26D21 0%,#FF8A3D 100%);
+  --radius:20px; --ring:0 0 0 3px rgba(242,109,33,.22);
+  --mnav-h:0px;
+}
+html[data-theme="dark"]{
+  --bg:#121318; --surface:#1C1E26; --surface2:#23252F; --border:#2E313C; --text:#F1F2F6; --muted:#A3A8B8;
+  --primary:#F57C32; --primary-2:#FF9A55; --primary-hover:#FF9A55; --primary-soft:rgba(242,109,33,.16); --on-primary:#FFFFFF;
+  --peach-bg:rgba(242,109,33,.16); --peach-bg-2:rgba(242,109,33,.24); --warm-border:#33313A;
+  --user:#C9541A;
+  --shadow:0 4px 18px rgba(0,0,0,.35); --shadow-sm:0 2px 8px rgba(0,0,0,.3); --shadow-lg:0 20px 50px rgba(0,0,0,.6);
+  --grad-primary:linear-gradient(135deg,#E8621A,#F57C32); --grad-header:linear-gradient(135deg,#B8480F 0%,#E0661F 100%);
+  --ring:0 0 0 3px rgba(245,124,50,.3);
+}
+body{background:var(--bg);background-image:none}
+a{color:var(--primary-hover)}
+html[data-theme="dark"] a{color:var(--primary-2)}
+
+/* warm gradient top strip + floating white toolbar card */
+.app-header{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-bottom:none;padding:0 12px 10px;display:block;position:sticky;top:0}
+.app-header::before{content:"";position:absolute;inset:0 0 34px 0;background:var(--grad-header);border-radius:0 0 26px 26px;z-index:-1}
+.app-header .brand{padding:14px 6px 12px;color:#fff}
+.brand .logo{background:rgba(255,255,255,.22);box-shadow:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:14px}
+.brand h1{color:#fff;font-weight:800}
+.brand .sub{color:rgba(255,255,255,.92)}
+.ver-badge{background:#fff;color:#DC5B14;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+html[data-theme="dark"] .ver-badge{background:#1C1E26;color:#FF9A55}
+.header-actions{background:var(--surface);border:1px solid var(--warm-border);border-radius:20px;padding:8px;box-shadow:var(--shadow);margin:0 2px}
+.header-actions .btn{background:var(--surface);border-color:var(--warm-border);border-radius:999px;box-shadow:none;font-weight:600}
+.header-actions .btn:hover{background:var(--peach-bg);border-color:color-mix(in srgb,var(--primary) 35%,var(--warm-border))}
+.header-actions .icon-btn{border-radius:12px;background:var(--peach-bg);border-color:transparent}
+.header-actions .advisor-btn{background:var(--peach-bg);border-color:transparent;color:var(--primary-hover)}
+html[data-theme="dark"] .header-actions .advisor-btn{background:var(--peach-bg);color:#FFB27A}
+.header-actions .customizer-btn{background:var(--grad-primary);border-color:transparent;color:#fff;font-weight:700}
+.header-actions .provider-pill.novpn{background:var(--ok-soft);border-color:transparent}
+
+/* buttons, chips, pills */
+.btn.primary{background:var(--grad-primary);box-shadow:0 4px 14px rgba(242,109,33,.28)}
+.btn.primary:hover{filter:brightness(.96)}
+.mode-toggle button.active,.work-toggle button.active{background:var(--grad-primary);color:#fff}
+.work-toggle button#workAsk.active{background:linear-gradient(135deg,#B8480F,#E0661F);color:#fff}
+.chip:hover,.chip.accent{border-color:var(--primary);color:var(--primary-hover);background:var(--peach-bg)}
+html[data-theme="dark"] .chip:hover,html[data-theme="dark"] .chip.accent{color:#FFB27A}
+.advisor-chip{background:var(--peach-bg);border-color:transparent;color:var(--primary-hover)}
+html[data-theme="dark"] .advisor-chip{background:var(--peach-bg);color:#FFB27A}
+.consult-tag{background:var(--peach-bg-2);color:#B8480F}
+html[data-theme="dark"] .consult-tag{background:var(--peach-bg-2);color:#FFB27A}
+.welcome{background:var(--surface);border-color:var(--warm-border);border-radius:22px}
+.bubble{border-color:var(--warm-border)}
+.msg.assistant .bubble{border-inline-start-color:color-mix(in srgb,var(--primary) 60%,transparent)}
+.composer{border-radius:22px;border-color:var(--warm-border)}
+.modal .card{border-radius:22px;border-color:var(--warm-border)}
+.modal header,.drawer header{background:linear-gradient(180deg,var(--peach-bg),var(--surface))}
+input[type=text],input[type=password],select,textarea{border-color:var(--warm-border)}
+input:focus,select:focus{border-color:var(--primary)}
+
+/* soft-peach rounded-square icon badges */
+.sq-badge{width:38px;height:38px;border-radius:12px;background:var(--peach-bg);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 auto;line-height:1}
+.preset{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 30px;border-radius:16px;border-color:var(--warm-border);background:var(--surface)}
+.preset::before{content:"⚡";width:38px;height:38px;border-radius:12px;background:var(--peach-bg);display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:0 0 auto}
+.preset:hover{border-color:var(--primary);background:linear-gradient(135deg,var(--peach-bg),var(--surface))}
+.sheet-cat>h3{background:linear-gradient(90deg,var(--peach-bg),transparent);color:var(--primary-hover)}
+html[data-theme="dark"] .sheet-cat>h3{color:#FFB27A}
+.advisor-card{border-radius:20px;border-color:var(--warm-border)}
+.advisor-card-head{align-items:center;justify-content:flex-start;gap:10px}
+.advisor-card-head .adv-badges{margin-inline-start:auto}
+.advisor-card-head strong{flex:1 1 auto}
+.advisor-controls{background:var(--peach-bg);border-color:var(--warm-border);border-radius:18px}
+.advisor-reason{background:var(--surface2);border-color:var(--warm-border)}
+.run-card,.commit-card,.sess-card,.provider-box,.conn-box{border-color:var(--warm-border);border-radius:18px}
+.sess-card.current{background:var(--peach-bg);border-color:var(--primary)}
+
+/* grouped white action cards in drawers/settings */
+.drawer .body>.btn.block,.drawer .body>.actions .btn{border-radius:14px}
+#settingsModal .section-title{display:flex;align-items:center;gap:8px;color:var(--text);font-weight:800}
+#settingsModal .section-title::before{content:"";width:6px;height:18px;border-radius:3px;background:var(--grad-primary)}
+
+/* mobile bottom quick-nav */
+.mobile-nav{display:none}
+@media (max-width:760px){
+  :root{--mnav-h:66px}
+  body{padding-bottom:calc(var(--mnav-h) + env(safe-area-inset-bottom,0px))}
+  .mobile-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--warm-border);border-radius:22px 22px 0 0;box-shadow:0 -6px 22px rgba(15,23,42,.07);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around;gap:2px}
+  .mobile-nav button{position:relative;flex:1 1 0;min-width:0;border:none;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 4px;color:var(--muted);font-size:11px;font-weight:600;border-radius:14px}
+  .mobile-nav button .ni{width:34px;height:30px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1}
+  .mobile-nav button .nl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .mobile-nav button.active{color:var(--primary)}
+  .mobile-nav button.active .ni{background:var(--peach-bg)}
+  .mobile-nav button.active::before{content:"";position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:26px;height:4px;border-radius:0 0 4px 4px;background:var(--primary)}
+  .header-actions .btn:not(.icon-btn):not(.provider-pill){padding:6px 9px}
+  .composer-wrap{padding-bottom:8px}
+}
+@media (max-width:390px){ .mobile-nav button{font-size:10.5px} }
+
+/* floating install button + toast: never above modals/drawers, and lifted above the mobile nav */
+#pwaInstallBtn{z-index:25 !important;background:var(--grad-primary) !important;box-shadow:0 8px 24px rgba(242,109,33,.35) !important;bottom:calc(84px + var(--mnav-h)) !important}
+.toast{z-index:35;bottom:calc(90px + var(--mnav-h))}
+body.panels-open #pwaInstallBtn, body.panels-open .toast{visibility:hidden !important;pointer-events:none !important}
+
+/* ======================= v10 — App Theme/Icons/Layout Customizer ======================= */
+#customizerModal .card{width:min(1040px,100%)}
+.cz-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.cz-section{background:var(--surface);border:1px solid var(--warm-border);border-radius:18px;padding:12px;margin-bottom:12px;box-shadow:var(--shadow-sm)}
+.cz-section h3{margin:0 0 8px;font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+.cz-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cz-opt{display:flex;align-items:center;gap:10px;text-align:right;border:1.5px solid var(--warm-border);background:var(--surface);border-radius:14px;padding:8px 10px;min-width:0;transition:border-color .15s,background .15s}
+.cz-opt:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--warm-border))}
+.cz-opt[aria-pressed="true"]{border-color:var(--primary);background:var(--peach-bg)}
+.cz-opt .t{font-weight:700;font-size:13.5px;display:block}
+.cz-opt .d{font-size:11.5px;color:var(--muted);display:block;line-height:1.45}
+.cz-opt .sw{width:26px;height:26px;border-radius:9px;flex:0 0 auto;border:2px solid #fff;box-shadow:0 0 0 1px var(--warm-border)}
+.cz-custom{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.cz-custom input[type=color]{width:46px;height:38px;border:1px solid var(--warm-border);border-radius:12px;background:var(--surface);padding:3px;cursor:pointer}
+.cz-custom code{font-size:13px;font-weight:700}
+.cz-note{width:100%;min-height:60px;padding:9px 10px;border:1px solid var(--warm-border);border-radius:12px;background:var(--bg);resize:vertical;direction:rtl;text-align:right}
+.cz-preview-col{position:sticky;top:0}
+.cz-preview-title{font-size:13px;font-weight:800;margin:0 0 8px;color:var(--muted)}
+.cz-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cz-actions .btn{flex:1 1 180px}
+.cz-favs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cz-fav{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--warm-border);background:var(--surface2);border-radius:999px;padding:2px 4px 2px 10px;font-size:12px}
+.cz-fav button{border:none;background:transparent;color:inherit;font-size:12px;padding:2px 4px}
+.cz-status{font-size:12.5px;color:var(--muted);margin-top:6px;min-height:1em}
+
+/* mini phone preview */
+.cz-phone{--pv-primary:#F26D21;--pv-accent:#FF8A3D;--pv-soft:#FFF1E8;--pv-radius:20px;--pv-bg:#F7F8FA;--pv-card:#fff;--pv-text:#1F2430;--pv-muted:#7A7F8C;--pv-border:#F1E6DF;
+  width:100%;max-width:300px;margin:0 auto;border-radius:30px;border:6px solid #1F2430;background:var(--pv-bg);color:var(--pv-text);overflow:hidden;box-shadow:var(--shadow-lg);font-size:11px;direction:rtl}
+.pv-head{background:linear-gradient(135deg,var(--pv-primary),var(--pv-accent));color:#fff;padding:14px 12px 30px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px}
+.pv-head .pv-bell{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--pv-primary);display:flex;align-items:center;justify-content:center;font-size:12px}
+.pv-body{padding:0 10px 10px;margin-top:-20px;display:flex;flex-direction:column;gap:8px}
+.pv-card{background:var(--pv-card);border:1px solid var(--pv-border);border-radius:var(--pv-radius);box-shadow:0 4px 14px rgba(15,23,42,.06);padding:9px 10px}
+.pv-profile{display:flex;align-items:center;gap:8px}
+.pv-profile .pv-av{width:34px;height:34px;border-radius:50%;background:var(--pv-soft);display:flex;align-items:center;justify-content:center}
+.pv-profile b{display:block;font-size:12px}
+.pv-profile small{color:var(--pv-muted);font-size:10px}
+.pv-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pv-kpi{display:flex;flex-direction:column;gap:4px}
+.pv-kpi .pv-val{font-weight:800;font-size:13px;color:var(--pv-primary)}
+.pv-kpi small{color:var(--pv-muted);font-size:10px}
+.pv-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--pv-border)}
+.pv-row:last-child{border-bottom:none}
+.pv-row .pv-lbl{flex:1 1 auto;font-weight:600}
+.pv-row .pv-ch{color:var(--pv-muted)}
+.pv-ic{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:0 0 auto;border-radius:9px;background:var(--pv-soft);color:var(--pv-primary)}
+.cz-phone[data-icon="filled_circle"] .pv-ic{border-radius:50%;background:var(--pv-primary);color:#fff}
+.cz-phone[data-icon="minimal_outline"] .pv-ic{background:transparent;border:1.5px solid var(--pv-primary);border-radius:8px;color:var(--pv-primary)}
+.cz-phone[data-icon="duotone_card"] .pv-ic{border-radius:8px;background:linear-gradient(135deg,var(--pv-primary),var(--pv-accent));color:#fff;box-shadow:3px 3px 0 var(--pv-soft)}
+.pv-nav{display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--pv-border);padding:6px 4px 8px;border-radius:16px 16px 0 0}
+.pv-nav span{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--pv-muted);font-size:9px;flex:1}
+.pv-nav span i{font-style:normal;font-size:13px}
+.pv-nav span.on{color:var(--pv-primary);font-weight:700}
+.cz-phone[data-nav="floating_top_indicator"] .pv-nav span.on::before{content:"";position:absolute;top:-6px;width:18px;height:3px;border-radius:0 0 3px 3px;background:var(--pv-primary)}
+.cz-phone[data-nav="classic_bottom"] .pv-nav{border-radius:0;box-shadow:none}
+.cz-phone[data-nav="classic_bottom"] .pv-nav span.on i{background:var(--pv-soft);border-radius:999px;padding:0 8px}
+.cz-phone[data-nav="side_drawer_minimal"] .pv-nav{justify-content:flex-start;gap:10px;border-radius:0}
+.cz-phone[data-nav="side_drawer_minimal"] .pv-nav span{flex:0 0 auto;flex-direction:row;gap:3px}
+.cz-phone[data-nav="side_drawer_minimal"] .pv-nav span:first-child::before{content:"☰";margin-inline-end:4px;color:var(--pv-primary);font-size:13px}
+.cz-phone[data-tpl="executive_clean"] .pv-head{background:var(--pv-primary)}
+.cz-phone[data-tpl="executive_clean"] .pv-card{box-shadow:none;border-color:#D9DDE5}
+.cz-phone[data-tpl="compact_analytics"]{font-size:10px}
+.cz-phone[data-tpl="compact_analytics"] .pv-body{gap:5px}
+.cz-phone[data-tpl="compact_analytics"] .pv-card{padding:6px 8px}
+.cz-phone[data-tpl="compact_analytics"] .pv-row{padding:3px 0}
+.cz-phone[data-tpl="compact_analytics"] .pv-kpis{grid-template-columns:repeat(2,1fr);gap:5px}
+.cz-phone[data-tpl="compact_analytics"] .pv-ic{width:22px;height:22px;font-size:11px}
+.cz-phone[data-tpl="soft_glass"] .pv-body-wrap,.cz-phone[data-tpl="soft_glass"]{background:linear-gradient(180deg,var(--pv-soft),var(--pv-bg))}
+.cz-phone[data-tpl="soft_glass"] .pv-card{background:rgba(255,255,255,.78);backdrop-filter:blur(6px);border-color:rgba(255,255,255,.9)}
+.cz-phone[data-tpl="soft_glass"] .pv-head{border-radius:0 0 22px 22px}
+@media (max-width:820px){
+  .cz-grid{grid-template-columns:1fr}
+  .cz-preview-col{position:static;order:-1}
+  .cz-phone{max-width:260px}
+}
+@media (max-width:420px){ .cz-opts{grid-template-columns:1fr} }
+
+@media (max-width:760px){
+  .app-header .brand{justify-content:flex-start}
+  .header-actions{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;gap:6px;-webkit-overflow-scrolling:touch}
+  .header-actions::-webkit-scrollbar{display:none}
+  .header-actions .btn{flex:0 0 auto}
+}
 </style>
   <link rel="manifest" href="./manifest.webmanifest">
-  <meta name="theme-color" content="#1e3a8a">
+  <meta name="theme-color" content="#F26D21">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -409,10 +597,11 @@ html[data-theme="dark"] .advisor-chip{background:linear-gradient(135deg,#3a3012,
     <div class="logo" aria-hidden="true">بش</div>
     <div style="min-width:0">
       <h1>استوديو تطوير تطبيق بن شعلان</h1>
-      <div class="sub">النسخة المحلية المستقلة — بدون تسجيل دخول وبدون خادم <span class="ver-badge" id="studioVersionBadge">v9</span></div>
+      <div class="sub">النسخة المحلية المستقلة — بدون تسجيل دخول وبدون خادم <span class="ver-badge" id="studioVersionBadge">v10</span></div>
     </div>
   </div>
   <div class="header-actions">
+    <button class="btn small customizer-btn" id="customizerToggle" type="button" title="مصمّم قوالب وأيقونات التطبيق الأصلي">🎨<span class="hide-mobile"> قوالب وأيقونات التطبيق</span></button>
     <button class="btn small advisor-btn" id="advisorToggle" type="button" title="المستشار الذكي لتطوير تطبيق بن شعلان">💡<span class="hide-mobile"> اقتراحات التطوير</span><span class="adv-badge" id="advisorBadge" hidden>0</span></button>
     <button class="btn small provider-pill" id="providerPill" type="button" title="مزوّد الذكاء الاصطناعي النشط — اضغط لفتح الإعدادات">🤖 Gemini</button>
     <button class="btn icon-btn" id="themeToggle" title="الوضع الليلي/النهاري" aria-label="تبديل الوضع الليلي والنهاري">🌙</button>
@@ -439,6 +628,7 @@ html[data-theme="dark"] .advisor-chip{background:linear-gradient(135deg,#3a3012,
     <div class="composer-wrap">
       <div class="chips" id="chips" aria-label="طلبات سريعة">
         <button class="chip accent" id="presetsChip" type="button">⚡ القوالب</button>
+        <button class="chip accent" id="customizerChip" type="button">🎨 قوالب وأيقونات التطبيق</button>
         <button class="chip advisor-chip" id="advisorChip" type="button">💡 اقتراحات التطوير<span class="adv-badge" id="advisorChipBadge" hidden>0</span></button>
         <button class="chip fail" id="failChip" type="button" hidden>🔧 إصلاح فشل البناء</button>
         <button class="chip" data-chip="إضافة ميزة أو شاشة جديدة">➕ إضافة ميزة أو شاشة جديدة</button>
@@ -709,7 +899,7 @@ html[data-theme="dark"] .advisor-chip{background:linear-gradient(135deg,#3a3012,
       <button class="btn block" id="forceUpdateBtn" type="button">🔄 تحديث الاستوديو لأحدث نسخة</button>
       <div class="hint">يمسح النسخة المخزنة مؤقتاً (Service Worker والكاش) ويعيد تحميل أحدث نسخة من الاستوديو. مفاتيحك ومحادثاتك وإعداداتك لا تتأثر.</div>
       <div class="test-result" id="forceUpdateStatus"></div>
-      <div class="hint">إصدار واجهة الاستوديو: <strong>v9</strong></div>
+      <div class="hint">إصدار واجهة الاستوديو: <strong>v10</strong></div>
 
       <div class="section-title">روابط مباشرة لإنشاء المفاتيح</div>
       <div class="links">
@@ -727,6 +917,22 @@ html[data-theme="dark"] .advisor-chip{background:linear-gradient(135deg,#3a3012,
     </div>
   </div>
 </div>
+
+
+<div class="modal" id="customizerModal" role="dialog" aria-modal="true" aria-labelledby="customizerTitle">
+  <div class="card">
+    <header><h2 id="customizerTitle">🎨 مصمّم قوالب وأيقونات التطبيق الأصلي</h2><button class="btn icon-btn" data-close-v10="customizerModal" aria-label="إغلاق">✕</button></header>
+    <div class="body" id="customizerBody"></div>
+  </div>
+</div>
+
+<nav class="mobile-nav" id="mobileNav" aria-label="التنقل السريع">
+  <button type="button" data-mnav="chat" class="active" aria-label="المحادثة"><span class="ni" aria-hidden="true">💬</span><span class="nl">المحادثة</span></button>
+  <button type="button" data-mnav="advisor" aria-label="اقتراحات التطوير"><span class="ni" aria-hidden="true">💡</span><span class="nl">اقتراحات التطوير</span></button>
+  <button type="button" data-mnav="customizer" aria-label="مصمّم القوالب"><span class="ni" aria-hidden="true">🎨</span><span class="nl">مصمّم القوالب</span></button>
+  <button type="button" data-mnav="files" aria-label="الملفات"><span class="ni" aria-hidden="true">📂</span><span class="nl">الملفات</span></button>
+  <button type="button" data-mnav="settings" aria-label="الإعدادات"><span class="ni" aria-hidden="true">⚙️</span><span class="nl">الإعدادات</span></button>
+</nav>
 
 <div class="toast" id="toast"></div>
 
@@ -1504,7 +1710,7 @@ function applyTheme(th) {
 }
 function initTheme() {
   var th = storageGet(LS.theme);
-  if (!th) { try { th = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { th = 'light'; } }
+  if (th !== 'dark' && th !== 'light') th = 'light'; // v10: warm light mode by default for fresh users; saved preference is respected
   applyTheme(th);
 }
 
@@ -2828,6 +3034,7 @@ function init() {
   initV5();
   initV8();
   initV9();
+  initV10();
   $('composerPresetsBtn').addEventListener('click', function () { renderPresets(); openModal('presetsModal'); });
   $('composerFilesBtn').addEventListener('click', openFiles);
   // Resume polling for committed jobs whose build was still pending
@@ -2839,7 +3046,7 @@ function init() {
  *  v5 — smart services (consult mode, diff gate, auto-fix, explorer,
  *  presets, sessions, force update). All keys stay in localStorage only.
  * ==================================================================== */
-var STUDIO_VERSION = 'v9';
+var STUDIO_VERSION = 'v10';
 var LS5 = {
   sessions: 'binshalan_studio_sessions_v5',
   prompts: 'binshalan_studio_custom_prompts_v5'
@@ -2978,7 +3185,7 @@ function renderSessions() {
 }
 
 /* ---------------------------- drawers (v5) ---------------------------- */
-function anyModalOpen() { return ['settingsModal', 'presetsModal', 'diffModal', 'advisorModal'].some(function (id) { var el = $(id); return el && el.classList.contains('open'); }); }
+function anyModalOpen() { return ['settingsModal', 'presetsModal', 'diffModal', 'advisorModal', 'customizerModal'].some(function (id) { var el = $(id); return el && el.classList.contains('open'); }); }
 function anyDrawerOpen() { return ['buildsDrawer', 'filesDrawer', 'sessionsDrawer'].some(function (id) { var el = $(id); return el && el.classList.contains('open'); }); }
 function syncOverlay() { $('overlay').classList.toggle('show', anyModalOpen() || (anyDrawerOpen() && !(isDesktop() && $('buildsDrawer').classList.contains('open') && !['filesDrawer', 'sessionsDrawer'].some(function (id) { return $(id).classList.contains('open'); })))); }
 function openDrawer(id) {
@@ -4280,6 +4487,303 @@ function initV9() {
   });
 }
 
+
+/* ====================================================================
+ *  v10 — Suliman-inspired redesign + App Theme, Icons & Layout Customizer
+ *  («🎨 مصمّم قوالب وأيقونات التطبيق الأصلي»)
+ * ==================================================================== */
+var LS10 = { customizer: 'binshalan_studio_ui_customizer_v10' };
+
+var CZ_TEMPLATES = {
+  suliman_modern: { label: 'تشكيلة سليمان العصرية', icon: '🧡', desc: 'بطاقات بيضاء عائمة، أيقونات مربعة ناعمة بخلفية دافئة، شريط سفلي عائم بمؤشر علوي', en: 'Suliman modern: floating white cards (radius per choice), soft warm-tinted rounded-square icon badges, floating bottom navigation bar with a small top active indicator, warm gradient header strip with an overlapping white profile/status card, pill tabs (active = solid primary with white text).' },
+  executive_clean: { label: 'التنفيذي الكلاسيكي', icon: '🏛️', desc: 'بطاقات رسمية متوازنة ومحايدة للإدارة المالية', en: 'Executive clean: formal, balanced, neutral cards for financial management, solid flat header, subtle borders, restrained shadows.' },
+  compact_analytics: { label: 'المضغوط للبيانات الكثيفة', icon: '📊', desc: 'عرض أكبر عدد من المؤشرات والأرقام في شاشة واحدة', en: 'Compact analytics: denser spacing, smaller paddings and icon badges, more KPIs and numbers visible per screen, compact list rows.' },
+  soft_glass: { label: 'الحديث الناعم', icon: '🫧', desc: 'تدرجات لطيفة وبطاقات مريحة للعين', en: 'Soft modern: gentle gradients, translucent soft cards with light blur, eye-comfort spacing.' }
+};
+var CZ_PALETTES = {
+  suliman_orange: { label: 'البرتقالي الدافئ — سليمان', primary: '#F26D21', accent: '#FF8A3D' },
+  executive_blue: { label: 'الأزرق التنفيذي', primary: '#1D4ED8', accent: '#3B82F6' },
+  finance_green: { label: 'الأخضر المالي', primary: '#0F766E', accent: '#14B8A6' },
+  navy_gold: { label: 'الكحلي والذهبي', primary: '#1E3A5F', accent: '#D97706' },
+  custom: { label: 'لون مخصص', primary: '#F26D21', accent: '#FF8A3D' }
+};
+var CZ_ICONS = {
+  soft_square: { label: 'مربعات ناعمة', icon: '🟧', desc: 'خلفية ملونة فاتحة (أسلوب سليمان)' },
+  filled_circle: { label: 'دائرية ممتلئة', icon: '🟠', desc: 'دائرة بلون أساسي وأيقونة بيضاء' },
+  minimal_outline: { label: 'خطية بسيطة', icon: '▢', desc: 'إطار نظيف بدون تعبئة' },
+  duotone_card: { label: 'بطاقة ثنائية اللون', icon: '🎴', desc: 'تدرج بلونين مع ظل ناعم' }
+};
+var CZ_RADII = { '20': 'ناعم جداً (20px)', '14': 'متوسط (14px)', '8': 'حاد رسمي (8px)' };
+var CZ_NAVS = {
+  floating_top_indicator: { label: 'شريط سفلي عائم بمؤشر علوي', desc: 'أسلوب سليمان' },
+  classic_bottom: { label: 'شريط سفلي كلاسيكي', desc: 'شريط سفلي ثابت تقليدي' },
+  side_drawer_minimal: { label: 'قائمة جانبية مع شريط مبسّط', desc: 'درج جانبي وشريط سفلي مختصر' }
+};
+var CZ_DEFAULT = { template: 'suliman_modern', palette: 'suliman_orange', customColor: '#F26D21', iconStyle: 'soft_square', radius: '20', nav: 'floating_top_indicator', note: '' };
+var czState = null;
+
+function czHexOk(h) { return /^#[0-9a-fA-F]{6}$/.test(String(h || '')); }
+function czNorm(d) {
+  d = d && typeof d === 'object' ? d : {};
+  var o = {};
+  o.template = CZ_TEMPLATES[d.template] ? d.template : CZ_DEFAULT.template;
+  o.palette = CZ_PALETTES[d.palette] ? d.palette : CZ_DEFAULT.palette;
+  o.customColor = czHexOk(d.customColor) ? String(d.customColor).toUpperCase() : CZ_DEFAULT.customColor;
+  o.iconStyle = CZ_ICONS[d.iconStyle] ? d.iconStyle : CZ_DEFAULT.iconStyle;
+  o.radius = CZ_RADII[String(d.radius)] ? String(d.radius) : CZ_DEFAULT.radius;
+  o.nav = CZ_NAVS[d.nav] ? d.nav : CZ_DEFAULT.nav;
+  o.note = typeof d.note === 'string' ? d.note.slice(0, 400) : '';
+  return o;
+}
+function czLoad() {
+  var raw = null;
+  try { raw = JSON.parse(storageGet(LS10.customizer) || 'null'); } catch (e) { raw = null; }
+  var st = { current: czNorm(raw && raw.current), favorites: [] };
+  if (raw && Array.isArray(raw.favorites)) st.favorites = raw.favorites.filter(function (f) { return f && typeof f === 'object'; }).slice(0, 12).map(function (f) { var n = czNorm(f); n.name = String(f.name || '').slice(0, 60); n.savedAt = f.savedAt || 0; return n; });
+  return st;
+}
+function czSave() { storageSet(LS10.customizer, JSON.stringify({ current: czState.current, favorites: czState.favorites, updatedAt: Date.now() })); }
+
+function czLighten(hex, amt) {
+  var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  r = Math.round(r + (255 - r) * amt); g = Math.round(g + (255 - g) * amt); b = Math.round(b + (255 - b) * amt);
+  return '#' + [r, g, b].map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join('').toUpperCase();
+}
+function czTint(hex, amt) { // mix with white
+  return czLighten(hex, amt);
+}
+function czColors(d) {
+  if (d.palette === 'custom') return { primary: d.customColor, accent: czLighten(d.customColor, 0.22) };
+  var p = CZ_PALETTES[d.palette];
+  return { primary: p.primary, accent: p.accent };
+}
+
+function czOpt(group, value, inner, pressed) {
+  return '<button type="button" class="cz-opt" data-cz-group="' + group + '" data-cz-value="' + esc(value) + '" aria-pressed="' + (pressed ? 'true' : 'false') + '">' + inner + '</button>';
+}
+function renderCustomizer() {
+  var body = $('customizerBody'); if (!body) return;
+  var d = czState.current;
+  var h = '<p class="hint" style="margin-top:0">صمّم تشكيلة تطبيق «تحليل بن شعلان» بصرياً: اختر القالب والألوان ونمط الأيقونات والتنقل، وشاهد المعاينة الحية، ثم اضغط «⚡ تطبيق التصميم على تطبيق بن شعلان» ليجهّز الاستوديو طلب تعديل دقيقاً في وضع التعديل. <strong>لن تتغير أي مسميات للشاشات أو التبويبات أو الأيقونات.</strong></p>';
+  h += '<div class="cz-grid"><div class="cz-controls">';
+  h += '<div class="cz-section"><h3><span class="sq-badge" aria-hidden="true">🧩</span> قالب وتشكيلة التطبيق</h3><div class="cz-opts">' +
+    Object.keys(CZ_TEMPLATES).map(function (k) { var t = CZ_TEMPLATES[k]; return czOpt('template', k, '<span class="sq-badge" aria-hidden="true">' + t.icon + '</span><span><span class="t">' + esc(t.label) + '</span><span class="d">' + esc(t.desc) + '</span></span>', d.template === k); }).join('') + '</div></div>';
+  h += '<div class="cz-section"><h3><span class="sq-badge" aria-hidden="true">🎨</span> لوحة الألوان</h3><div class="cz-opts">' +
+    Object.keys(CZ_PALETTES).map(function (k) { var p = CZ_PALETTES[k]; var c = k === 'custom' ? d.customColor : p.primary; var c2 = k === 'custom' ? czLighten(d.customColor, .22) : p.accent; return czOpt('palette', k, '<span class="sw" style="background:linear-gradient(135deg,' + c + ',' + c2 + ')" aria-hidden="true"></span><span><span class="t">' + esc(p.label) + '</span><span class="d mono">' + esc(c) + (k === 'navy_gold' ? ' + ' + esc(c2) : '') + '</span></span>', d.palette === k); }).join('') + '</div>' +
+    '<div class="cz-custom"><input type="color" id="czCustomColor" value="' + esc(d.customColor) + '" aria-label="لون مخصص"><span>اللون المخصص:</span> <code id="czCustomHex">' + esc(d.customColor) + '</code></div></div>';
+  h += '<div class="cz-section"><h3><span class="sq-badge" aria-hidden="true">🔷</span> نمط الأيقونات</h3><div class="cz-opts">' +
+    Object.keys(CZ_ICONS).map(function (k) { var t = CZ_ICONS[k]; return czOpt('iconStyle', k, '<span class="sq-badge" aria-hidden="true">' + t.icon + '</span><span><span class="t">' + esc(t.label) + '</span><span class="d">' + esc(t.desc) + '</span></span>', d.iconStyle === k); }).join('') + '</div></div>';
+  h += '<div class="cz-section"><h3><span class="sq-badge" aria-hidden="true">⬜</span> انحناء البطاقات</h3><div class="cz-opts">' +
+    Object.keys(CZ_RADII).map(function (k) { return czOpt('radius', k, '<span class="sq-badge" style="border-radius:' + k + 'px" aria-hidden="true">▢</span><span class="t">' + esc(CZ_RADII[k]) + '</span>', d.radius === k); }).join('') + '</div></div>';
+  h += '<div class="cz-section"><h3><span class="sq-badge" aria-hidden="true">🧭</span> نمط التنقل</h3><div class="cz-opts">' +
+    Object.keys(CZ_NAVS).map(function (k) { var t = CZ_NAVS[k]; return czOpt('nav', k, '<span class="sq-badge" aria-hidden="true">📱</span><span><span class="t">' + esc(t.label) + '</span><span class="d">' + esc(t.desc) + '</span></span>', d.nav === k); }).join('') + '</div></div>';
+  h += '<div class="cz-section"><h3><span class="sq-badge" aria-hidden="true">📝</span> ملاحظة إضافية (اختياري)</h3><textarea class="cz-note" id="czNote" maxlength="400" placeholder="مثال: اجعل أرقام المؤشرات أكبر قليلاً في لوحة التحكم...">' + esc(d.note) + '</textarea></div>';
+  h += '</div><div class="cz-preview-col"><div class="cz-preview-title">📱 معاينة حية مصغّرة — تحليل بن شعلان</div>' +
+    '<div class="cz-phone" id="czPhone" data-tpl="' + d.template + '" data-icon="' + d.iconStyle + '" data-nav="' + d.nav + '">' +
+    '<div class="pv-head"><span class="pv-bell">🔔</span><span>تحليل بن شعلان</span></div>' +
+    '<div class="pv-body">' +
+    '<div class="pv-card pv-profile"><span class="pv-av pv-ic">👤</span><span><b>لوحة الإدارة</b><small>الفروع • السنوات المالية</small></span></div>' +
+    '<div class="pv-kpis"><div class="pv-card pv-kpi"><span class="pv-ic">💰</span><small>مؤشر مالي</small><span class="pv-val">•••</span></div><div class="pv-card pv-kpi"><span class="pv-ic">📈</span><small>مؤشر تحليلي</small><span class="pv-val">•••</span></div></div>' +
+    '<div class="pv-card pv-list"><div class="pv-row"><span class="pv-ic">🏦</span><span class="pv-lbl">قسم التقارير</span><span class="pv-ch">‹</span></div><div class="pv-row"><span class="pv-ic">🧾</span><span class="pv-lbl">قسم الزكاة</span><span class="pv-ch">‹</span></div><div class="pv-row"><span class="pv-ic">🔍</span><span class="pv-lbl">قسم التدقيق</span><span class="pv-ch">‹</span></div></div>' +
+    '</div>' +
+    '<div class="pv-nav"><span class="on"><i>🏠</i>الرئيسية</span><span><i>📊</i>التحليل</span><span><i>🏬</i>الفروع</span><span><i>⚙️</i>الإعدادات</span></div>' +
+    '</div>' +
+    '<div class="cz-status" id="czSummary"></div>' +
+    '<div class="cz-favs" id="czFavs"></div>' +
+    '</div></div>';
+  h += '<div class="cz-actions">' +
+    '<button class="btn primary" type="button" id="czApplyBtn">⚡ تطبيق التصميم على تطبيق بن شعلان</button>' +
+    '<button class="btn" type="button" id="czSaveFavBtn">💾 حفظ التشكيلة</button>' +
+    '<button class="btn" type="button" id="czResetBtn">↺ إعادة الافتراضي (تشكيلة سليمان)</button>' +
+    '</div><div class="cz-status" id="czStatus"></div>';
+  body.innerHTML = h;
+  updateCustomizerPreview();
+  renderCzFavs();
+}
+function updateCustomizerPreview() {
+  var d = czState.current, ph = $('czPhone'); if (!ph) return;
+  var c = czColors(d);
+  ph.setAttribute('data-tpl', d.template);
+  ph.setAttribute('data-icon', d.iconStyle);
+  ph.setAttribute('data-nav', d.nav);
+  ph.style.setProperty('--pv-primary', c.primary);
+  ph.style.setProperty('--pv-accent', c.accent);
+  ph.style.setProperty('--pv-soft', czTint(c.primary, 0.88));
+  ph.style.setProperty('--pv-radius', d.radius + 'px');
+  document.querySelectorAll('#customizerBody .cz-opt').forEach(function (b) {
+    var g = b.dataset.czGroup; b.setAttribute('aria-pressed', String(String(d[g]) === b.dataset.czValue));
+  });
+  var hx = $('czCustomHex'); if (hx) hx.textContent = d.customColor;
+  var ci = $('czCustomColor'); if (ci && ci.value.toUpperCase() !== d.customColor) ci.value = d.customColor;
+  var sw = document.querySelector('#customizerBody [data-cz-group="palette"][data-cz-value="custom"] .sw');
+  if (sw) sw.style.background = 'linear-gradient(135deg,' + d.customColor + ',' + czLighten(d.customColor, .22) + ')';
+  var sm = $('czSummary');
+  if (sm) sm.textContent = CZ_TEMPLATES[d.template].label + ' • ' + (d.palette === 'custom' ? 'لون مخصص ' + d.customColor : CZ_PALETTES[d.palette].label) + ' • ' + CZ_ICONS[d.iconStyle].label + ' • ' + CZ_RADII[d.radius] + ' • ' + CZ_NAVS[d.nav].label;
+}
+function renderCzFavs() {
+  var box = $('czFavs'); if (!box) return;
+  if (!czState.favorites.length) { box.innerHTML = '<span class="hint">لا توجد تشكيلات محفوظة بعد.</span>'; return; }
+  box.innerHTML = czState.favorites.map(function (f, i) {
+    return '<span class="cz-fav"><button type="button" data-cz-fav="' + i + '" title="تحميل هذه التشكيلة">⭐ ' + esc(f.name || ('تشكيلة ' + (i + 1))) + '</button><button type="button" data-cz-fav-del="' + i + '" aria-label="حذف التشكيلة">✕</button></span>';
+  }).join('');
+}
+
+function czThemeFilesFromTree() {
+  if (!repoTreeCache || !repoTreeCache.paths) return null;
+  var paths = repoTreeCache.paths.filter(function (p) { return /\.dart$/.test(p) && !isBinaryPath(p) && !isProtectedPath(p); });
+  var score = function (p) {
+    if (p === 'lib/core/theme/app_visual_config.dart') return 0;
+    if (/^lib\/core\/theme\//.test(p)) return 1;
+    if (/(^|\/)theme[^\/]*\.dart$/.test(p) || /_theme\.dart$/.test(p)) return 2;
+    if (/visual|design_tokens|branding/.test(p)) return 3;
+    if (p === 'lib/main.dart') return 4;
+    if (/shell\.dart$|bottom_nav|navigation|nav_bar/.test(p)) return 5;
+    if (/page_kit\.dart$|common\.dart$/.test(p)) return 6;
+    return 99;
+  };
+  return paths.map(function (p) { return { p: p, s: score(p) }; }).filter(function (x) { return x.s < 99; })
+    .sort(function (a, b) { return a.s - b.s || a.p.localeCompare(b.p); }).map(function (x) { return x.p; }).slice(0, 5);
+}
+
+function buildCustomizerPrompt(d) {
+  d = czNorm(d);
+  var c = czColors(d);
+  var palName = d.palette === 'custom' ? 'لون مخصص' : CZ_PALETTES[d.palette].label;
+  var L = [];
+  L.push('🎨 طلب تعديل تصميم تطبيق «تحليل بن شعلان» (من مصمّم قوالب وأيقونات التطبيق في الاستوديو)');
+  L.push('');
+  L.push('المطلوب: تحديث الشكل البصري (القوالب والبطاقات والأيقونات والألوان وطريقة التنقل) لتطبيق Flutter ‏(hamzah535/bin-shalan-flutter) وفق الاختيارات التالية بدقة:');
+  L.push('');
+  L.push('1) قالب وتشكيلة التطبيق: ' + CZ_TEMPLATES[d.template].label + ' (' + d.template + ')');
+  L.push('   - ' + CZ_TEMPLATES[d.template].desc);
+  L.push('   - Spec: ' + CZ_TEMPLATES[d.template].en);
+  L.push('2) لوحة الألوان: ' + palName);
+  L.push('   - اللون الأساسي (Primary): ' + c.primary);
+  L.push('   - اللون الثانوي/التدرج (Accent): ' + c.accent);
+  L.push('   - خلفيات شارات الأيقونات الفاتحة: درجة فاتحة جداً من اللون الأساسي (مزج مع الأبيض بنسبة تقارب 88%)، وحدود دافئة خفيفة للبطاقات.');
+  L.push('3) نمط الأيقونات: ' + CZ_ICONS[d.iconStyle].label + ' (' + d.iconStyle + ') — ' + CZ_ICONS[d.iconStyle].desc);
+  L.push('4) انحناء البطاقات (Card Radius): ' + d.radius + 'px — ' + CZ_RADII[d.radius]);
+  L.push('5) نمط التنقل: ' + CZ_NAVS[d.nav].label + ' (' + d.nav + ') — ' + CZ_NAVS[d.nav].desc);
+  if (d.note && d.note.trim()) L.push('6) ملاحظة إضافية من المستخدم: ' + d.note.trim());
+  L.push('');
+  L.push('⛔ قواعد إلزامية لا يجوز مخالفتها:');
+  L.push('- حافظ على جميع مسميات الشاشات والتبويبات والأيقونات والقوالب والأزرار الأصلية في تطبيق «تحليل بن شعلان» كما هي 100% دون أي تغيير أو إعادة تسمية أو ترجمة أو حذف (No label changes at all).');
+  L.push('- لا تغيّر ترتيب أو منطق الشاشات الوظيفي ولا تحذف أي ميزة موجودة؛ التعديل بصري فقط (ThemeData، الألوان، أنماط البطاقات، شارات الأيقونات، شكل شريط التنقل) مع الإبقاء على نفس الوجهات.');
+  L.push('- حافظ بالكامل على كل المنطق المالي الحقيقي وقواعد الزكاة والمدقق/التدقيق والمقارنات والصلاحيات وإقفال السنة واعتماد القيود كما هي دون أي تغيير في الحسابات أو البيانات.');
+  L.push('- راعِ طبيعة نشاط التطبيق (تحليل مالي وإداري للفروع) بحيث تبقى الأرقام والجداول والتقارير واضحة ومقروءة، مع دعم الوضع الفاتح والداكن إن كانا موجودين.');
+  L.push('- عدّل ملفات الثيم والتخطيط المناسبة فقط (مثل lib/app/theme.dart أو lib/core/theme/ و lib/core/widgets/shell.dart و lib/main.dart عند الحاجة)، ولا تلمس الملفات المحمية.');
+  L.push('- لا تُدخل أي بيانات وهمية أو أرقام تجريبية في التطبيق.');
+  return L.join('\n');
+}
+
+async function czApplyDesign() {
+  var note = $('czNote'); if (note) czState.current.note = note.value;
+  czState.current = czNorm(czState.current);
+  czSave();
+  closeModal('customizerModal');
+  applyWorkMode('edit');
+  var files = czThemeFilesFromTree();
+  if (files === null && settings.githubToken) {
+    try { await loadRepoTree(false); } catch (e) {}
+    files = czThemeFilesFromTree();
+  }
+  var n = files && files.length ? advisorPinTargets(files) : 0;
+  prefillComposer(buildCustomizerPrompt(czState.current));
+  toast('🎨 تم تجهيز طلب التصميم في وضع التعديل' + (n ? ' وتثبيت ' + n + ' من ملفات الثيم والتخطيط' : '') + ' — راجعه ثم اضغط إرسال');
+}
+function czSaveFavorite() {
+  var note = $('czNote'); if (note) czState.current.note = note.value;
+  var d = czNorm(czState.current);
+  d.name = CZ_TEMPLATES[d.template].label + ' / ' + (d.palette === 'custom' ? d.customColor : CZ_PALETTES[d.palette].label);
+  d.savedAt = Date.now();
+  czState.favorites.unshift(d);
+  czState.favorites = czState.favorites.slice(0, 12);
+  czSave();
+  renderCzFavs();
+  var st = $('czStatus'); if (st) st.textContent = '💾 تم حفظ التشكيلة محلياً على هذا الجهاز.';
+  toast('💾 تم حفظ التشكيلة');
+}
+function czReset() {
+  czState.current = czNorm(CZ_DEFAULT);
+  czSave();
+  renderCustomizer();
+  var st = $('czStatus'); if (st) st.textContent = '↺ تمت إعادة التشكيلة الافتراضية (تشكيلة سليمان).';
+}
+function openCustomizer() { if (!czState) czState = czLoad(); renderCustomizer(); openModal('customizerModal'); }
+
+/* mobile bottom nav + floating element visibility */
+function syncPanelsOpenClass() {
+  var open = !!document.querySelector('.modal.open') || !!document.querySelector('.drawer.open:not(.side)') || ($('overlay') && $('overlay').classList.contains('show') && !isDesktop());
+  document.body.classList.toggle('panels-open', !!open);
+}
+function updateMobileNav() {
+  var nav = $('mobileNav'); if (!nav) return;
+  var active = 'chat';
+  if ($('settingsModal').classList.contains('open')) active = 'settings';
+  else if ($('filesDrawer').classList.contains('open')) active = 'files';
+  else if ($('customizerModal').classList.contains('open')) active = 'customizer';
+  else if ($('advisorModal').classList.contains('open')) active = 'advisor';
+  nav.querySelectorAll('[data-mnav]').forEach(function (b) { b.classList.toggle('active', b.dataset.mnav === active); });
+  syncPanelsOpenClass();
+}
+function closeStudioPanels() {
+  ['settingsModal', 'presetsModal', 'diffModal', 'advisorModal', 'customizerModal'].forEach(function (id) { var el = $(id); if (el) el.classList.remove('open'); });
+  ['filesDrawer', 'sessionsDrawer', 'buildsDrawer'].forEach(function (id) { var el = $(id); if (el) el.classList.remove('open'); });
+  syncOverlay();
+}
+function decorateAdvisorBadges() {
+  document.querySelectorAll('#advisorBody .advisor-card-head').forEach(function (h) {
+    if (!h.querySelector('.sq-badge')) { var b = document.createElement('span'); b.className = 'sq-badge'; b.setAttribute('aria-hidden', 'true'); b.textContent = '💡'; h.insertBefore(b, h.firstChild); }
+  });
+}
+
+function initV10() {
+  czState = czLoad();
+  if ($('customizerToggle')) $('customizerToggle').addEventListener('click', openCustomizer);
+  if ($('customizerChip')) $('customizerChip').addEventListener('click', openCustomizer);
+  document.querySelectorAll('[data-close-v10]').forEach(function (b) { b.addEventListener('click', function () { closeModal(b.dataset.closeV10); updateMobileNav(); }); });
+  $('overlay').addEventListener('click', function () { closeModal('customizerModal'); updateMobileNav(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal('customizerModal'); updateMobileNav(); } });
+  var body = $('customizerBody');
+  if (body) {
+    body.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+      if (t.dataset.czGroup) {
+        var note = $('czNote'); if (note) czState.current.note = note.value;
+        czState.current[t.dataset.czGroup] = t.dataset.czValue;
+        czState.current = czNorm(czState.current); czSave(); updateCustomizerPreview(); return;
+      }
+      if (t.id === 'czApplyBtn') { czApplyDesign(); return; }
+      if (t.id === 'czSaveFavBtn') { czSaveFavorite(); return; }
+      if (t.id === 'czResetBtn') { czReset(); return; }
+      if (t.dataset.czFav != null) { var f = czState.favorites[+t.dataset.czFav]; if (f) { czState.current = czNorm(f); czSave(); renderCustomizer(); } return; }
+      if (t.dataset.czFavDel != null) { czState.favorites.splice(+t.dataset.czFavDel, 1); czSave(); renderCzFavs(); return; }
+    });
+    body.addEventListener('input', function (e) {
+      if (e.target.id === 'czCustomColor' && czHexOk(e.target.value)) { czState.current.customColor = e.target.value.toUpperCase(); czState.current.palette = 'custom'; czSave(); updateCustomizerPreview(); }
+      if (e.target.id === 'czNote') { czState.current.note = e.target.value; czSave(); }
+    });
+  }
+  var nav = $('mobileNav');
+  if (nav) nav.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-mnav]') : null; if (!b) return;
+    var k = b.dataset.mnav;
+    closeStudioPanels();
+    if (k === 'advisor') openAdvisor();
+    else if (k === 'customizer') openCustomizer();
+    else if (k === 'files') openFiles();
+    else if (k === 'settings') { fillSettingsForm(); openModal('settingsModal'); }
+    else { window.scrollTo({ top: 0, behavior: 'smooth' }); try { $('promptInput').focus({ preventScroll: true }); } catch (x) {} }
+    updateMobileNav();
+  });
+  if (window.MutationObserver) {
+    var mo = new MutationObserver(function () { updateMobileNav(); decorateAdvisorBadges(); });
+    document.querySelectorAll('.modal, .drawer, #overlay, #advisorBody').forEach(function (el) { mo.observe(el, { attributes: true, attributeFilter: ['class'], childList: true, subtree: el.id === 'advisorBody' }); });
+  }
+  decorateAdvisorBadges();
+  updateMobileNav();
+}
+
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
 })();
@@ -4297,7 +4801,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   btn.id = 'pwaInstallBtn';
   btn.type = 'button';
   btn.textContent = '📲 تثبيت كتطبيق';
-  btn.style.cssText = 'display:none;position:fixed;bottom:84px;left:16px;z-index:9999;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border:none;border-radius:999px;padding:10px 16px;font-family:inherit;font-size:13px;font-weight:700;box-shadow:0 8px 24px rgba(30,58,138,0.35);cursor:pointer;';
+  btn.style.cssText = 'display:none;position:fixed;bottom:84px;left:16px;z-index:9999;background:linear-gradient(135deg,#F26D21,#FF8A3D);color:#fff;border:none;border-radius:999px;padding:10px 16px;font-family:inherit;font-size:13px;font-weight:700;box-shadow:0 8px 24px rgba(30,58,138,0.35);cursor:pointer;';
   document.addEventListener('DOMContentLoaded', function() { document.body.appendChild(btn); });
   window.addEventListener('beforeinstallprompt', function(e) {
     e.preventDefault();
