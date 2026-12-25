@@ -208,6 +208,44 @@ html[data-theme="dark"] .consult-tag{background:#2a214d;color:#c3b1ff}
 .fail-alert{border:1px solid var(--err);background:var(--err-soft);color:var(--err);border-radius:12px;padding:10px;margin:10px 0}
 .log-excerpt{max-height:300px;overflow:auto;direction:ltr;text-align:left;font-family:var(--mono);font-size:11.5px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px;white-space:pre-wrap}
 @media (max-width:520px){.work-toggle button{font-size:12px;padding:6px 4px}.drawer.wide{width:100vw}}
+
+/* ======================= v8 styles ======================= */
+.provider-pill{font-size:12px;padding:4px 9px;border-radius:999px;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.provider-pill.novpn{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.geo-banner{margin:10px 14px 0;border:1px solid var(--warn);background:var(--warn-soft);color:var(--text);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.geo-banner .actions{margin-top:8px}
+.novpn-badge{display:inline-block;background:var(--ok-soft);color:var(--ok);border-radius:999px;padding:0 8px;font-size:11.5px;font-weight:700}
+.provider-box{border:1px dashed var(--border);border-radius:12px;padding:10px 12px 2px;margin-bottom:12px;background:var(--surface2)}
+.pills-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pills-row .btn{font-size:12px;padding:3px 9px;border-radius:999px;font-family:var(--mono);direction:ltr}
+.helper-box{border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin-bottom:10px;background:var(--surface)}
+.helper-box summary{cursor:pointer;font-weight:700;font-size:13.5px}
+.worker-code{max-height:220px;overflow:auto;font-size:11px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px;white-space:pre;text-align:left}
+.conn-box{border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--surface2)}
+.conn-pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;font-size:12.5px;background:var(--surface);border:1px solid var(--border);color:var(--muted)}
+.conn-pill.ok{color:var(--ok);border-color:var(--ok);background:var(--ok-soft)}
+.conn-pill.err{color:var(--err);border-color:var(--err);background:var(--err-soft)}
+.conn-pill.warn{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+.pinned-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px;font-size:12px}
+.pinned-bar .meter{color:var(--muted);font-weight:700}
+.pin-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--primary);color:var(--primary);background:var(--primary-soft);border-radius:999px;padding:1px 4px 1px 8px;font-size:11.5px;max-width:100%}
+.pin-chip code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.pin-chip button{border:none;background:transparent;color:inherit;padding:0 4px;font-size:12px;line-height:1}
+.pinned-box{margin:6px 0}
+.fx-row{display:flex;align-items:stretch;border-top:1px solid var(--border)}
+.fx-row .fx-file{border-top:none;flex:1 1 auto;min-width:0}
+.fx-pin{flex:0 0 auto;border:none;background:transparent;padding:4px 10px;font-size:14px;opacity:.45}
+.fx-pin.on{opacity:1;background:var(--primary-soft)}
+.lint-box{border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:12.5px;background:var(--surface2)}
+.lint-box.pass{border-color:var(--ok);background:var(--ok-soft)}
+.lint-box.warn{border-color:var(--warn);background:var(--warn-soft)}
+.lint-box.block{border-color:var(--err);background:var(--err-soft)}
+.lint-box ul{margin:4px 0 0;padding-inline-start:18px}
+.lint-box li code{font-size:11.5px}
+.build-steps{list-style:none;margin:6px 0;padding:0;font-size:12px}
+.build-steps li{display:flex;gap:6px;align-items:center}
+.build-steps code{font-size:11.5px}
+.release-card{border:1px solid var(--ok);background:var(--ok-soft);border-radius:12px;padding:10px;margin-top:8px;text-align:center}
 </style>
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#1e3a8a">
@@ -224,10 +262,11 @@ html[data-theme="dark"] .consult-tag{background:#2a214d;color:#c3b1ff}
     <div class="logo" aria-hidden="true">بش</div>
     <div style="min-width:0">
       <h1>استوديو تطوير تطبيق بن شعلان</h1>
-      <div class="sub">النسخة المحلية المستقلة — بدون تسجيل دخول وبدون خادم <span class="ver-badge" id="studioVersionBadge">v7</span></div>
+      <div class="sub">النسخة المحلية المستقلة — بدون تسجيل دخول وبدون خادم <span class="ver-badge" id="studioVersionBadge">v8</span></div>
     </div>
   </div>
   <div class="header-actions">
+    <button class="btn small provider-pill" id="providerPill" type="button" title="مزوّد الذكاء الاصطناعي النشط — اضغط لفتح الإعدادات">🤖 Gemini</button>
     <button class="btn icon-btn" id="themeToggle" title="الوضع الليلي/النهاري" aria-label="تبديل الوضع الليلي والنهاري">🌙</button>
     <button class="btn" id="filesToggle" title="تصفح ملفات المستودع والبحث">📂<span class="hide-mobile"> الملفات</span></button>
     <button class="btn" id="sessionsToggle" title="جلسات المحادثة">💬<span class="hide-mobile"> الجلسات</span></button>
@@ -235,6 +274,8 @@ html[data-theme="dark"] .consult-tag{background:#2a214d;color:#c3b1ff}
     <button class="btn" id="settingsToggle" title="الإعدادات والمفاتيح">⚙️<span class="hide-mobile"> الإعدادات</span></button>
   </div>
 </header>
+
+<div class="geo-banner" id="geoBanner" hidden role="alert"></div>
 
 <div class="layout">
   <main class="chat-col">
@@ -267,6 +308,7 @@ html[data-theme="dark"] .consult-tag{background:#2a214d;color:#c3b1ff}
         </div>
         <button class="gate-pill on" id="previewGatePill" type="button" aria-pressed="true" title="تبديل معاينة التعديلات قبل الرفع">👁️ معاينة قبل الرفع: مفعّلة</button>
       </div>
+      <div class="pinned-bar" id="pinnedBar" hidden aria-label="ملفات السياق المثبّتة"></div>
       <div class="composer">
         <textarea id="promptInput" rows="2" placeholder="اكتب التعديل أو الميزة المطلوبة هنا... (Ctrl+Enter للإرسال)" aria-label="نص الطلب"></textarea>
         <div class="composer-bar">
@@ -319,6 +361,8 @@ html[data-theme="dark"] .consult-tag{background:#2a214d;color:#c3b1ff}
         <button class="btn small" id="filesRefreshBtn">🔄 تحديث</button>
       </div>
       <div class="test-result" id="filesStatus"></div>
+      <div class="pinned-box" id="explorerPinned"></div>
+      <div class="hint">📌 اضغط رمز الدبوس بجانب أي ملف لتثبيته ضمن سياق الذكاء الاصطناعي دائماً (يُدمج مع الملفات التي يختارها الاستوديو تلقائياً).</div>
       <div id="filesContentResults"></div>
       <div class="section-title">الملفات حسب المجلد</div>
       <div id="filesList"><div class="hint">افتح اللوحة لقراءة شجرة الملفات.</div></div>
@@ -369,7 +413,92 @@ html[data-theme="dark"] .consult-tag{background:#2a214d;color:#c3b1ff}
     <header><h2 id="settingsTitle">⚙️ الإعدادات والمفاتيح</h2><button class="btn icon-btn" data-close="settings" aria-label="إغلاق">✕</button></header>
     <div class="body">
       <p><span class="badge">🔒 مفاتيحك تُحفظ محلياً في متصفح جهازك فقط ولا تمر بأي خادم وسيط</span></p>
-      <p class="hint">يتصل هذا الملف مباشرةً فقط بـ <code>generativelanguage.googleapis.com</code> و<code>api.github.com</code> عبر HTTPS. لا تستخدم هذا الملف على جهاز مشترك.</p>
+      <p class="hint">يتصل هذا الملف مباشرةً فقط بـ <code>api.github.com</code> وبمزوّد الذكاء الاصطناعي الذي تختاره (Gemini المباشر أو OpenRouter أو بروكسي Gemini المخصص أو مزوّد متوافق مع OpenAI) عبر HTTPS. لا توجد أي خطوط أو مكتبات خارجية. لا تستخدم هذا الملف على جهاز مشترك.</p>
+
+      <div class="section-title" id="aiProviderSection">🤖 مزوّد الذكاء الاصطناعي</div>
+      <div class="field">
+        <label for="aiProviderSelect">اختر المزوّد</label>
+        <select id="aiProviderSelect">
+          <option value="gemini">Google Gemini المباشر (الحالي — قد يتطلب VPN في اليمن)</option>
+          <option value="openrouter">OpenRouter (بدون VPN — موصى به في اليمن) ✅ يعمل بدون VPN</option>
+          <option value="gemini_proxy">Gemini عبر بروكسي مخصص (بدون VPN بنفس مفتاح Gemini) ✅ يعمل بدون VPN</option>
+          <option value="openai_compat">مزوّد متوافق مع OpenAI (Groq / DeepSeek / مخصص — بدون VPN) ✅ يعمل بدون VPN</option>
+        </select>
+        <div class="hint" id="providerHint"></div>
+      </div>
+
+      <div class="provider-box" id="providerBoxOpenrouter" hidden>
+        <div class="field">
+          <label for="openrouterApiKey">مفتاح OpenRouter API <span class="novpn-badge">✅ يعمل بدون VPN</span></label>
+          <div class="input-row">
+            <input type="password" id="openrouterApiKey" autocomplete="off" spellcheck="false" placeholder="sk-or-...">
+            <button class="btn" data-toggle-vis="openrouterApiKey" aria-label="إظهار/إخفاء">👁️</button>
+          </div>
+          <div class="hint">أنشئ مفتاحاً مجانياً من <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a> — يُحفظ محلياً على جهازك فقط.</div>
+        </div>
+        <div class="field">
+          <label for="openrouterModel">نموذج OpenRouter</label>
+          <div class="input-row">
+            <input type="text" id="openrouterModel" list="openrouterModelsList" spellcheck="false" placeholder="google/gemini-2.5-flash" style="direction:ltr;text-align:left">
+            <button class="btn small" type="button" id="fetchOpenrouterModelsBtn">🔄 جلب النماذج</button>
+          </div>
+          <datalist id="openrouterModelsList"></datalist>
+          <div class="pills-row" id="openrouterPresets"></div>
+          <div class="hint" id="openrouterModelsHint">الافتراضي: google/gemini-2.5-flash. يدعم OpenRouter نماذج Gemini وClaude وGPT وDeepSeek.</div>
+        </div>
+      </div>
+
+      <div class="provider-box" id="providerBoxProxy" hidden>
+        <div class="field">
+          <label for="geminiProxyUrl">رابط البروكسي المخصص (Relay Base URL) <span class="novpn-badge">✅ يعمل بدون VPN</span></label>
+          <input type="url" id="geminiProxyUrl" spellcheck="false" placeholder="https://my-gemini-relay.username.workers.dev" style="direction:ltr;text-align:left">
+          <div class="hint">تُوجَّه كل طلبات <code>/v1beta/models/...</code> عبر هذا الرابط بدلاً من <code>generativelanguage.googleapis.com</code>، بنفس مفتاح Gemini المحفوظ أعلاه وبنفس التحويل التلقائي بين النماذج عند 429/5xx.</div>
+        </div>
+        <details class="helper-box">
+          <summary>🛠️ إنشاء بروكسي Cloudflare Worker مجاني في دقيقة</summary>
+          <ol class="hint" style="padding-inline-start:20px">
+            <li>افتح <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">لوحة Cloudflare</a> وسجّل الدخول (مجاني).</li>
+            <li>من القائمة: <strong>Compute (Workers)</strong> ← <strong>Create</strong> ← <strong>Start with Hello World</strong> ← سمِّه مثلاً <code>gemini-relay</code> ← <strong>Deploy</strong>.</li>
+            <li>اضغط <strong>Edit code</strong>، احذف الكود الافتراضي والصق كود Worker المنسوخ بالزر أدناه، ثم <strong>Deploy</strong>.</li>
+            <li>انسخ رابط الـ Worker (مثل <code>https://gemini-relay.username.workers.dev</code>) والصقه في خانة الرابط أعلاه ثم احفظ.</li>
+          </ol>
+          <button class="btn small primary" type="button" id="copyWorkerBtn">📋 نسخ كود Worker</button>
+          <pre class="worker-code" id="workerCodeView"></pre>
+        </details>
+      </div>
+
+      <div class="provider-box" id="providerBoxOpenai" hidden>
+        <div class="field">
+          <label for="openaiBaseUrl">رابط المزوّد الأساسي (Base URL) <span class="novpn-badge">✅ يعمل بدون VPN</span></label>
+          <input type="url" id="openaiBaseUrl" spellcheck="false" placeholder="https://api.groq.com/openai/v1" style="direction:ltr;text-align:left">
+          <div class="pills-row">
+            <button class="btn small" type="button" data-oai-base="groq">Groq</button>
+            <button class="btn small" type="button" data-oai-base="deepseek">DeepSeek</button>
+            <button class="btn small" type="button" data-oai-base="openai">OpenAI</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="openaiApiKey">مفتاح API للمزوّد</label>
+          <div class="input-row">
+            <input type="password" id="openaiApiKey" autocomplete="off" spellcheck="false" placeholder="مفتاح المزوّد">
+            <button class="btn" data-toggle-vis="openaiApiKey" aria-label="إظهار/إخفاء">👁️</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="openaiModel">معرّف النموذج (Model ID)</label>
+          <input type="text" id="openaiModel" spellcheck="false" placeholder="مثال: llama-3.3-70b-versatile أو deepseek-chat" style="direction:ltr;text-align:left">
+          <div class="hint">يستخدم الاستوديو صيغة <code>/chat/completions</code> القياسية.</div>
+        </div>
+      </div>
+
+      <div class="field conn-box">
+        <div class="actions" style="margin-top:0">
+          <button class="btn primary" type="button" id="connTestBtn">🌐 فحص الاتصال بدون VPN</button>
+          <span class="conn-pill" id="connStatusPill">لم يُفحص بعد</span>
+        </div>
+        <div class="test-result" id="connTestResult"></div>
+        <div class="hint">يفحص الوصول إلى GitHub API وإلى مزوّد الذكاء الاصطناعي النشط ويقيس زمن الاستجابة، ويكشف حظر Google الجغرافي على شبكات اليمن.</div>
+      </div>
 
       <div class="field">
         <label for="geminiKey">مفتاح Gemini API (GEMINI_API_KEY)</label>
@@ -424,12 +553,13 @@ html[data-theme="dark"] .consult-tag{background:#2a214d;color:#c3b1ff}
       <button class="btn block" id="forceUpdateBtn" type="button">🔄 تحديث الاستوديو لأحدث نسخة</button>
       <div class="hint">يمسح النسخة المخزنة مؤقتاً (Service Worker والكاش) ويعيد تحميل أحدث نسخة من الاستوديو. مفاتيحك ومحادثاتك وإعداداتك لا تتأثر.</div>
       <div class="test-result" id="forceUpdateStatus"></div>
-      <div class="hint">إصدار واجهة الاستوديو: <strong>v7</strong></div>
+      <div class="hint">إصدار واجهة الاستوديو: <strong>v8</strong></div>
 
       <div class="section-title">روابط مباشرة لإنشاء المفاتيح</div>
       <div class="links">
         <a class="btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">🔑 إنشاء مفتاح Gemini API في Google AI Studio</a>
         <a class="btn" href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">🐙 إنشاء رمز GitHub (فعّل repo و workflow)</a>
+        <a class="btn" href="https://openrouter.ai/keys" target="_blank" rel="noopener">🌐 إنشاء مفتاح OpenRouter (بدون VPN)</a>
       </div>
 
       <div class="actions" style="margin-top:16px">
@@ -459,7 +589,7 @@ var LS = {
   theme: 'binshalan_studio_theme_v1',
   mem: {}
 };
-var DEFAULTS = { geminiKey: '', githubToken: '', repo: 'hamzah535/bin-shalan-flutter', branch: 'main', model: 'gemini-3.8-flash', mode: 'auto', workMode: 'edit', previewGate: true };
+var DEFAULTS = { geminiKey: '', githubToken: '', repo: 'hamzah535/bin-shalan-flutter', branch: 'main', model: 'gemini-3.8-flash', mode: 'auto', workMode: 'edit', previewGate: true, aiProvider: 'gemini', openrouterApiKey: '', openrouterModel: OPENROUTER_DEFAULT_MODEL, geminiProxyUrl: '', openaiBaseUrl: '', openaiApiKey: '', openaiModel: '' };
 var DEPRECATED_MODELS = { 'gemini-2.5-pro': 'gemini-3.8-flash', 'gemini-1.5-pro': 'gemini-3.8-flash', 'gemini-1.5-flash': 'gemini-3.8-flash' };
 var UPDATE_SERVICE_PATH = 'lib/core/services/app_update_service.dart';
 var PROTECTED_FILES = ['.github/workflows/build-apk.yml', 'android/key.properties'];
@@ -722,6 +852,262 @@ function findRunForCommit(runs, sha, workflowFile) {
   return matches[0] || null;
 }
 
+
+/* ======================================================================
+ *  v8 — No-VPN multi-provider AI engine + pre-commit guardrail linter
+ *  Pure functions (also exported for Node verification). No secrets here.
+ * ==================================================================== */
+var AI_PROVIDERS = {
+  gemini: { label: 'Google Gemini المباشر (الحالي)', noVpn: false },
+  openrouter: { label: 'OpenRouter (بدون VPN — موصى به في اليمن)', noVpn: true },
+  gemini_proxy: { label: 'Gemini عبر بروكسي مخصص (بدون VPN بنفس مفتاح Gemini)', noVpn: true },
+  openai_compat: { label: 'مزوّد متوافق مع OpenAI (Groq / DeepSeek / مخصص — بدون VPN)', noVpn: true }
+};
+var GEMINI_DIRECT_BASE = 'https://generativelanguage.googleapis.com';
+var OPENROUTER_BASE = 'https://openrouter.ai/api/v1';
+var OPENROUTER_DEFAULT_MODEL = 'google/gemini-2.5-flash';
+var OPENROUTER_PRESETS = ['google/gemini-2.5-flash', 'google/gemini-2.5-pro', 'anthropic/claude-sonnet-4', 'deepseek/deepseek-chat-v3-0324'];
+var OPENAI_COMPAT_BASES = { groq: 'https://api.groq.com/openai/v1', deepseek: 'https://api.deepseek.com/v1', openai: 'https://api.openai.com/v1' };
+
+function normalizeProvider(p) { return AI_PROVIDERS[p] ? p : 'gemini'; }
+
+/** Builds a Gemini REST URL against the direct host or a user relay (proxy). */
+function buildGeminiUrl(pathAndQuery, provider, proxyBase) {
+  var base = GEMINI_DIRECT_BASE;
+  if (provider === 'gemini_proxy') {
+    var b = String(proxyBase || '').trim().replace(/\/+$/, '');
+    if (b) {
+      if (!/^https?:\/\//i.test(b)) b = 'https://' + b;
+      b = b.replace(/\/v1beta$/i, '');
+      base = b;
+    }
+  }
+  var p = String(pathAndQuery || '');
+  if (p.charAt(0) !== '/') p = '/' + p;
+  return base + p;
+}
+function geminiUrl(pathAndQuery) {
+  return buildGeminiUrl(pathAndQuery, settings.aiProvider, settings.geminiProxyUrl);
+}
+
+function normalizeOpenAIBase(base) {
+  var b = String(base || '').trim().replace(/\/+$/, '');
+  if (b && !/^https?:\/\//i.test(b)) b = 'https://' + b;
+  b = b.replace(/\/chat\/completions$/i, '').replace(/\/models$/i, '');
+  return b;
+}
+function openAICompatUrl(base, suffix) {
+  return normalizeOpenAIBase(base) + suffix;
+}
+
+/** Converts Gemini-style request (system + contents[{role,parts:[{text}]}]) to OpenAI chat format. */
+function geminiToChatMessages(system, contents) {
+  var msgs = [];
+  if (system) msgs.push({ role: 'system', content: String(system) });
+  (contents || []).forEach(function (c) {
+    var text = ((c && c.parts) || []).map(function (p) { return p && typeof p.text === 'string' ? p.text : ''; }).join('');
+    msgs.push({ role: c && c.role === 'model' ? 'assistant' : 'user', content: text });
+  });
+  return msgs;
+}
+
+/** Parses an OpenAI-compatible /chat/completions response (OpenRouter, Groq, DeepSeek, OpenAI). */
+function parseOpenAICompatResponse(data) {
+  if (!data || typeof data !== 'object') throw new Error('استجابة فارغة أو غير صالحة من المزوّد.');
+  if (data.error) {
+    var em = typeof data.error === 'string' ? data.error : (data.error.message || JSON.stringify(data.error));
+    var e = new Error('خطأ من المزوّد: ' + em);
+    e.providerError = true;
+    throw e;
+  }
+  var ch = data.choices && data.choices[0];
+  if (!ch) throw new Error('لم يُرجع المزوّد أي نتيجة.');
+  var content = ch.message ? ch.message.content : ch.text;
+  var out = '';
+  if (typeof content === 'string') out = content;
+  else if (Array.isArray(content)) out = content.map(function (p) { return typeof p === 'string' ? p : (p && typeof p.text === 'string' ? p.text : ''); }).join('');
+  out = String(out || '').trim();
+  return { text: out, finishReason: ch.finish_reason || ch.native_finish_reason || null, model: data.model || null };
+}
+
+/** Detects Google geo-blocking / unreachable generativelanguage errors. */
+function detectGeoBlock(message, status, host) {
+  var m = String(message || '');
+  var h = String(host || '');
+  if (/user location is not supported/i.test(m)) return true;
+  if (/FAILED_PRECONDITION/i.test(m) && /location|region|country/i.test(m)) return true;
+  if (/FAILED_PRECONDITION/i.test(m) && status === 400) return true;
+  if (/failed to fetch|networkerror|load failed|network request failed/i.test(m) && /generativelanguage\.googleapis\.com/i.test(h + ' ' + m)) return true;
+  return false;
+}
+
+/* ---------------------------- pre-commit Dart & guardrail linter ---------------------------- */
+var TRUNCATION_PATTERNS = [
+  /\/\/\s*\.{3}\s*(rest of (the )?(file|code)|remaining|باقي|بقية)/i,
+  /\/\*\s*\.{3}\s*(existing|rest of|remaining|previous|original)[^]*?\*\//i,
+  /\/\/\s*\.{3}\s*(existing|previous|original)\s+(code|content|implementation)/i,
+  /\/\/\s*(existing|previous|original)\s+code(\s+(here|unchanged|remains))?\s*\.{0,3}\s*$/im,
+  /^\s*\/\/\s*\.\.\.\s*$/m,
+  /\/\*\s*\.\.\.\s*\*\//,
+  /\/\*\s*TRUNCATED\s*\*\//i,
+  /\/\/\s*(rest of (the )?(file|code) (unchanged|remains|omitted))/i,
+  /<\s*(rest of|remaining) (the )?(file|code)\s*>/i,
+  /\[\s*\.{3}\s*(rest|existing|remaining)[^\]\n]*\]/i
+];
+function detectTruncation(text) {
+  var s = String(text || '');
+  var hits = [];
+  TRUNCATION_PATTERNS.forEach(function (re) {
+    var m = s.match(re);
+    if (m) {
+      var line = s.slice(0, m.index).split('\n').length;
+      var snip = m[0].replace(/\s+/g, ' ').slice(0, 80);
+      if (!hits.some(function (h) { return h.line === line; })) hits.push({ line: line, text: snip });
+    }
+  });
+  return hits;
+}
+
+/** Removes Dart comments and string literals (incl. raw & triple quotes) keeping newlines. */
+function stripDartStringsAndComments(src) {
+  var s = String(src || '');
+  var out = '';
+  var i = 0, n = s.length;
+  while (i < n) {
+    var c = s[i], d = s[i + 1];
+    if (c === '/' && d === '/') { while (i < n && s[i] !== '\n') i++; continue; }
+    if (c === '/' && d === '*') {
+      var depth = 1; i += 2;
+      while (i < n && depth > 0) {
+        if (s[i] === '/' && s[i + 1] === '*') { depth++; i += 2; continue; }
+        if (s[i] === '*' && s[i + 1] === '/') { depth--; i += 2; continue; }
+        if (s[i] === '\n') out += '\n';
+        i++;
+      }
+      continue;
+    }
+    var raw = false, q = c;
+    if ((c === 'r' || c === 'R') && (d === "'" || d === '"') && !/[\w$]/.test(s[i - 1] || '')) { raw = true; q = d; i++; }
+    if (q === "'" || q === '"') {
+      var triple = s[i + 1] === q && s[i + 2] === q;
+      i += triple ? 3 : 1;
+      while (i < n) {
+        if (!raw && s[i] === '\\') { if (s[i + 1] === '\n') out += '\n'; i += 2; continue; }
+        if (s[i] === '\n') { out += '\n'; if (!triple) { i++; break; } i++; continue; }
+        if (triple ? (s[i] === q && s[i + 1] === q && s[i + 2] === q) : s[i] === q) { i += triple ? 3 : 1; break; }
+        i++;
+      }
+      out += '""';
+      continue;
+    }
+    out += c; i++;
+  }
+  return out;
+}
+
+function checkDartBalance(src) {
+  var s = stripDartStringsAndComments(src);
+  var pairs = { '}': '{', ')': '(', ']': '[' };
+  var stack = [];
+  var line = 1;
+  var issues = [];
+  for (var i = 0; i < s.length; i++) {
+    var c = s[i];
+    if (c === '\n') { line++; continue; }
+    if (c === '{' || c === '(' || c === '[') stack.push({ c: c, line: line });
+    else if (pairs[c]) {
+      var top = stack.pop();
+      if (!top) { issues.push('رمز إغلاق «' + c + '» بدون فتح مقابل (السطر ' + line + ')'); break; }
+      if (top.c !== pairs[c]) { issues.push('عدم تطابق الأقواس: فُتح «' + top.c + '» في السطر ' + top.line + ' وأُغلق بـ «' + c + '» في السطر ' + line); break; }
+    }
+  }
+  if (!issues.length && stack.length) {
+    var t = stack[stack.length - 1];
+    issues.push('قوس «' + t.c + '» مفتوح في السطر ' + t.line + ' ولم يُغلق (' + stack.length + ' قوس غير مغلق)');
+  }
+  return { ok: issues.length === 0, issues: issues };
+}
+
+function isGuardProtectedPath(p) {
+  var s = normalizePath(p).toLowerCase();
+  if (isProtectedPath(s)) return true;
+  if (/(^|\/)firebase_options\.dart$/.test(s)) return true;
+  if (/(^|\/)google-services\.json$/.test(s)) return true;
+  if (/(^|\/)googleservice-info\.plist$/.test(s)) return true;
+  return false;
+}
+
+var SECRET_PATTERNS = [
+  { re: /AIza[0-9A-Za-z_\-]{20,}/g, name: 'مفتاح Google API' },
+  { re: /\bghp_[0-9A-Za-z]{20,}/g, name: 'رمز GitHub شخصي' },
+  { re: /\bgithub_pat_[0-9A-Za-z_]{20,}/g, name: 'رمز GitHub دقيق الصلاحيات' },
+  { re: /\bsk-or-[0-9A-Za-z_\-]{16,}/g, name: 'مفتاح OpenRouter' },
+  { re: /\bsk-(?:proj-)?[0-9A-Za-z_\-]{32,}/g, name: 'مفتاح API سري' }
+];
+function scanSecrets(text) {
+  var s = String(text || '');
+  var hits = [];
+  SECRET_PATTERNS.forEach(function (p) {
+    var m;
+    p.re.lastIndex = 0;
+    while ((m = p.re.exec(s))) {
+      hits.push({ name: p.name, line: s.slice(0, m.index).split('\n').length, prefix: m[0].slice(0, 6) + '…' });
+      if (hits.length > 20) break;
+    }
+  });
+  return hits;
+}
+
+/**
+ * Lints proposed changes before commit.
+ * changes: [{path, action, content, before, auto}]
+ * returns { level: 'pass'|'warn'|'block', items: [{path, level, kind, message}] }
+ */
+function lintChanges(changes, opts) {
+  opts = opts || {};
+  var items = [];
+  (changes || []).forEach(function (c) {
+    if (!c || c.action === 'delete') return;
+    var path = normalizePath(c.path);
+    var content = typeof c.content === 'string' ? c.content : '';
+    if (isGuardProtectedPath(path)) {
+      var allowed = userMentionsWorkflow(opts.userText) && isProtectedPath(path);
+      items.push({ path: path, level: allowed ? 'warn' : 'block', kind: 'protected', message: allowed ? 'ملف حساس (سير البناء/التوقيع) — طلبت تعديله صراحة، راجع الفروقات بعناية.' : 'ملف محمي/حساس لا ينبغي تعديله (' + path + ').' });
+    }
+    detectTruncation(content).forEach(function (h) {
+      items.push({ path: path, level: 'block', kind: 'truncation', message: 'علامة اقتطاع/اختصار للكود في السطر ' + h.line + ': «' + h.text + '» — الملف ليس كاملاً.' });
+    });
+    if (/\.dart$/i.test(path)) {
+      var bal = checkDartBalance(content);
+      if (!bal.ok) {
+        var beforeOk = typeof c.before === 'string' && c.before.length ? checkDartBalance(c.before).ok : true;
+        bal.issues.forEach(function (msg) {
+          items.push({ path: path, level: beforeOk ? 'block' : 'warn', kind: 'balance', message: 'أقواس غير متوازنة: ' + msg + (beforeOk ? '' : ' (الملف الأصلي غير متوازن أيضاً وفق الفاحص — تحقق يدوياً)') });
+        });
+      }
+    }
+    var beforeSecrets = typeof c.before === 'string' ? scanSecrets(c.before).length : 0;
+    var sec = scanSecrets(content);
+    if (sec.length > beforeSecrets) {
+      sec.slice(0, 5).forEach(function (h) {
+        items.push({ path: path, level: 'block', kind: 'secret', message: 'يبدو أن هناك مفتاحاً/رمزاً سرياً مكتوباً داخل الكود (' + h.name + '، يبدأ بـ ' + h.prefix + ') في السطر ' + h.line + '.' });
+      });
+    } else if (sec.length) {
+      items.push({ path: path, level: 'warn', kind: 'secret', message: 'الملف يحتوي مفاتيح موجودة مسبقاً (' + sec.length + ') — لم تُضف مفاتيح جديدة.' });
+    }
+    if (typeof c.before === 'string' && c.before.length > 400 && content.length < c.before.length * 0.5 && !c.auto) {
+      items.push({ path: path, level: 'warn', kind: 'shrink', message: 'حجم الملف انخفض بأكثر من النصف (' + c.before.length + ' ← ' + content.length + ' حرف) — تأكد أنه لم يُحذف كود مهم.' });
+    }
+  });
+  var level = items.some(function (x) { return x.level === 'block'; }) ? 'block' : items.length ? 'warn' : 'pass';
+  return { level: level, items: items };
+}
+
+function lintSummaryText(lint) {
+  if (!lint || !lint.items) return '';
+  return lint.items.map(function (x) { return '- [' + x.level + '] ' + x.path + ': ' + x.message; }).join('\n');
+}
+
 var Engine = {
   decodeBase64Utf8: decodeBase64Utf8,
   encodeUtf8Base64: encodeUtf8Base64,
@@ -738,7 +1124,20 @@ var Engine = {
   buildCommitPayload: buildCommitPayload,
   buildRefPayload: buildRefPayload,
   findRunForCommit: findRunForCommit,
-  setUpdateServiceVersion: setUpdateServiceVersion
+  setUpdateServiceVersion: setUpdateServiceVersion,
+  buildGeminiUrl: buildGeminiUrl,
+  normalizeOpenAIBase: normalizeOpenAIBase,
+  openAICompatUrl: openAICompatUrl,
+  geminiToChatMessages: geminiToChatMessages,
+  parseOpenAICompatResponse: parseOpenAICompatResponse,
+  detectGeoBlock: detectGeoBlock,
+  normalizeProvider: normalizeProvider,
+  detectTruncation: detectTruncation,
+  stripDartStringsAndComments: stripDartStringsAndComments,
+  checkDartBalance: checkDartBalance,
+  isGuardProtectedPath: isGuardProtectedPath,
+  scanSecrets: scanSecrets,
+  lintChanges: lintChanges
 };
 if (typeof globalThis !== 'undefined') globalThis.BinShalanStudioEngine = Engine;
 if (typeof document === 'undefined') return;
@@ -761,6 +1160,9 @@ function loadSettings() {
   Object.keys(DEFAULTS).forEach(function (k) { out[k] = (s[k] != null && s[k] !== '') || k === 'geminiKey' || k === 'githubToken' ? (s[k] != null ? s[k] : DEFAULTS[k]) : DEFAULTS[k]; });
   if (typeof s.previewGate !== 'boolean') out.previewGate = true; // v5: preview-before-upload is ON by default for safety
   if (out.workMode !== 'ask') out.workMode = 'edit';
+  out.aiProvider = normalizeProvider(out.aiProvider);
+  ['openrouterApiKey', 'geminiProxyUrl', 'openaiBaseUrl', 'openaiApiKey', 'openaiModel'].forEach(function (k) { if (typeof out[k] !== 'string') out[k] = ''; });
+  if (typeof out.openrouterModel !== 'string' || !out.openrouterModel) out.openrouterModel = OPENROUTER_DEFAULT_MODEL;
   return out;
 }
 function saveSettings() { storageSet(LS.settings, JSON.stringify(settings)); }
@@ -814,6 +1216,7 @@ function fillSettingsForm() {
   if (DEPRECATED_MODELS[settings.model]) { settings.model = DEPRECATED_MODELS[settings.model]; saveSettings(); }
   ensureModelOption(settings.model || DEFAULTS.model);
   $('modelSelect').value = settings.model || DEFAULTS.model;
+  fillProviderForm();
   $('storageNote').textContent = storageAvailable() ? 'التخزين المحلي (localStorage) متاح في هذا المتصفح.' : 'تنبيه: التخزين المحلي غير متاح (وضع تصفح خاص؟) — ستُحفظ الإعدادات مؤقتاً حتى إغلاق الصفحة فقط.';
 }
 function readSettingsForm() {
@@ -822,16 +1225,17 @@ function readSettingsForm() {
   settings.repo = $('repoInput').value.trim() || DEFAULTS.repo;
   settings.branch = $('branchInput').value.trim() || DEFAULTS.branch;
   settings.model = $('modelSelect').value || DEFAULTS.model;
+  readProviderForm();
   saveSettings();
   updateWelcomeKeys();
 }
 function updateWelcomeKeys() {
   var el = $('welcomeKeys');
-  var missing = [];
-  if (!settings.geminiKey) missing.push('مفتاح Gemini');
+  var missing = missingAiKeys();
   if (!settings.githubToken) missing.push('رمز GitHub');
-  if (missing.length) el.innerHTML = '<span class="alert warn" style="display:inline-block">⚠️ غير مُدخل بعد: ' + esc(missing.join(' و ')) + '. افتح <button class="btn small" data-open-settings>⚙️ الإعدادات</button> لإدخالهما.</span>';
-  else el.innerHTML = '<span class="hint">✅ المفاتيح محفوظة محلياً. المستودع: <code>' + esc(repoParts().full) + '</code> — الفرع: <code>' + esc(settings.branch) + '</code> — النموذج: <code>' + esc(settings.model) + '</code></span>';
+  if (missing.length) el.innerHTML = '<span class="alert warn" style="display:inline-block">⚠️ غير مُدخل بعد: ' + esc(missing.join(' و ')) + '. افتح <button class="btn small" data-open-settings>⚙️ الإعدادات</button> لإدخالها.</span>';
+  else el.innerHTML = '<span class="hint">✅ المفاتيح محفوظة محلياً. المستودع: <code>' + esc(repoParts().full) + '</code> — الفرع: <code>' + esc(settings.branch) + '</code> — المزوّد: <code>' + esc(providerLabel()) + '</code></span>';
+  updateProviderPill();
   $('latestReleaseBtn').href = releaseUrl();
 }
 
@@ -894,7 +1298,7 @@ async function fetchAvailableGeminiModels(silent) {
   }
   if (!silent && hint) hint.textContent = '⏳ جاري جلب النماذج المتاحة لمفتاحك...';
   try {
-    var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', { headers: { 'x-goog-api-key': settings.geminiKey } });
+    var res = await fetch(geminiUrl('/v1beta/models?pageSize=100'), { headers: { 'x-goog-api-key': settings.geminiKey } });
     var data = await res.json().catch(function () { return {}; });
     if (!res.ok) throw new Error((data.error && data.error.message) || ('HTTP ' + res.status));
     var list = (data.models || []).filter(function (m) {
@@ -935,7 +1339,7 @@ async function fetchAvailableGeminiModels(silent) {
     return [];
   }
 }
-async function geminiGenerate(opts) {
+async function geminiDirectGenerate(opts) {
   if (!settings.geminiKey) throw new Error('لم يتم إدخال مفتاح Gemini API. افتح الإعدادات وأدخله.');
   if (DEPRECATED_MODELS[settings.model]) {
     settings.model = DEPRECATED_MODELS[settings.model];
@@ -956,11 +1360,20 @@ async function geminiGenerate(opts) {
   var cachedAvail = null;
   for (var attempt = 0; attempt < 7; attempt++) {
     triedModels[model] = true;
-    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
+    var url = geminiUrl('/v1beta/models/' + encodeURIComponent(model) + ':generateContent');
     var res;
     try {
       res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': settings.geminiKey }, body: JSON.stringify(body) });
-    } catch (e) { lastErr = new Error('تعذّر الاتصال بخدمة Gemini (تحقق من الإنترنت). ' + (e && e.message ? e.message : '')); await sleep(1500 * (attempt + 1)); continue; }
+    } catch (e) {
+      var netMsg = e && e.message ? e.message : '';
+      lastErr = new Error('تعذّر الاتصال بخدمة Gemini (تحقق من الإنترنت). ' + netMsg);
+      if (settings.aiProvider !== 'gemini_proxy' && detectGeoBlock(netMsg, 0, GEMINI_DIRECT_BASE)) {
+        lastErr.geoBlocked = true;
+        showGeoBanner('network');
+        throw lastErr;
+      }
+      await sleep(1500 * (attempt + 1)); continue;
+    }
     var text = await res.text();
     var data = null; try { data = JSON.parse(text); } catch (e) {}
     if (res.status === 429 || res.status >= 500) {
@@ -1008,7 +1421,14 @@ async function geminiGenerate(opts) {
     if (!res.ok) {
       var m = data && data.error && data.error.message ? data.error.message : text.slice(0, 300);
       var ar = (res.status === 400 && /API key/i.test(m)) || res.status === 401 || res.status === 403 ? 'مفتاح Gemini غير صالح أو غير مفعّل.' : res.status === 404 ? 'النموذج «' + model + '» غير متاح لهذا المفتاح — اضغط «جلب المتاح» في الإعدادات.' : '';
-      throw new Error('خطأ Gemini (' + res.status + ') ' + ar + (m ? ' — ' + m : ''));
+      var gErr = new Error('خطأ Gemini (' + res.status + ') ' + ar + (m ? ' — ' + m : ''));
+      var st = data && data.error && data.error.status ? data.error.status : '';
+      if (settings.aiProvider !== 'gemini_proxy' && detectGeoBlock(m + ' ' + st, res.status, GEMINI_DIRECT_BASE)) {
+        gErr.geoBlocked = true;
+        gErr.message = '🚫 خدمة Google Gemini غير متاحة من موقعك الجغرافي (حظر جغرافي — يحدث غالباً على شبكات اليمن بدون VPN). الحل: افتح ⚙️ الإعدادات واختر «OpenRouter (بدون VPN)» أو «Gemini عبر بروكسي مخصص». — ' + m;
+        showGeoBanner('geo');
+      }
+      throw gErr;
     }
     var cand = data && data.candidates && data.candidates[0];
     if (!cand) {
@@ -1041,6 +1461,89 @@ async function geminiGenerate(opts) {
 }
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
+/* ---------------------------- v8 provider dispatcher ---------------------------- */
+function activeProvider() { return normalizeProvider(settings.aiProvider); }
+function providerLabel(p) {
+  p = normalizeProvider(p || activeProvider());
+  if (p === 'openrouter') return 'OpenRouter · ' + (settings.openrouterModel || OPENROUTER_DEFAULT_MODEL);
+  if (p === 'openai_compat') return 'OpenAI-Compatible · ' + (settings.openaiModel || '—');
+  if (p === 'gemini_proxy') return 'Gemini عبر بروكسي · ' + (settings.model || DEFAULTS.model);
+  return 'Gemini · ' + (settings.model || DEFAULTS.model);
+}
+function providerShort(p) {
+  p = normalizeProvider(p || activeProvider());
+  return p === 'openrouter' ? '🌐 OpenRouter' : p === 'openai_compat' ? '🌐 OpenAI-compat' : p === 'gemini_proxy' ? '🌐 Gemini Proxy' : '🤖 Gemini';
+}
+function activeModelName() {
+  var p = activeProvider();
+  if (p === 'openrouter') return settings.openrouterModel || OPENROUTER_DEFAULT_MODEL;
+  if (p === 'openai_compat') return settings.openaiModel || '';
+  return settings.model || DEFAULTS.model;
+}
+
+async function openaiCompatGenerate(opts, provider) {
+  var isOR = provider === 'openrouter';
+  var name = isOR ? 'OpenRouter' : 'المزوّد المتوافق مع OpenAI';
+  var base = isOR ? OPENROUTER_BASE : normalizeOpenAIBase(settings.openaiBaseUrl);
+  var key = isOR ? settings.openrouterApiKey : settings.openaiApiKey;
+  var model = isOR ? (settings.openrouterModel || OPENROUTER_DEFAULT_MODEL) : settings.openaiModel;
+  if (!base) throw new Error('لم يتم إدخال رابط المزوّد (Base URL). افتح الإعدادات وأدخله.');
+  if (!key) throw new Error('لم يتم إدخال مفتاح ' + name + '. افتح الإعدادات وأدخله.');
+  if (!model) throw new Error('لم يتم إدخال معرّف النموذج (Model ID) لـ ' + name + '. افتح الإعدادات وأدخله.');
+  var messages = geminiToChatMessages(opts.system, opts.contents);
+  var useJson = true;
+  var lastErr = null;
+  for (var attempt = 0; attempt < 6; attempt++) {
+    var body = { model: model, messages: messages, temperature: opts.temperature == null ? 0.2 : opts.temperature, max_tokens: 32000 };
+    if (useJson) body.response_format = { type: 'json_object' };
+    var headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key };
+    if (isOR) { headers['X-Title'] = 'Bin Shalan Flutter Studio'; try { headers['HTTP-Referer'] = location.origin; } catch (e) {} }
+    var res;
+    try {
+      res = await fetch(openAICompatUrl(base, '/chat/completions'), { method: 'POST', headers: headers, body: JSON.stringify(body) });
+    } catch (e) {
+      lastErr = new Error('تعذّر الاتصال بـ ' + name + ' (تحقق من الإنترنت والرابط). ' + (e && e.message ? e.message : ''));
+      await sleep(1500 * (attempt + 1)); continue;
+    }
+    var text = await res.text();
+    var data = null; try { data = JSON.parse(text); } catch (e) {}
+    var errMsg = data && data.error ? (typeof data.error === 'string' ? data.error : (data.error.message || '')) : '';
+    if (!res.ok && useJson && (res.status === 400 || res.status === 404 || res.status === 422) && /response_format|json_object|json mode|structured/i.test(errMsg + text.slice(0, 500))) {
+      useJson = false; continue;
+    }
+    if (res.status === 429 || res.status >= 500 || (data && data.error && !res.ok && (data.error.code === 429 || data.error.code >= 500))) {
+      lastErr = new Error(name + ' مشغول أو تجاوز الحد (' + res.status + '). ' + errMsg);
+      await sleep(2500 * (attempt + 1)); continue;
+    }
+    if (!res.ok) {
+      var ar = res.status === 401 || res.status === 403 ? 'مفتاح ' + name + ' غير صالح أو لا يملك صلاحية.' : res.status === 402 ? 'الرصيد غير كافٍ لدى ' + name + '.' : res.status === 404 ? 'النموذج «' + model + '» أو الرابط غير موجود.' : '';
+      throw new Error('خطأ ' + name + ' (' + res.status + ') ' + ar + ((errMsg || text.slice(0, 300)) ? ' — ' + (errMsg || text.slice(0, 300)) : ''));
+    }
+    var parsed;
+    try { parsed = parseOpenAICompatResponse(data); }
+    catch (pe) {
+      if (data && data.error && /response_format|json/i.test(String(data.error.message || '')) && useJson) { useJson = false; continue; }
+      throw new Error(name + ': ' + pe.message);
+    }
+    if (!parsed.text) {
+      if (useJson) { useJson = false; lastErr = new Error('استجابة ' + name + ' فارغة'); continue; }
+      if (attempt < 3) { lastErr = new Error('استجابة ' + name + ' فارغة'); await sleep(1500); continue; }
+      throw new Error('استجابة ' + name + ' فارغة' + (parsed.finishReason ? ' (' + parsed.finishReason + ')' : '') + '.');
+    }
+    if (parsed.finishReason === 'length' || parsed.finishReason === 'MAX_TOKENS') throw new Error('تجاوزت استجابة ' + name + ' الحد الأقصى للطول. جرّب تقسيم الطلب إلى تعديلات أصغر.');
+    return parsed.text;
+  }
+  throw lastErr || new Error('فشل الاتصال بـ ' + name + '.');
+}
+
+/** Single entry point used by planner, editor, consult and auto-fix — routes to the active provider. */
+async function geminiGenerate(opts) {
+  var p = activeProvider();
+  if (p === 'openrouter' || p === 'openai_compat') return openaiCompatGenerate(opts, p);
+  if (p === 'gemini_proxy' && !String(settings.geminiProxyUrl || '').trim()) throw new Error('اخترت «Gemini عبر بروكسي مخصص» لكن رابط البروكسي غير مُدخل. افتح الإعدادات وأدخله.');
+  return geminiDirectGenerate(opts);
+}
+
 /* ---------------------------- connection tests ---------------------------- */
 async function testGemini() {
   readSettingsForm();
@@ -1048,7 +1551,7 @@ async function testGemini() {
   try {
     if (!settings.geminiKey) throw new Error('أدخل المفتاح أولاً.');
     await fetchAvailableGeminiModels(false);
-    var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(settings.model) + ':generateContent', {
+    var res = await fetch(geminiUrl('/v1beta/models/' + encodeURIComponent(settings.model) + ':generateContent'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': settings.geminiKey },
       body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Reply with OK' }] }], generationConfig: { maxOutputTokens: 8 } })
@@ -1151,14 +1654,18 @@ function renderJob(m) {
     if (b.state === 'waiting' || b.state === 'running') {
       h += '<div class="status-line"><span class="spinner"></span><strong>' + esc(b.state === 'waiting' ? 'بانتظار بدء بناء ملف APK في GitHub Actions...' : 'جاري بناء وتوقيع ملف APK' + (b.runNumber ? ' (البناء #' + b.runNumber + ')' : '') + '...') + '</strong> <span class="timer" data-timer="' + m.id + '">' + fmtDuration(Date.now() - (b.startedAt || Date.now())) + '</span></div>';
       if (b.stepName) h += '<div class="hint">الخطوة الحالية: <code>' + esc(b.stepName) + '</code></div>';
+      h += buildStepsHtml(b);
       if (b.runUrl) h += '<div class="hint"><a href="' + esc(b.runUrl) + '" target="_blank" rel="noopener">متابعة البناء على GitHub</a></div>';
       h += '<div class="actions"><button class="btn small" data-stop-poll="' + m.id + '">■ إيقاف المتابعة</button></div>';
     } else if (b.state === 'success') {
-      h += '<div class="status-line"><span>✅</span><strong>اكتمل بناء وتوقيع ملف APK بنجاح' + (b.runNumber ? ' (البناء #' + b.runNumber + ')' : '') + '</strong></div>';
+      h += '<div class="status-line"><span>✅</span><strong>اكتمل بناء وتوقيع ملف APK بنجاح' + (b.runNumber ? ' (البناء #' + b.runNumber + ')' : '') + '</strong>' + (b.finishedAt && b.startedAt ? ' <span class="timer">⏱️ ' + fmtDuration(b.finishedAt - b.startedAt) + '</span>' : '') + '</div>';
+      h += buildStepsHtml(b);
+      h += '<div class="release-card"><a class="btn success" href="' + esc(releaseUrl()) + '" target="_blank" rel="noopener">📥 تحميل APK (Latest Release)</a><div class="hint">الالتزام: <a href="' + esc(c.url) + '" target="_blank" rel="noopener"><code>' + esc(c.sha.slice(0, 7)) + '</code></a>' + (b.runUrl ? ' · <a href="' + esc(b.runUrl) + '" target="_blank" rel="noopener">تفاصيل البناء على GitHub</a>' : '') + '</div></div>';
       h += '<a class="download-btn" href="' + esc(releaseUrl()) + '" target="_blank" rel="noopener">⬇️ تحميل وتثبيت التحديث المباشر (app-release.apk)</a>' + (c.baseCommitSha ? '<div class="actions" style="margin-top:8px"><button class="btn danger small" data-rollback-sha="' + esc(c.baseCommitSha) + '">↩️ التراجع عن هذا التعديل واستعادة النسخة السابقة (' + esc(String(c.baseCommitSha).slice(0, 7)) + ')</button></div>' : '') + '';
       h += '<div class="hint" style="text-align:center">يتثبّت مباشرة فوق النسخة السابقة دون حذف التطبيق ودون فقدان بياناتك.</div>';
     } else if (b.state === 'failure') {
-      h += '<div class="alert err"><strong>❌ فشل بناء ملف APK' + (b.runNumber ? ' (البناء #' + b.runNumber + ')' : '') + '</strong>' + (b.conclusion && b.conclusion !== 'failure' ? ' — ' + esc(b.conclusion) : '') + '</div>';
+      h += '<div class="alert err"><strong>❌ فشل بناء ملف APK' + (b.runNumber ? ' (البناء #' + b.runNumber + ')' : '') + '</strong>' + (b.conclusion && b.conclusion !== 'failure' ? ' — ' + esc(b.conclusion) : '') + (b.finishedAt && b.startedAt ? ' <span class="timer">⏱️ ' + fmtDuration(b.finishedAt - b.startedAt) + '</span>' : '') + '</div>';
+      h += buildStepsHtml(b);
       if (b.failedSteps && b.failedSteps.length) h += '<ul class="steps">' + b.failedSteps.map(function (s) { return '<li><span class="ic">❌</span><span>' + esc(s) + '</span></li>'; }).join('') + '</ul>';
       if (b.runUrl) h += '<div class="hint"><a href="' + esc(b.runUrl) + '" target="_blank" rel="noopener">عرض سجل البناء على GitHub</a></div>';
       h += '<div class="actions"><button class="btn primary" data-fix-build="' + m.id + '">🔧 تحليل وإصلاح الخطأ تلقائياً</button></div>';
@@ -1248,7 +1755,9 @@ async function planFiles(request, repo, context) {
   var picked = [];
   files.forEach(function (f) { var p = normalizePath(f); if (set.has(p) && picked.indexOf(p) < 0 && !isBinaryPath(p)) picked.push(p); });
   if (picked.indexOf('pubspec.yaml') < 0 && set.has('pubspec.yaml')) picked.unshift('pubspec.yaml');
-  return { files: picked.slice(0, MAX_PLAN_FILES + 1), planAr: String(json.planAr || ''), intent: json.intent === 'question' ? 'question' : 'edit' };
+  picked = picked.slice(0, MAX_PLAN_FILES + 1);
+  mergePinnedFiles(picked, repo);
+  return { files: picked, planAr: String(json.planAr || ''), intent: json.intent === 'question' ? 'question' : 'edit' };
 }
 
 async function fetchFiles(paths, ref) {
@@ -1312,9 +1821,22 @@ function setBusy(b) {
 }
 function checkAbort() { if (abortRequested) { var e = new Error('تم إيقاف العملية بناءً على طلبك. لم يُرفع أي شيء.'); e.aborted = true; throw e; } }
 
-function ensureKeys() {
+function missingAiKeys() {
+  var p = activeProvider();
   var missing = [];
-  if (!settings.geminiKey) missing.push('مفتاح Gemini API');
+  if (p === 'openrouter') { if (!settings.openrouterApiKey) missing.push('مفتاح OpenRouter'); }
+  else if (p === 'openai_compat') {
+    if (!settings.openaiBaseUrl) missing.push('رابط المزوّد (Base URL)');
+    if (!settings.openaiApiKey) missing.push('مفتاح المزوّد المتوافق مع OpenAI');
+    if (!settings.openaiModel) missing.push('معرّف النموذج');
+  } else {
+    if (!settings.geminiKey) missing.push('مفتاح Gemini API');
+    if (p === 'gemini_proxy' && !settings.geminiProxyUrl) missing.push('رابط بروكسي Gemini');
+  }
+  return missing;
+}
+function ensureKeys() {
+  var missing = missingAiKeys();
   if (!settings.githubToken) missing.push('رمز GitHub');
   if (missing.length) {
     addMsg({ role: 'assistant', kind: 'error', text: 'يلزم إدخال ' + missing.join(' و ') + ' أولاً من ⚙️ الإعدادات.' });
@@ -1644,12 +2166,12 @@ async function runRequest(request, opts) {
     jobStep(m, 'تم فحص المستودع: ' + repo.paths.length + ' ملفاً' + (ver ? ' — الإصدار الحالي ' + ver.major + '.' + ver.minor + '.' + ver.patch + '+' + ver.build : '') + ' — آخر التزام ' + repo.headSha.slice(0, 7), 'done');
 
     var context = recentContext(m.id);
-    jobStep(m, 'الخطوة 2: تحديد الملفات ذات الصلة عبر Gemini (' + settings.model + ')...');
+    jobStep(m, 'الخطوة 2: تحديد الملفات ذات الصلة عبر ' + providerLabel() + '...');
     var plan = await planFiles(request, repo, context);
     checkAbort();
     jobStep(m, 'تم اختيار ' + plan.files.length + ' ملفاً: ' + plan.files.join('، '), 'done');
 
-    jobStep(m, 'الخطوة 3: قراءة الملفات المختارة وتوليد التعديلات عبر Gemini...');
+    jobStep(m, 'الخطوة 3: قراءة الملفات المختارة وتوليد التعديلات عبر ' + providerLabel() + '...');
     var contents = await fetchFiles(plan.files, repo.headSha);
     checkAbort();
     var result = await generateEdits(request, repo, plan, contents, context, opts.extraNote);
@@ -1679,16 +2201,22 @@ async function runRequest(request, opts) {
         if (typeof bt === 'string') bc.before = bt;
       }
     }
+    var lint = lintChanges(v.changes, { userText: request + ' ' + (opts.extraUserText || '') });
     jobFinishSteps(m, 'done');
 
     var summaryAr = String(result.summaryAr || '').trim() || (v.changes.length ? 'تم توليد التعديلات.' : 'لا توجد تعديلات مطلوبة.');
-    var jobPatch = { summaryAr: summaryAr, plan: plan.files, blocked: v.blocked, warnings: v.warnings, version: v.version, changes: v.changes, commitMessage: String(result.commitMessage || '').trim(), baseHeadSha: repo.headSha };
+    var jobPatch = { summaryAr: summaryAr, plan: plan.files, blocked: v.blocked, warnings: v.warnings, version: v.version, changes: v.changes, commitMessage: String(result.commitMessage || '').trim(), baseHeadSha: repo.headSha, lint: lint };
 
     if (!v.changes.length) {
       Object.assign(m.job, jobPatch, { phase: 'answer' });
       if (rawChanges.length && v.blocked.length) m.job.warnings = (m.job.warnings || []).concat(['لم يتبقَّ أي تعديل قابل للرفع بعد تطبيق قواعد الحماية.']);
       saveChat(); renderChat();
       return;
+    }
+    if (mode === 'auto' && lint.level === 'block') {
+      mode = 'preview';
+      m.job.mode = 'preview';
+      jobPatch.warnings = (jobPatch.warnings || []).concat(['🛡️ أوقف الفحص الوقائي الرفع المباشر لوجود مشكلة مانعة — راجع «نتيجة الفحص الوقائي» ثم اعتمد أو اطلب الإصلاح التلقائي.']);
     }
     if (mode === 'preview') {
       Object.assign(m.job, jobPatch, { phase: 'preview' });
@@ -1759,6 +2287,8 @@ function startPolling(msgId) {
       if (run) {
         b.runId = run.id; b.runNumber = run.run_number; b.runUrl = run.html_url;
         if (run.status === 'completed') {
+          b.finishedAt = Date.now();
+          try { var doneJobs = await fetchRunJobs(run.id); if (doneJobs) b.steps = collectBuildSteps(doneJobs); } catch (e) {}
           if (run.conclusion === 'success') { b.state = 'success'; }
           else {
             b.state = 'failure'; b.conclusion = run.conclusion;
@@ -1778,6 +2308,7 @@ function startPolling(msgId) {
         var cur = null;
         ((jobs2 && jobs2.jobs) || []).forEach(function (jb) { (jb.steps || []).forEach(function (st) { if (st.status === 'in_progress') cur = st.name; }); });
         b.stepName = cur;
+        if (jobs2) b.steps = collectBuildSteps(jobs2);
       } else {
         b.state = 'waiting';
       }
@@ -1914,7 +2445,7 @@ function initEvents() {
   $('saveSettingsBtn').addEventListener('click', function () { readSettingsForm(); $('settingsSaved').className = 'test-result ok'; $('settingsSaved').textContent = '✅ تم حفظ الإعدادات محلياً على هذا الجهاز.'; refreshBuildsPanel(); });
   $('forgetKeysBtn').addEventListener('click', function () {
     if (!window.confirm('حذف مفتاح Gemini ورمز GitHub من هذا الجهاز؟')) return;
-    settings.geminiKey = ''; settings.githubToken = ''; saveSettings(); fillSettingsForm(); updateWelcomeKeys();
+    settings.geminiKey = ''; settings.githubToken = ''; settings.openrouterApiKey = ''; settings.openaiApiKey = ''; saveSettings(); fillSettingsForm(); updateWelcomeKeys();
     $('settingsSaved').className = 'test-result ok'; $('settingsSaved').textContent = 'تم حذف المفاتيح من هذا الجهاز.';
   });
   $('testGeminiBtn').addEventListener('click', testGemini);
@@ -1986,6 +2517,7 @@ function init() {
   renderChat();
   initEvents();
   initV5();
+  initV8();
   $('composerPresetsBtn').addEventListener('click', function () { renderPresets(); openModal('presetsModal'); });
   $('composerFilesBtn').addEventListener('click', openFiles);
   // Resume polling for committed jobs whose build was still pending
@@ -1997,7 +2529,7 @@ function init() {
  *  v5 — smart services (consult mode, diff gate, auto-fix, explorer,
  *  presets, sessions, force update). All keys stay in localStorage only.
  * ==================================================================== */
-var STUDIO_VERSION = 'v7';
+var STUDIO_VERSION = 'v8';
 var LS5 = {
   sessions: 'binshalan_studio_sessions_v5',
   prompts: 'binshalan_studio_custom_prompts_v5'
@@ -2245,16 +2777,17 @@ async function runConsult(request, opts) {
     checkAbort();
     jobStep(m, 'تم فحص المستودع: ' + repo.paths.length + ' ملفاً — آخر التزام ' + repo.headSha.slice(0, 7), 'done');
     var context = recentContext(m.id);
-    jobStep(m, 'تحديد الملفات ذات الصلة بالسؤال عبر Gemini (' + settings.model + ')...');
+    jobStep(m, 'تحديد الملفات ذات الصلة بالسؤال عبر ' + providerLabel() + '...');
     var plan = await planFiles(request, repo, context);
     // Files explicitly referenced by path (e.g. from the file explorer)
     var refs = String(request).match(/[\w./-]+\.(?:dart|yaml|yml|gradle|kts|xml|json|md|properties|plist|txt|arb)/g) || [];
     refs.forEach(function (rp) { var p = normalizePath(rp); if (repo.pathSet.has(p) && plan.files.indexOf(p) < 0 && !isBinaryPath(p)) plan.files.push(p); });
+    mergePinnedFiles(plan.files, repo);
     checkAbort();
     jobStep(m, 'قراءة ' + plan.files.length + ' ملفاً: ' + plan.files.join('، '), 'done');
     var contents = await fetchFiles(plan.files, repo.headSha);
     checkAbort();
-    jobStep(m, 'تحليل الكود والإجابة عبر Gemini (بدون أي تعديل)...');
+    jobStep(m, 'تحليل الكود والإجابة عبر ' + providerLabel() + ' (بدون أي تعديل)...');
     var res = await consultGemini(request, repo, plan, contents, context);
     checkAbort();
     jobFinishSteps(m, 'done');
@@ -2437,6 +2970,7 @@ function diffPreviewHtml(m, inModal) {
   var h = '<div class="diff-card">';
   h += '<div class="diff-head"><strong>🔍 معاينة الفروقات قبل الاعتماد (' + changes.length + ' ملف)</strong><span class="diff-stats"><span class="add">+' + totalAdd + '</span> / <span class="del">-' + totalDel + '</span></span></div>';
   h += filesHtml;
+  h += lintPanelHtml(m);
   h += '<div class="commit-box">📝 رسالة الالتزام المقترحة: <code>' + esc(proposedCommitMessage(j)) + '</code>' + (j.version ? '<br>🏷️ الإصدار بعد الرفع: <code>' + esc(j.version.from) + '</code> ← <code>' + esc(j.version.to) + '</code>' : '') + '</div>';
   if (j.baseHeadSha) h += '<div class="hint">مبنية على الالتزام <code>' + esc(String(j.baseHeadSha).slice(0, 7)) + '</code>. لن يُرفع أي شيء حتى تضغط «اعتماد».</div>';
   h += '<div class="actions"><button class="btn success" data-approve="' + m.id + '">✅ اعتماد والرفع للبناء</button><button class="btn danger" data-discard="' + m.id + '">❌ إلغاء التعديل</button>' + (inModal ? '' : '<button class="btn small" data-diff-open="' + m.id + '">⛶ عرض بملء الشاشة</button>') + '</div>';
@@ -2573,9 +3107,9 @@ function renderDiagnosis(m) {
   if (d.failedSteps && d.failedSteps.length) h += '<ul class="steps">' + d.failedSteps.map(function (s) { return '<li><span class="ic">❌</span><span>' + esc(s) + '</span></li>'; }).join('') + '</ul>';
   var body = (d.errors && d.errors.length) ? d.errors.join('\n') : (d.annotations && d.annotations.length) ? d.annotations.join('\n') : (d.tail && d.tail.length) ? d.tail.join('\n') : '';
   if (body) h += '<div class="hint">' + (d.errors && d.errors.length ? 'أسطر الخطأ المستخرجة من سجل البناء:' : d.annotations && d.annotations.length ? 'ملاحظات GitHub على الفحص:' : 'نهاية سجل البناء:') + '</div><div class="log-excerpt">' + esc(body) + '</div>';
-  else h += '<div class="alert warn">لم يمكن قراءة سجل الخطأ من المتصفح' + (d.notes && d.notes.length ? ' (' + esc(d.notes.join('؛ ')) + ')' : '') + '. سيحلّل Gemini الملفات المعدّلة في الالتزام الفاشل والخطوات الفاشلة.</div>';
+  else h += '<div class="alert warn">لم يمكن قراءة سجل الخطأ من المتصفح' + (d.notes && d.notes.length ? ' (' + esc(d.notes.join('؛ ')) + ')' : '') + '. سيحلّل مزوّد الذكاء الاصطناعي الملفات المعدّلة في الالتزام الفاشل والخطوات الفاشلة.</div>';
   if (d.runUrl) h += '<div class="hint"><a href="' + esc(d.runUrl) + '" target="_blank" rel="noopener">عرض سجل البناء الكامل على GitHub</a></div>';
-  h += '<div class="hint">يتم الآن تمرير هذا التشخيص إلى Gemini لإصلاح الكود (ستظهر النتيجة في الرسالة التالية).</div>';
+  h += '<div class="hint">يتم الآن تمرير هذا التشخيص إلى مزوّد الذكاء الاصطناعي لإصلاح الكود (ستظهر النتيجة في الرسالة التالية).</div>';
   return h;
 }
 
@@ -2594,6 +3128,7 @@ async function loadRepoTree(force) {
     var ver = parsePubspecVersion(repo.pubspec);
     st.className = 'test-result ok'; st.textContent = '✅ ' + repo.paths.length + ' ملفاً — الالتزام ' + repo.headSha.slice(0, 7) + (ver ? ' — الإصدار ' + ver.major + '.' + ver.minor + '.' + ver.patch + '+' + ver.build : '');
     renderExplorer();
+    renderPinned();
   } catch (e) { st.className = 'test-result err'; st.textContent = '❌ ' + e.message; }
 }
 function fmtSize(n) { n = n || 0; return n > 1024 * 1024 ? (n / 1048576).toFixed(1) + ' MB' : n > 1024 ? (n / 1024).toFixed(1) + ' KB' : n + ' B'; }
@@ -2614,7 +3149,8 @@ function renderExplorer() {
   $('filesList').innerHTML = names.length ? names.map(function (g) {
     var open = q || names.length <= 4 || g === 'lib/' || g.indexOf('lib/') === 0 ? ' open' : '';
     return '<details class="fx-group"' + open + '><summary>📁 ' + esc(g) + ' <span class="hint">(' + groups[g].length + ')</span></summary>' + groups[g].map(function (p) {
-      return '<button class="fx-file" data-fx-open="' + esc(p) + '"><span>' + esc(p) + '</span><span class="sz">' + fmtSize(repoTreeCache.sizes[p]) + '</span></button>';
+      var pinned = isPinned(p);
+      return '<div class="fx-row"><button class="fx-file" data-fx-open="' + esc(p) + '"><span>' + (pinned ? '📌 ' : '') + esc(p) + '</span><span class="sz">' + fmtSize(repoTreeCache.sizes[p]) + '</span></button>' + (isBinaryPath(p) ? '' : '<button class="fx-pin' + (pinned ? ' on' : '') + '" data-fx-pin="' + esc(p) + '" title="' + (pinned ? 'إلغاء تثبيت الملف من سياق الذكاء الاصطناعي' : 'تثبيت الملف في سياق الذكاء الاصطناعي') + '" aria-pressed="' + pinned + '">' + (pinned ? '📌' : '📍') + '</button>') + '</div>';
     }).join('') + '</details>';
   }).join('') : '<div class="hint">لا توجد مسارات مطابقة.</div>';
 }
@@ -2700,6 +3236,18 @@ async function copyText(t, okMsg) {
 
 /* ---------------------------- presets ---------------------------- */
 var PRESET_GROUPS = [
+  { cat: '🚀 قوالب تطوير ذكية — تطبيق بن شعلان v1.0.19', items: [
+    'أضف مؤشراً/بطاقة جديدة في لوحة المؤشرات تعرض قيمة محسوبة من البيانات الفعلية فقط (بدون أي أرقام ثابتة)، مع دعم الوضع الليلي وشاشات الجوال.',
+    'أضف تقريراً جديداً داخل شاشة التقارير مع فلاتر حسب الفرع والفترة والسنة المالية، وزر تصدير PDF وزر تصدير CSV/Excel بنفس نمط التقارير الحالية.',
+    'حسّن واجهة الشاشة التي أحددها لتكون متوافقة تماماً مع شاشات الجوال الصغيرة واتجاه RTL: منع تجاوز العناصر أفقياً، جداول قابلة للتمرير، وأزرار بحجم مناسب للمس.',
+    'أضف فلتر سنة مالية/فرع/شهر/فترة إلى الشاشة التي أحددها بحيث يعمل الفلتر على كل البطاقات والجداول والتصدير في نفس الشاشة.',
+    'أصلح خطأ في المزامنة مع السحابة أو التخزين المحلي: حدّد السبب الجذري في الكود وأصلحه دون فقدان أي بيانات محفوظة ودون تغيير بنية البيانات الحالية.',
+    'أصلح مشكلة صلاحيات: تأكد أن كل شاشة وزر وإجراء يحترم صلاحيات دور المستخدم (مثل المراقب المالي للقراءة فقط والمدير العام) في الواجهة وفي منطق الحفظ.',
+    'اكتب اختبارات Dart/Flutter (unit أو widget tests) داخل مجلد test للميزة أو الشاشة التي أحددها، مع تغطية الحالات الطبيعية وحالات الخطأ.',
+    'راجع أمان وصلاحيات دور المراقب المالي: امنع أي تعديل أو حذف أو اعتماد من هذا الدور في كل الشاشات، وأخفِ الأزرار غير المسموحة، واعرض رسالة واضحة عند محاولة غير مصرح بها.',
+    'راجع ميزة إقفال السنة المالية وترحيل الأرصدة الافتتاحية ونظام اعتماد القيود الشهرية، وأصلح أي خلل دون تغيير البيانات المعتمدة سابقاً.',
+    'افحص التطبيق بحثاً عن شيفرة غير مستخدمة أو أخطاء تحليل (flutter analyze) وأصلحها دون تغيير أي سلوك ظاهر للمستخدم.'
+  ] },
   { cat: '🎨 الواجهات والألوان', items: [
     'عدّل ألوان الواجهة الرئيسية والوضع الليلي لتكون أكثر وضوحاً وتناسقاً مع هوية بن شعلان، مع الحفاظ على كل الوظائف.',
     'حسّن تصميم البطاقات والمؤشرات في الشاشة الرئيسية لتكون أوضح على شاشات الهاتف الصغيرة.',
@@ -2874,6 +3422,11 @@ if (typeof globalThis !== 'undefined') {
 
 async function approvePreview(m) {
   var j = m.job;
+  if (!j.lint) j.lint = lintChanges(j.changes || [], { userText: j.request || '' });
+  if (j.lint && j.lint.level === 'block' && !j.lintOverride) {
+    if (!window.confirm('🛡️ الفحص الوقائي وجد مشكلة مانعة في التعديلات المقترحة:\n\n' + lintSummaryText(j.lint) + '\n\nيُنصح بضغط «🔧 إصلاح تلقائي عبر الذكاء الاصطناعي». هل تريد الاعتماد والرفع رغم ذلك؟')) { j.phase = 'preview'; saveChat(); renderChat(); return; }
+    j.lintOverride = true;
+  }
   if (j.baseHeadSha && settings.githubToken) {
     try {
       var r = repoParts();
@@ -2884,6 +3437,351 @@ async function approvePreview(m) {
     } catch (e) {}
   }
   commitJob(m);
+}
+
+
+/* ======================================================================
+ *  v8 — UI: provider settings, no-VPN connection tester, geo-block banner,
+ *  pinned context files, pre-commit lint panel, enhanced build monitor.
+ * ==================================================================== */
+var LS8 = { pinned: 'binshalan_studio_pinned_files_v8' };
+var MAX_PINNED_FILES = 8;
+
+var CLOUDFLARE_WORKER_CODE = [
+  '// Bin Shalan Studio - Gemini relay (Cloudflare Worker)',
+  '// Forwards /v1beta/... requests to Google Gemini and adds CORS headers.',
+  'const GEMINI_ORIGIN = "https://generativelanguage.googleapis.com";',
+  'const CORS = {',
+  '  "Access-Control-Allow-Origin": "*",',
+  '  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",',
+  '  "Access-Control-Allow-Headers": "Content-Type, x-goog-api-key, Authorization",',
+  '  "Access-Control-Max-Age": "86400"',
+  '};',
+  '',
+  'export default {',
+  '  async fetch(request) {',
+  '    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });',
+  '    const url = new URL(request.url);',
+  '    if (!url.pathname.startsWith("/v1beta/")) {',
+  '      return new Response("Not found", { status: 404, headers: CORS });',
+  '    }',
+  '    const headers = new Headers();',
+  '    const key = request.headers.get("x-goog-api-key") || url.searchParams.get("key");',
+  '    if (key) headers.set("x-goog-api-key", key);',
+  '    const ct = request.headers.get("Content-Type");',
+  '    if (ct) headers.set("Content-Type", ct);',
+  '    const init = { method: request.method, headers };',
+  '    if (request.method !== "GET" && request.method !== "HEAD") init.body = await request.arrayBuffer();',
+  '    const upstream = await fetch(GEMINI_ORIGIN + url.pathname + url.search, init);',
+  '    const out = new Headers(upstream.headers);',
+  '    Object.keys(CORS).forEach((k) => out.set(k, CORS[k]));',
+  '    return new Response(upstream.body, { status: upstream.status, headers: out });',
+  '  }',
+  '};'
+].join('\n');
+
+/* ---------------------------- provider settings ---------------------------- */
+function updateProviderPill() {
+  var el = $('providerPill'); if (!el) return;
+  var p = activeProvider();
+  el.textContent = providerShort(p);
+  el.classList.toggle('novpn', !!AI_PROVIDERS[p].noVpn);
+  el.title = 'مزوّد الذكاء الاصطناعي: ' + providerLabel(p) + ' — اضغط لفتح الإعدادات';
+}
+function renderProviderBoxes() {
+  var p = normalizeProvider($('aiProviderSelect') ? $('aiProviderSelect').value : settings.aiProvider);
+  if ($('providerBoxOpenrouter')) $('providerBoxOpenrouter').hidden = p !== 'openrouter';
+  if ($('providerBoxProxy')) $('providerBoxProxy').hidden = p !== 'gemini_proxy';
+  if ($('providerBoxOpenai')) $('providerBoxOpenai').hidden = p !== 'openai_compat';
+  var hint = $('providerHint');
+  if (hint) {
+    hint.innerHTML = p === 'gemini'
+      ? '⚠️ Gemini المباشر يتصل بـ <code>generativelanguage.googleapis.com</code> الذي قد تحظره Google جغرافياً على شبكات اليمن بدون VPN. إن واجهت مشكلة اختر <span class="novpn-badge">✅ يعمل بدون VPN</span> أحد الخيارات الأخرى.'
+      : '<span class="novpn-badge">✅ يعمل بدون VPN</span> ' + esc(AI_PROVIDERS[p].label) + (p === 'gemini_proxy' ? ' — يستخدم نفس مفتاح Gemini المحفوظ.' : '');
+  }
+}
+function fillProviderForm() {
+  if (!$('aiProviderSelect')) return;
+  $('aiProviderSelect').value = activeProvider();
+  $('openrouterApiKey').value = settings.openrouterApiKey || '';
+  $('openrouterModel').value = settings.openrouterModel || OPENROUTER_DEFAULT_MODEL;
+  $('geminiProxyUrl').value = settings.geminiProxyUrl || '';
+  $('openaiBaseUrl').value = settings.openaiBaseUrl || '';
+  $('openaiApiKey').value = settings.openaiApiKey || '';
+  $('openaiModel').value = settings.openaiModel || '';
+  $('openrouterPresets').innerHTML = OPENROUTER_PRESETS.map(function (m) { return '<button class="btn small" type="button" data-or-model="' + esc(m) + '">' + esc(m) + '</button>'; }).join('');
+  if ($('workerCodeView')) $('workerCodeView').textContent = CLOUDFLARE_WORKER_CODE;
+  renderProviderBoxes();
+  updateProviderPill();
+}
+function readProviderForm() {
+  if (!$('aiProviderSelect')) return;
+  settings.aiProvider = normalizeProvider($('aiProviderSelect').value);
+  settings.openrouterApiKey = $('openrouterApiKey').value.trim();
+  settings.openrouterModel = $('openrouterModel').value.trim() || OPENROUTER_DEFAULT_MODEL;
+  settings.geminiProxyUrl = $('geminiProxyUrl').value.trim();
+  settings.openaiBaseUrl = $('openaiBaseUrl').value.trim();
+  settings.openaiApiKey = $('openaiApiKey').value.trim();
+  settings.openaiModel = $('openaiModel').value.trim();
+}
+function openSettingsForProvider(p) {
+  openSettings();
+  if (p && $('aiProviderSelect')) { $('aiProviderSelect').value = normalizeProvider(p); renderProviderBoxes(); }
+  var sec = $('aiProviderSection');
+  if (sec) setTimeout(function () { try { sec.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }, 60);
+}
+async function fetchOpenrouterModels() {
+  var hint = $('openrouterModelsHint');
+  hint.textContent = '⏳ جاري جلب قائمة نماذج OpenRouter...';
+  var t0 = Date.now();
+  try {
+    var res = await fetch(OPENROUTER_BASE + '/models', { cache: 'no-store' });
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    var ids = ((data && data.data) || []).map(function (m) { return m && m.id; }).filter(Boolean).sort();
+    $('openrouterModelsList').innerHTML = ids.map(function (id) { return '<option value="' + esc(id) + '"></option>'; }).join('');
+    hint.textContent = '✅ تم جلب ' + ids.length + ' نموذجاً (' + (Date.now() - t0) + ' ms) — اكتب في الخانة للبحث والاختيار.';
+  } catch (e) {
+    hint.textContent = '❌ تعذّر جلب القائمة: ' + (e && e.message ? e.message : e) + ' — يمكنك كتابة معرّف النموذج يدوياً.';
+  }
+}
+
+/* ---------------------------- geo-block banner ---------------------------- */
+function showGeoBanner(kind) {
+  var el = $('geoBanner'); if (!el) return;
+  var why = kind === 'network'
+    ? 'تعذّر الوصول إلى خوادم Google Gemini (<code>generativelanguage.googleapis.com</code>) من شبكتك — غالباً بسبب الحظر الجغرافي على شبكات اليمن بدون VPN.'
+    : 'رفضت Google طلب Gemini بسبب موقعك الجغرافي (User location is not supported) — يحدث هذا على شبكات اليمن بدون VPN.';
+  el.innerHTML = '<strong>🌐 ' + why + '</strong><br>يمكنك متابعة العمل بدون VPN باختيار مزوّد آخر (مفاتيحك ومحادثاتك لا تتأثر):' +
+    '<div class="actions"><button class="btn small primary" type="button" data-geo-provider="openrouter">🌐 فتح الإعدادات على OpenRouter (بدون VPN)</button>' +
+    '<button class="btn small" type="button" data-geo-provider="gemini_proxy">🛠️ فتح الإعدادات على Gemini Proxy (بدون VPN)</button>' +
+    '<button class="btn small" type="button" data-geo-dismiss="1">إخفاء</button></div>';
+  el.hidden = false;
+}
+
+/* ---------------------------- connection tester ---------------------------- */
+async function timedFetch(url, init, timeoutMs) {
+  var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, timeoutMs || 15000) : null;
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  try {
+    var opts = Object.assign({ cache: 'no-store' }, init || {});
+    if (ctrl) opts.signal = ctrl.signal;
+    var res = await fetch(url, opts);
+    var text = await res.text();
+    var t1 = (window.performance && performance.now) ? performance.now() : Date.now();
+    var data = null; try { data = JSON.parse(text); } catch (e) {}
+    return { ok: res.ok, status: res.status, ms: Math.round(t1 - t0), text: text, data: data };
+  } catch (e) {
+    var t2 = (window.performance && performance.now) ? performance.now() : Date.now();
+    return { ok: false, status: 0, ms: Math.round(t2 - t0), error: (e && e.name === 'AbortError') ? 'انتهت مهلة الاتصال' : ((e && e.message) || String(e)) };
+  } finally { if (timer) clearTimeout(timer); }
+}
+function errText(r) {
+  if (r.error) return r.error;
+  var d = r.data;
+  if (d && d.error) return typeof d.error === 'string' ? d.error : ((d.error.message || '') + (d.error.status ? ' ' + d.error.status : ''));
+  if (d && d.message) return d.message;
+  return (r.text || '').slice(0, 200);
+}
+async function runConnectionTest() {
+  readSettingsForm();
+  var out = $('connTestResult'), pill = $('connStatusPill'), btn = $('connTestBtn');
+  btn.disabled = true;
+  out.className = 'test-result'; out.textContent = '⏳ جاري فحص الاتصال...';
+  pill.className = 'conn-pill'; pill.textContent = '⏳ جاري الفحص';
+  var lines = [];
+  var ghHost = { headers: settings.githubToken ? { 'Authorization': 'Bearer ' + settings.githubToken } : {} };
+  var g = await timedFetch('https://api.github.com/', ghHost);
+  var ghOk = !g.error && g.status > 0 && g.status < 500;
+  lines.push((ghOk ? '✅' : '❌') + ' GitHub API (api.github.com): ' + (ghOk ? 'متاح — ' + g.ms + ' ms' + (g.status === 401 ? ' (الرمز غير صالح)' : '') : 'غير متاح — ' + esc(errText(g))));
+
+  var p = activeProvider();
+  var aiOk = false, geo = false, aiLine = '';
+  if (p === 'openrouter') {
+    var or = await timedFetch(OPENROUTER_BASE + '/models');
+    aiOk = or.ok;
+    var keyNote = '';
+    if (aiOk && settings.openrouterApiKey) {
+      var k = await timedFetch(OPENROUTER_BASE + '/key', { headers: { 'Authorization': 'Bearer ' + settings.openrouterApiKey } });
+      keyNote = k.ok ? ' — المفتاح صالح' : ' — ⚠️ المفتاح غير مقبول (' + k.status + ')';
+      if (!k.ok && (k.status === 401 || k.status === 403)) aiOk = false;
+    } else if (aiOk && !settings.openrouterApiKey) keyNote = ' — ⚠️ لم يُدخل مفتاح OpenRouter بعد';
+    aiLine = (aiOk ? '✅' : '❌') + ' OpenRouter: ' + (or.error ? 'غير متاح — ' + esc(errText(or)) : (or.ok ? 'متاح — ' + or.ms + ' ms' : 'HTTP ' + or.status + ' — ' + esc(errText(or)))) + keyNote;
+  } else if (p === 'openai_compat') {
+    var base = normalizeOpenAIBase(settings.openaiBaseUrl);
+    if (!base) aiLine = '⚠️ المزوّد المتوافق مع OpenAI: أدخل رابط Base URL أولاً.';
+    else {
+      var oc = await timedFetch(openAICompatUrl(base, '/models'), { headers: settings.openaiApiKey ? { 'Authorization': 'Bearer ' + settings.openaiApiKey } : {} });
+      aiOk = !oc.error && oc.status > 0 && oc.status !== 401 && oc.status !== 403 && oc.status < 500;
+      aiLine = (aiOk ? '✅' : '❌') + ' ' + esc(base) + ': ' + (oc.error ? 'غير متاح — ' + esc(errText(oc)) : 'استجاب (' + oc.status + ') — ' + oc.ms + ' ms' + (oc.status === 401 || oc.status === 403 ? ' — المفتاح غير مقبول' : ''));
+    }
+  } else {
+    var host = p === 'gemini_proxy' ? buildGeminiUrl('/', 'gemini_proxy', settings.geminiProxyUrl).replace(/\/$/, '') : GEMINI_DIRECT_BASE;
+    if (p === 'gemini_proxy' && !settings.geminiProxyUrl) aiLine = '⚠️ Gemini عبر بروكسي: أدخل رابط البروكسي أولاً.';
+    else {
+      var gm = await timedFetch(geminiUrl('/v1beta/models?pageSize=1'), { headers: settings.geminiKey ? { 'x-goog-api-key': settings.geminiKey } : {} });
+      var msg = errText(gm);
+      geo = p !== 'gemini_proxy' && (detectGeoBlock(msg, gm.status, GEMINI_DIRECT_BASE) || (!!gm.error && detectGeoBlock(gm.error, 0, GEMINI_DIRECT_BASE)));
+      aiOk = !gm.error && !geo && gm.status > 0 && gm.status < 500 && gm.status !== 401 && gm.status !== 403 && !(gm.status === 400 && /API key/i.test(msg));
+      var label = p === 'gemini_proxy' ? 'Gemini عبر البروكسي (' + esc(host) + ')' : 'Google Gemini المباشر';
+      aiLine = (aiOk ? '✅' : geo ? '🚫' : '❌') + ' ' + label + ': ' + (geo ? 'محظور جغرافياً/غير متاح من شبكتك — ' + esc(msg || ('HTTP ' + gm.status)) : gm.error ? 'غير متاح — ' + esc(msg) : 'استجاب (' + gm.status + ') — ' + gm.ms + ' ms' + (!settings.geminiKey ? ' — ⚠️ لم يُدخل مفتاح Gemini بعد' : (gm.status === 400 || gm.status === 403) ? ' — ' + esc(msg) : ''));
+    }
+  }
+  lines.push(aiLine);
+  out.innerHTML = lines.join('<br>');
+  if (ghOk && aiOk) {
+    out.className = 'test-result ok';
+    pill.className = 'conn-pill ok'; pill.textContent = '✅ متصل' + (AI_PROVIDERS[p].noVpn ? ' (بدون VPN)' : '');
+  } else if (geo) {
+    out.className = 'test-result err';
+    pill.className = 'conn-pill warn'; pill.textContent = '🚫 Gemini محظور جغرافياً';
+    showGeoBanner(/location/i.test(aiLine) ? 'geo' : 'network');
+  } else {
+    out.className = 'test-result err';
+    pill.className = 'conn-pill err'; pill.textContent = '❌ مشكلة اتصال';
+  }
+  btn.disabled = false;
+  updateProviderPill();
+}
+
+/* ---------------------------- pinned context files ---------------------------- */
+function loadPinned() {
+  try { var a = JSON.parse(storageGet(LS8.pinned) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; }
+}
+function savePinned(a) { storageSet(LS8.pinned, JSON.stringify(a.slice(0, MAX_PINNED_FILES))); }
+function isPinned(p) { return loadPinned().indexOf(p) >= 0; }
+function togglePin(p) {
+  p = normalizePath(p);
+  var a = loadPinned();
+  var i = a.indexOf(p);
+  if (i >= 0) { a.splice(i, 1); toast('📍 أُلغي تثبيت ' + p); }
+  else {
+    if (a.length >= MAX_PINNED_FILES) { toast('الحد الأقصى ' + MAX_PINNED_FILES + ' ملفات مثبّتة'); return; }
+    a.push(p); toast('📌 تم تثبيت ' + p + ' في سياق الذكاء الاصطناعي');
+  }
+  savePinned(a);
+  renderPinned();
+  if (repoTreeCache) renderExplorer();
+}
+function pinnedSizeBytes(p) {
+  if (repoTreeCache && repoTreeCache.sizes && repoTreeCache.sizes[p] != null) return repoTreeCache.sizes[p];
+  if (explorerFileCache && typeof explorerFileCache[p] === 'string') return new TextEncoder().encode(explorerFileCache[p]).length;
+  return null;
+}
+function renderPinned() {
+  var a = loadPinned();
+  var chips = a.map(function (p) {
+    return '<span class="pin-chip">📌 <code>' + esc(p) + '</code><button type="button" data-unpin="' + esc(p) + '" title="إلغاء التثبيت" aria-label="إلغاء تثبيت ' + esc(p) + '">✕</button></span>';
+  }).join('');
+  var known = 0, unknown = 0;
+  a.forEach(function (p) { var s = pinnedSizeBytes(p); if (s == null) unknown++; else known += s; });
+  var meter = a.length ? '<span class="meter">سياق مثبّت: ' + a.length + ' ملف · ≈ ' + (known / 1024).toFixed(1) + ' KB' + (unknown ? ' (+' + unknown + ' غير محسوب)' : '') + '</span>' : '';
+  var bar = $('pinnedBar');
+  if (bar) { bar.hidden = !a.length; bar.innerHTML = a.length ? meter + chips + '<button class="btn small" type="button" data-unpin-all="1">إلغاء الكل</button>' : ''; }
+  var box = $('explorerPinned');
+  if (box) box.innerHTML = a.length ? '<div class="pinned-bar">' + meter + chips + '</div>' : '';
+}
+function mergePinnedFiles(list, repo) {
+  var pins = loadPinned();
+  if (!pins.length || !repo || !repo.pathSet) return list;
+  var added = [];
+  pins.forEach(function (p) {
+    if (repo.pathSet.has(p) && list.indexOf(p) < 0 && !isBinaryPath(p) && !isProtectedPath(p)) { list.push(p); added.push(p); }
+  });
+  return list;
+}
+
+/* ---------------------------- lint panel ---------------------------- */
+function lintPanelHtml(m) {
+  var j = m.job || {};
+  var lint = j.lint;
+  if (!lint) { lint = lintChanges(j.changes || [], { userText: j.request || '' }); j.lint = lint; }
+  var cls = lint.level;
+  var title = lint.level === 'pass' ? '✅ نتيجة الفحص الوقائي: سليم — لا توجد مشاكل' : lint.level === 'warn' ? '⚠️ نتيجة الفحص الوقائي: تنبيهات (' + lint.items.length + ')' : '🛑 نتيجة الفحص الوقائي: مشكلة مانعة (' + lint.items.filter(function (x) { return x.level === 'block'; }).length + ')';
+  var h = '<div class="lint-box ' + cls + '"><strong>' + title + '</strong>';
+  if (lint.items.length) {
+    h += '<ul>' + lint.items.map(function (x) {
+      return '<li>' + (x.level === 'block' ? '🛑' : '⚠️') + ' <code>' + esc(x.path) + '</code>: ' + esc(x.message) + '</li>';
+    }).join('') + '</ul>';
+  } else {
+    h += '<div class="hint" style="color:inherit">تم فحص اكتمال الملفات، توازن الأقواس في Dart، الملفات المحمية، والمفاتيح السرية.</div>';
+  }
+  if (lint.level !== 'pass' && j.phase === 'preview') h += '<div class="actions" style="margin-top:6px"><button class="btn small primary" type="button" data-lint-fix="' + m.id + '">🔧 إصلاح تلقائي عبر الذكاء الاصطناعي</button></div>';
+  if (j.lintOverride) h += '<div class="hint" style="color:inherit">تم الاعتماد رغم المشكلة المانعة بناءً على تأكيدك.</div>';
+  h += '</div>';
+  return h;
+}
+async function lintAutoFix(id) {
+  var m = getMsg(id); if (!m || !m.job || m.job.phase !== 'preview') return;
+  if (busy) { toast('هناك عملية قيد التنفيذ حالياً'); return; }
+  var j = m.job;
+  var lint = j.lint || lintChanges(j.changes || [], { userText: j.request || '' });
+  var proposed = (j.changes || []).map(function (c) {
+    return '===== PROPOSED ' + (c.action === 'delete' ? 'DELETE' : 'FILE') + ': ' + c.path + ' =====\n' + (c.action === 'delete' ? '' : String(c.content || '')) + '\n===== END PROPOSED =====';
+  }).join('\n\n');
+  var req = 'إصلاح وقائي قبل الرفع: راجع التعديلات المقترحة للطلب التالي وأصلح المشاكل التي اكتشفها الفحص الوقائي، مع الحفاظ على الهدف الأصلي للطلب وإرجاع الملفات كاملة دون أي اختصار.\n\nالطلب الأصلي: ' + (j.request || '');
+  if ($('diffModal').classList.contains('open')) closeModal('diffModal');
+  j.phase = 'discarded';
+  j.supersededByLintFix = true;
+  saveChat();
+  addMsg({ role: 'user', text: '🔧 إصلاح تلقائي عبر الذكاء الاصطناعي (نتيجة الفحص الوقائي)' });
+  await runRequest(req, {
+    silentUser: true,
+    forceEdit: true,
+    mode: 'preview',
+    extraNote: 'PRE-COMMIT LINTER ISSUES TO FIX:\n' + lintSummaryText(lint) + '\n\nPREVIOUSLY PROPOSED (NOT COMMITTED) CHANGES:\n' + proposed.slice(0, 400000) + '\n\nReturn complete corrected files. Never shorten files with placeholders like "// ... rest of file". Never include API keys or tokens.'
+  });
+}
+
+/* ---------------------------- build monitor ---------------------------- */
+function collectBuildSteps(jobsData) {
+  var out = [];
+  ((jobsData && jobsData.jobs) || []).forEach(function (jb) {
+    (jb.steps || []).forEach(function (st) {
+      out.push({ name: st.name, status: st.status, conclusion: st.conclusion, startedAt: st.started_at || null, completedAt: st.completed_at || null });
+    });
+  });
+  return out.slice(0, 40);
+}
+function buildStepsHtml(b) {
+  var steps = (b && b.steps) || [];
+  if (!steps.length) return '';
+  var done = steps.filter(function (s) { return s.status === 'completed'; }).length;
+  return '<details class="preview-file"' + (b.state === 'running' ? ' open' : '') + '><summary>📋 خطوات البناء المباشرة (' + done + ' / ' + steps.length + ')</summary><ul class="build-steps">' + steps.map(function (s) {
+    var ic = s.conclusion === 'success' ? '✅' : (s.conclusion === 'failure' || s.conclusion === 'timed_out') ? '❌' : s.conclusion === 'skipped' ? '⏭️' : s.conclusion === 'cancelled' ? '⏹️' : s.status === 'in_progress' ? '🔄' : '⏳';
+    var dur = '';
+    if (s.startedAt && s.completedAt) { var d = new Date(s.completedAt) - new Date(s.startedAt); if (d >= 0) dur = ' <span class="hint">(' + Math.round(d / 1000) + ' ث)</span>'; }
+    return '<li><span>' + ic + '</span><code>' + esc(s.name) + '</code>' + dur + '</li>';
+  }).join('') + '</ul></details>';
+}
+
+/* ---------------------------- v8 events ---------------------------- */
+function initV8() {
+  fillProviderForm();
+  updateProviderPill();
+  renderPinned();
+  $('providerPill').addEventListener('click', function () { openSettingsForProvider(null); });
+  $('aiProviderSelect').addEventListener('change', function () { renderProviderBoxes(); readSettingsForm(); updateWelcomeKeys(); });
+  ['openrouterApiKey', 'openrouterModel', 'geminiProxyUrl', 'openaiBaseUrl', 'openaiApiKey', 'openaiModel'].forEach(function (id) {
+    $(id).addEventListener('change', function () { readSettingsForm(); updateWelcomeKeys(); });
+  });
+  $('fetchOpenrouterModelsBtn').addEventListener('click', fetchOpenrouterModels);
+  $('copyWorkerBtn').addEventListener('click', function () { copyText(CLOUDFLARE_WORKER_CODE, '📋 تم نسخ كود Worker'); });
+  $('connTestBtn').addEventListener('click', runConnectionTest);
+  document.body.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('button') : null;
+    if (!t) return;
+    var d = t.dataset;
+    if (d.orModel) { $('openrouterModel').value = d.orModel; readSettingsForm(); updateWelcomeKeys(); }
+    if (d.oaiBase) { $('openaiBaseUrl').value = OPENAI_COMPAT_BASES[d.oaiBase] || ''; readSettingsForm(); }
+    if (d.geoProvider) openSettingsForProvider(d.geoProvider);
+    if (d.geoDismiss) $('geoBanner').hidden = true;
+    if (d.fxPin) togglePin(d.fxPin);
+    if (d.unpin) togglePin(d.unpin);
+    if (d.unpinAll) { savePinned([]); renderPinned(); if (repoTreeCache) renderExplorer(); }
+    if (d.lintFix) lintAutoFix(d.lintFix);
+  });
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

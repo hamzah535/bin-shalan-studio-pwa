@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bin-shalan-studio-pwa-v7';
+const CACHE_NAME = 'bin-shalan-studio-pwa-v8';
 const STATIC_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
