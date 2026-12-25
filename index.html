@@ -597,7 +597,7 @@ body.panels-open #pwaInstallBtn, body.panels-open .toast{visibility:hidden !impo
     <div class="logo" aria-hidden="true">بش</div>
     <div style="min-width:0">
       <h1>استوديو تطوير تطبيق بن شعلان</h1>
-      <div class="sub">النسخة المحلية المستقلة — بدون تسجيل دخول وبدون خادم <span class="ver-badge" id="studioVersionBadge">v10</span></div>
+      <div class="sub">النسخة المحلية المستقلة — بدون تسجيل دخول وبدون خادم <span class="ver-badge" id="studioVersionBadge">v11</span></div>
     </div>
   </div>
   <div class="header-actions">
@@ -899,7 +899,7 @@ body.panels-open #pwaInstallBtn, body.panels-open .toast{visibility:hidden !impo
       <button class="btn block" id="forceUpdateBtn" type="button">🔄 تحديث الاستوديو لأحدث نسخة</button>
       <div class="hint">يمسح النسخة المخزنة مؤقتاً (Service Worker والكاش) ويعيد تحميل أحدث نسخة من الاستوديو. مفاتيحك ومحادثاتك وإعداداتك لا تتأثر.</div>
       <div class="test-result" id="forceUpdateStatus"></div>
-      <div class="hint">إصدار واجهة الاستوديو: <strong>v10</strong></div>
+      <div class="hint">إصدار واجهة الاستوديو: <strong>v11</strong></div>
 
       <div class="section-title">روابط مباشرة لإنشاء المفاتيح</div>
       <div class="links">
@@ -1767,9 +1767,22 @@ async function gh(path, opts) {
   var init = { method: opts.method || 'GET', headers: ghHeaders(opts.body ? { 'Content-Type': 'application/json' } : null), cache: 'no-store' };
   if (opts.body) init.body = JSON.stringify(opts.body);
   var res;
+  var ghCtrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var ghTimer = ghCtrl ? setTimeout(function () { try { ghCtrl.abort(); } catch (x) {} }, opts.timeoutMs || 20000) : null;
+  if (ghCtrl) init.signal = ghCtrl.signal;
   try { res = await fetch(url, init); }
-  catch (e) { throw new Error('تعذّر الاتصال بـ GitHub (تحقق من الإنترنت). ' + (e && e.message ? e.message : '')); }
-  var text = await res.text();
+  catch (e) {
+    if (ghTimer) clearTimeout(ghTimer);
+    if (e && e.name === 'AbortError') throw new Error('انتهت مهلة الاتصال بـ GitHub (الشبكة بطيئة أو محجوبة). إن كنت على شبكة اليمن بدون VPN فقد يكون الوصول إلى GitHub متعثراً.');
+    throw new Error('تعذّر الاتصال بـ GitHub (تحقق من الإنترنت). ' + (e && e.message ? e.message : ''));
+  }
+  var text;
+  try { text = await res.text(); }
+  catch (e) {
+    if (ghTimer) clearTimeout(ghTimer);
+    throw new Error('انتهت مهلة قراءة رد GitHub.');
+  }
+  if (ghTimer) clearTimeout(ghTimer);
   var data = null;
   try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
   if (!res.ok) {
@@ -1790,7 +1803,12 @@ async function ghFileText(path, ref) {
   if (Array.isArray(data)) return null;
   if (data.encoding === 'base64') return decodeBase64Utf8(data.content || '');
   if (data.content) return data.content;
-  if (data.download_url) { var rr = await fetch(data.download_url); return await rr.text(); }
+  if (data.download_url) {
+    var dlCtrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var dlTimer = dlCtrl ? setTimeout(function () { try { dlCtrl.abort(); } catch (x) {} }, 20000) : null;
+    try { var rr = await fetch(data.download_url, dlCtrl ? { signal: dlCtrl.signal } : undefined); var dlText = await rr.text(); return dlText; }
+    finally { if (dlTimer) clearTimeout(dlTimer); }
+  }
   return '';
 }
 
@@ -3039,14 +3057,15 @@ function init() {
   $('composerFilesBtn').addEventListener('click', openFiles);
   // Resume polling for committed jobs whose build was still pending
   chat.forEach(function (m) { if (m.job && m.job.commit && m.job.build && (m.job.build.state === 'waiting' || m.job.build.state === 'running')) startPolling(m.id); });
-  if (settings.githubToken) refreshBuildsPanel();
+  // v11: never let a startup GitHub call delay the first paint of the tabs.
+  if (settings.githubToken) setTimeout(function () { try { refreshBuildsPanel(); } catch (e) {} }, 0);
   if (!settings.geminiKey || !settings.githubToken) { /* welcome hint already shown */ }
 }
 /* ======================================================================
  *  v5 — smart services (consult mode, diff gate, auto-fix, explorer,
  *  presets, sessions, force update). All keys stay in localStorage only.
  * ==================================================================== */
-var STUDIO_VERSION = 'v10';
+var STUDIO_VERSION = 'v11';
 var LS5 = {
   sessions: 'binshalan_studio_sessions_v5',
   prompts: 'binshalan_studio_custom_prompts_v5'
@@ -3524,9 +3543,14 @@ async function fetchJobLog(jobId) {
   var r = repoParts();
   var url = 'https://api.github.com/repos/' + r.full + '/actions/jobs/' + jobId + '/logs';
   try {
-    var res = await fetch(url, { headers: ghHeaders(), cache: 'no-store', redirect: 'follow' });
-    if (!res.ok) return { ok: false, reason: 'HTTP ' + res.status };
-    var text = await res.text();
+    var logCtrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var logTimer = logCtrl ? setTimeout(function () { try { logCtrl.abort(); } catch (x) {} }, 20000) : null;
+    var res;
+    try {
+      res = await fetch(url, { headers: ghHeaders(), cache: 'no-store', redirect: 'follow', signal: logCtrl ? logCtrl.signal : undefined });
+      if (!res.ok) { if (logTimer) clearTimeout(logTimer); return { ok: false, reason: 'HTTP ' + res.status }; }
+      var text = await res.text();
+    } finally { if (logTimer) clearTimeout(logTimer); }
     return { ok: true, text: text };
   } catch (e) {
     return { ok: false, reason: 'تعذّرت قراءة السجل مباشرة من المتصفح (قيود CORS على رابط السجل)' };
@@ -4793,7 +4817,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 (function() {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function() {
-      navigator.serviceWorker.register('./sw.js').catch(function() {});
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function(reg) {
+        try { reg.update().catch(function() {}); } catch (e) {}
+      }).catch(function() {});
     });
   }
   let deferredPrompt = null;

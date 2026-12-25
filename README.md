@@ -1,4 +1,6 @@
 # bin-shalan-studio-pwa
+v11: Offline-first launch. The service worker precaches the app shell and serves navigation and same-origin assets cache-first with background revalidation, so the installed Studio opens instantly (no stuck logo/splash) when github.io hangs or is blocked without VPN. GitHub API calls now time out instead of hanging, and the startup builds refresh runs after the first paint. All v10 features are unchanged.
+
 استوديو تطوير تطبيق بن شعلان — Flutter Developer Studio (PWA) for `hamzah535/bin-shalan-flutter`.
 
 v10: Suliman-inspired warm redesign (coral-orange #F26D21, soft-peach icon badges, floating white cards, mobile bottom quick-nav) in light and dark modes, plus «🎨 مصمّم قوالب وأيقونات التطبيق الأصلي» — visually choose template, palette/custom color, icon badge style, card radius and navigation style with a live mini-preview, then generate a precise Edit-mode prompt that keeps all original labels and financial/Zakat/audit logic unchanged. Floating install button/toast no longer cover open panels.
