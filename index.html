@@ -12,7 +12,7 @@
   --primary:#1f4fd1; --primary-2:#3b6cf0; --primary-soft:#e6edff; --on-primary:#ffffff;
   --ok:#0f8a4b; --ok-soft:#e3f6ec; --err:#c62828; --err-soft:#fdeaea; --warn:#9a6700; --warn-soft:#fff4d6;
   --user:#1f4fd1; --shadow:0 6px 24px rgba(20,35,70,.10); --radius:16px;
-  --font:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic","Noto Kufi Arabic",Arial,sans-serif;
+  --font:"SF Pro Arabic","Segoe UI",Tahoma,system-ui,-apple-system,"Noto Sans Arabic","Noto Kufi Arabic",Arial,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
 }
 html[data-theme="dark"]{
@@ -246,6 +246,153 @@ html[data-theme="dark"] .consult-tag{background:#2a214d;color:#c3b1ff}
 .build-steps li{display:flex;gap:6px;align-items:center}
 .build-steps code{font-size:11.5px}
 .release-card{border:1px solid var(--ok);background:var(--ok-soft);border-radius:12px;padding:10px;margin-top:8px;text-align:center}
+
+/* ======================= v9 styles ======================= */
+.advisor-btn{border-color:#d9a400;color:#8a6400;background:var(--warn-soft);font-weight:700;position:relative}
+html[data-theme="dark"] .advisor-btn{color:#ffd166}
+.advisor-chip{border-color:#d9a400;color:#8a6400;background:var(--warn-soft);font-weight:700}
+html[data-theme="dark"] .advisor-chip{color:#ffd166}
+.adv-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:999px;background:var(--err);color:#fff;font-size:11px;font-weight:800;padding:0 5px;margin-inline-start:4px}
+.advisor-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.advisor-controls select{padding:7px 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg)}
+.advisor-controls .btn{flex:1 1 240px}
+.advisor-meta{font-size:12.5px;color:var(--muted);margin:6px 0}
+.advisor-empty{text-align:center;border:1px dashed var(--border);border-radius:14px;padding:18px;margin-top:10px;background:var(--surface2)}
+.advisor-list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.advisor-card{border:1px solid var(--border);border-radius:14px;padding:10px 12px;background:var(--surface2)}
+.advisor-card-head{display:flex;gap:8px;justify-content:space-between;align-items:flex-start}
+.advisor-card-head strong{font-size:15px;line-height:1.5}
+.advisor-tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.adv-cat,.adv-pri{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700}
+.adv-cat{background:var(--primary-soft);color:var(--primary)}
+.adv-pri.high{background:var(--err-soft);color:var(--err)}
+.adv-pri.mid{background:var(--warn-soft);color:var(--warn)}
+.adv-pri.low{background:var(--ok-soft);color:var(--ok)}
+.advisor-reason{font-size:13.5px;line-height:1.7}
+.advisor-files{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.adv-file{font-size:11.5px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1px 7px;overflow-wrap:anywhere}
+
+/* ======================= v9 visual polish (pure local CSS, light + dark) ======================= */
+:root{
+  --shadow:0 1px 2px rgba(20,35,70,.05),0 8px 28px rgba(20,35,70,.09);
+  --shadow-sm:0 1px 2px rgba(20,35,70,.06),0 3px 10px rgba(20,35,70,.06);
+  --shadow-lg:0 24px 60px rgba(15,25,55,.22);
+  --grad-primary:linear-gradient(135deg,var(--primary),#6d4dff);
+  --grad-gold:linear-gradient(135deg,#f6c343,#e39b12);
+  --accent-high:#d6455d; --accent-mid:#d99a1b; --accent-low:#1f9d63;
+  --ring:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent);
+}
+html[data-theme="dark"]{
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.40);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.35),0 3px 10px rgba(0,0,0,.30);
+  --shadow-lg:0 24px 60px rgba(0,0,0,.6);
+  --accent-high:#ff7b8f; --accent-mid:#ffc857; --accent-low:#3ddc84;
+}
+body{line-height:1.65;background:radial-gradient(1200px 500px at 100% -10%,color-mix(in srgb,var(--primary) 9%,transparent),transparent 60%),radial-gradient(900px 400px at 0% 0%,color-mix(in srgb,#7a4dff 7%,transparent),transparent 60%),var(--bg);background-attachment:fixed;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+:focus-visible{outline:none;box-shadow:var(--ring)}
+
+/* header */
+.app-header{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:saturate(160%) blur(12px);-webkit-backdrop-filter:saturate(160%) blur(12px);box-shadow:0 1px 0 var(--border),0 6px 20px rgba(20,35,70,.05);border-bottom:none}
+.brand .logo{background:var(--grad-primary);box-shadow:0 6px 16px color-mix(in srgb,var(--primary) 35%,transparent)}
+.brand h1{font-weight:800;letter-spacing:-.1px}
+.ver-badge{background:var(--grad-primary);color:#fff;padding:1px 9px;box-shadow:0 2px 6px color-mix(in srgb,var(--primary) 30%,transparent)}
+.header-actions .btn{border-radius:12px;box-shadow:var(--shadow-sm)}
+.advisor-btn{background:linear-gradient(135deg,#fff6dc,#ffe7a8);border-color:#e0b13a;box-shadow:0 4px 14px rgba(214,160,20,.22) !important}
+html[data-theme="dark"] .advisor-btn{background:linear-gradient(135deg,#3a3012,#2a2410)}
+.adv-badge{box-shadow:0 0 0 2px var(--surface)}
+
+/* buttons & chips */
+.btn{border-radius:11px;transition:transform .12s ease,box-shadow .15s ease,filter .15s,background .15s}
+.btn:hover{filter:none;box-shadow:var(--shadow-sm)}
+.btn:active{transform:translateY(1px) scale(.985)}
+.btn.primary{background:var(--grad-primary);border-color:transparent;box-shadow:0 4px 14px color-mix(in srgb,var(--primary) 30%,transparent)}
+.btn.success{background:linear-gradient(135deg,#12a35c,#0b7f46);border-color:transparent;box-shadow:0 4px 14px rgba(15,138,75,.28)}
+html[data-theme="dark"] .btn.success{background:linear-gradient(135deg,#3ddc84,#22b866);color:#062012}
+.chip{border-radius:999px;box-shadow:var(--shadow-sm);transition:transform .12s ease,border-color .15s,background .15s}
+.chip:hover{border-color:var(--primary);background:var(--primary-soft)}
+.chip:active{transform:scale(.97)}
+.chip.accent{background:linear-gradient(135deg,var(--primary-soft),var(--surface))}
+.advisor-chip{background:linear-gradient(135deg,#fff6dc,#ffe9b0)}
+html[data-theme="dark"] .advisor-chip{background:linear-gradient(135deg,#3a3012,#2a2410)}
+.work-toggle{box-shadow:var(--shadow-sm)}
+
+/* chat bubbles */
+.chat{gap:14px}
+.welcome{border-radius:20px;box-shadow:var(--shadow);background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--primary-soft) 35%,var(--surface)));border-color:color-mix(in srgb,var(--primary) 18%,var(--border))}
+.welcome h2{font-weight:800}
+.bubble{border-radius:18px;box-shadow:var(--shadow-sm);padding:12px 15px}
+.msg.assistant .bubble{border-inline-start:4px solid color-mix(in srgb,var(--primary) 55%,transparent)}
+.msg.user .bubble{background:var(--grad-primary);border-color:transparent;box-shadow:0 6px 18px color-mix(in srgb,var(--user) 30%,transparent);border-bottom-right-radius:6px}
+.meta{font-size:11.5px;opacity:.85}
+.steps li{padding:1px 0}
+
+/* composer */
+.composer{border-radius:20px;box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--primary) 14%,var(--border))}
+.composer textarea{line-height:1.65}
+.composer:focus-within{border-color:var(--primary);box-shadow:var(--shadow),var(--ring)}
+.pinned-bar .pin-chip{box-shadow:var(--shadow-sm)}
+
+/* modals & drawers */
+.overlay{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal .card{border-radius:20px;box-shadow:var(--shadow-lg);overflow:hidden;border-color:color-mix(in srgb,var(--primary) 12%,var(--border))}
+.modal header,.drawer header{background:linear-gradient(180deg,color-mix(in srgb,var(--primary-soft) 55%,var(--surface)),var(--surface))}
+.modal header h2,.drawer header h2{font-weight:800}
+.drawer{box-shadow:var(--shadow-lg)}
+.modal .body,.drawer .body{line-height:1.7}
+
+/* diff preview & build monitor */
+.diff-card{border-radius:16px;box-shadow:var(--shadow-sm);border-color:color-mix(in srgb,var(--primary) 45%,var(--border));background:linear-gradient(180deg,color-mix(in srgb,var(--primary-soft) 30%,var(--surface)),var(--surface))}
+.diff-head strong{font-weight:800}
+.diff-file{border-radius:12px;overflow:hidden}
+.diff-view{line-height:1.55}
+.commit-box{border:1px dashed color-mix(in srgb,var(--primary) 30%,var(--border));border-radius:10px}
+.lint-box{border-radius:12px}
+.release-card{border-radius:16px;background:linear-gradient(135deg,var(--ok-soft),color-mix(in srgb,var(--ok) 10%,var(--surface)));box-shadow:0 6px 18px rgba(15,138,75,.14);padding:14px}
+.release-card .btn.success{font-size:15px;padding:10px 18px;border-radius:12px}
+.download-btn{border-radius:14px;background:linear-gradient(135deg,#12a35c,#0b7f46);box-shadow:0 6px 18px rgba(15,138,75,.25)}
+.pipeline{border-radius:14px}
+.run-card,.commit-card,.sess-card{border-radius:14px;box-shadow:var(--shadow-sm)}
+
+/* presets grid */
+#presetsModal .card{width:min(920px,100%)}
+.sheet-cat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.sheet-cat>h3{grid-column:1/-1;margin:0 0 2px;padding:6px 10px;border-radius:10px;background:linear-gradient(90deg,var(--primary-soft),transparent);font-weight:800;display:flex;align-items:center;gap:6px}
+.sheet-cat>.hint,.sheet-cat>.input-row{grid-column:1/-1}
+.sheet-cat .saved-row{margin:0;min-width:0}
+.preset{position:relative;margin:0;height:100%;border-radius:14px;padding:10px 12px 10px 34px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-sm);transition:transform .12s ease,border-color .15s,box-shadow .15s,background .15s;line-height:1.6}
+.preset::after{content:"›";position:absolute;left:12px;top:50%;transform:translateY(-50%) scaleX(-1);color:var(--primary);font-weight:800;opacity:.55;font-size:18px}
+.preset:hover{border-color:var(--primary);background:linear-gradient(135deg,var(--primary-soft),var(--surface));box-shadow:var(--shadow);transform:translateY(-1px)}
+.preset:active{transform:scale(.985)}
+
+/* advisor */
+#advisorModal .card{width:min(940px,100%)}
+.advisor-controls{padding:10px;border:1px solid var(--border);border-radius:14px;background:var(--surface2)}
+.advisor-meta{padding:6px 10px;border-radius:10px;background:var(--surface2)}
+.advisor-empty{border-radius:18px;background:linear-gradient(180deg,var(--surface2),var(--surface))}
+.advisor-list{gap:12px}
+.advisor-card{position:relative;overflow:hidden;border-radius:16px;padding:12px 14px 12px 14px;background:var(--surface);box-shadow:var(--shadow-sm);border-inline-start:5px solid var(--accent-mid);transition:box-shadow .15s,transform .12s}
+.advisor-card:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+.advisor-card:has(.adv-pri.high){border-inline-start-color:var(--accent-high)}
+.advisor-card:has(.adv-pri.low){border-inline-start-color:var(--accent-low)}
+.advisor-card-head strong{font-size:15.5px;font-weight:800}
+.adv-cat,.adv-pri{padding:2px 11px;border:1px solid transparent}
+.adv-cat{border-color:color-mix(in srgb,var(--primary) 25%,transparent)}
+.adv-pri.high{background:color-mix(in srgb,var(--accent-high) 14%,var(--surface));color:var(--accent-high);border-color:color-mix(in srgb,var(--accent-high) 35%,transparent)}
+.adv-pri.mid{background:color-mix(in srgb,var(--accent-mid) 16%,var(--surface));color:color-mix(in srgb,var(--accent-mid) 80%,var(--text));border-color:color-mix(in srgb,var(--accent-mid) 40%,transparent)}
+.adv-pri.low{background:color-mix(in srgb,var(--accent-low) 14%,var(--surface));color:var(--accent-low);border-color:color-mix(in srgb,var(--accent-low) 35%,transparent)}
+.advisor-reason{padding:8px 10px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);margin:6px 0}
+.advisor-reason::before{content:"💡 لماذا هذا التطوير؟ ";font-weight:700;color:var(--muted);font-size:12.5px}
+.adv-file{border-radius:8px;background:var(--surface2);font-family:var(--mono);box-shadow:inset 0 0 0 1px var(--border);border:none}
+.advisor-card .actions .btn{border-radius:10px}
+
+@media (max-width:640px){
+  .sheet-cat{grid-template-columns:1fr}
+  .modal{padding:10px 6px}
+  .modal .card{border-radius:16px}
+  .bubble{padding:10px 12px}
+  .advisor-card-head{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
 </style>
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#1e3a8a">
@@ -262,10 +409,11 @@ html[data-theme="dark"] .consult-tag{background:#2a214d;color:#c3b1ff}
     <div class="logo" aria-hidden="true">بش</div>
     <div style="min-width:0">
       <h1>استوديو تطوير تطبيق بن شعلان</h1>
-      <div class="sub">النسخة المحلية المستقلة — بدون تسجيل دخول وبدون خادم <span class="ver-badge" id="studioVersionBadge">v8</span></div>
+      <div class="sub">النسخة المحلية المستقلة — بدون تسجيل دخول وبدون خادم <span class="ver-badge" id="studioVersionBadge">v9</span></div>
     </div>
   </div>
   <div class="header-actions">
+    <button class="btn small advisor-btn" id="advisorToggle" type="button" title="المستشار الذكي لتطوير تطبيق بن شعلان">💡<span class="hide-mobile"> اقتراحات التطوير</span><span class="adv-badge" id="advisorBadge" hidden>0</span></button>
     <button class="btn small provider-pill" id="providerPill" type="button" title="مزوّد الذكاء الاصطناعي النشط — اضغط لفتح الإعدادات">🤖 Gemini</button>
     <button class="btn icon-btn" id="themeToggle" title="الوضع الليلي/النهاري" aria-label="تبديل الوضع الليلي والنهاري">🌙</button>
     <button class="btn" id="filesToggle" title="تصفح ملفات المستودع والبحث">📂<span class="hide-mobile"> الملفات</span></button>
@@ -291,6 +439,7 @@ html[data-theme="dark"] .consult-tag{background:#2a214d;color:#c3b1ff}
     <div class="composer-wrap">
       <div class="chips" id="chips" aria-label="طلبات سريعة">
         <button class="chip accent" id="presetsChip" type="button">⚡ القوالب</button>
+        <button class="chip advisor-chip" id="advisorChip" type="button">💡 اقتراحات التطوير<span class="adv-badge" id="advisorChipBadge" hidden>0</span></button>
         <button class="chip fail" id="failChip" type="button" hidden>🔧 إصلاح فشل البناء</button>
         <button class="chip" data-chip="إضافة ميزة أو شاشة جديدة">➕ إضافة ميزة أو شاشة جديدة</button>
         <button class="chip" data-chip="تعديل تصميم أو ألوان">🎨 تعديل تصميم أو ألوان</button>
@@ -403,6 +552,13 @@ html[data-theme="dark"] .consult-tag{background:#2a214d;color:#c3b1ff}
   <div class="card" style="width:min(980px,100%)">
     <header><h2 id="diffTitle">🔍 معاينة التغييرات قبل الاعتماد</h2><button class="btn icon-btn" data-close-v5="diffModal" aria-label="إغلاق">✕</button></header>
     <div class="body" id="diffModalBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="advisorModal" role="dialog" aria-modal="true" aria-labelledby="advisorTitle">
+  <div class="card" style="width:min(900px,100%)">
+    <header><h2 id="advisorTitle">💡 المستشار الذكي لتطوير تطبيق بن شعلان</h2><button class="btn icon-btn" data-close-v9="advisorModal" aria-label="إغلاق">✕</button></header>
+    <div class="body" id="advisorBody"></div>
   </div>
 </div>
 
@@ -553,7 +709,7 @@ html[data-theme="dark"] .consult-tag{background:#2a214d;color:#c3b1ff}
       <button class="btn block" id="forceUpdateBtn" type="button">🔄 تحديث الاستوديو لأحدث نسخة</button>
       <div class="hint">يمسح النسخة المخزنة مؤقتاً (Service Worker والكاش) ويعيد تحميل أحدث نسخة من الاستوديو. مفاتيحك ومحادثاتك وإعداداتك لا تتأثر.</div>
       <div class="test-result" id="forceUpdateStatus"></div>
-      <div class="hint">إصدار واجهة الاستوديو: <strong>v8</strong></div>
+      <div class="hint">إصدار واجهة الاستوديو: <strong>v9</strong></div>
 
       <div class="section-title">روابط مباشرة لإنشاء المفاتيح</div>
       <div class="links">
@@ -1108,6 +1264,154 @@ function lintSummaryText(lint) {
   return lint.items.map(function (x) { return '- [' + x.level + '] ' + x.path + ': ' + x.message; }).join('\n');
 }
 
+
+/* ======================================================================
+ *  v9 — AI App Evolution Advisor («اقتراحات تطوير ذكية») pure helpers
+ * ==================================================================== */
+var ADVISOR_MAX_CORE_FILES = 8;
+var ADVISOR_CORE_FILE_CHARS = 22000;
+var ADVISOR_TREE_MAX_LINES = 900;
+var ADVISOR_CATEGORIES = ['ذكاء مالي', 'واجهة وتجربة', 'أداء ومزامنة', 'أمان وصلاحيات', 'تقارير وتصدير'];
+var ADVISOR_PRIORITIES = ['عالية', 'متوسطة', 'تحسينية'];
+var ADVISOR_FOCUS = {
+  all: 'شامل',
+  finance: 'ذكاء مالي وتقارير',
+  ui: 'واجهة وتجربة مستخدم',
+  perf: 'أداء ومزامنة',
+  security: 'أمان وصلاحيات'
+};
+
+/** Picks the key architectural files to study (bounded to ADVISOR_MAX_CORE_FILES). */
+function selectAdvisorCoreFiles(paths, sizes) {
+  sizes = sizes || {};
+  var text = (paths || []).filter(function (p) { return !isBinaryPath(p) && !isProtectedPath(p); });
+  var set = {}; text.forEach(function (p) { set[p] = true; });
+  var picked = [];
+  function add(p) { if (p && set[p] && picked.indexOf(p) < 0 && picked.length < ADVISOR_MAX_CORE_FILES) picked.push(p); }
+  add('pubspec.yaml');
+  add('lib/main.dart');
+  var dart = text.filter(function (p) { return /^lib\/.+\.dart$/.test(p); });
+  var rules = [
+    /(^|\/)(app|router|routes|routing)[^\/]*\.dart$/i,
+    /(shell|navigation|nav_|home_screen|main_shell|app_shell)/i,
+    /(permission|role|auth|login|user)/i,
+    /(provider|providers|state|controller)/i,
+    /(sync|cloud|firebase|supabase|storage|database|db)/i,
+    /(report|pdf|export|excel|csv)/i,
+    /(zakat|year_end|closing|executive|liquidity|inventory)/i,
+    /(settings|update)/i
+  ];
+  rules.forEach(function (re) {
+    var cands = dart.filter(function (p) { return re.test(p) && picked.indexOf(p) < 0; });
+    cands.sort(function (a, b) { return (sizes[b] || 0) - (sizes[a] || 0) || a.localeCompare(b); });
+    if (cands.length) add(cands[0]);
+  });
+  // Fill remaining slots with the largest lib dart files (likely core screens/engines)
+  dart.slice().sort(function (a, b) { return (sizes[b] || 0) - (sizes[a] || 0) || a.localeCompare(b); }).forEach(add);
+  return picked;
+}
+
+/** Builds a bounded textual snapshot: tree summary + key file excerpts. */
+function buildAdvisorSnapshot(repo, contents) {
+  repo = repo || {}; contents = contents || {};
+  var paths = (repo.paths || []).filter(function (p) { return !isBinaryPath(p); });
+  var lib = paths.filter(function (p) { return p.indexOf('lib/') === 0; });
+  var tests = paths.filter(function (p) { return p.indexOf('test/') === 0 || p.indexOf('integration_test/') === 0; });
+  var dirs = {};
+  lib.forEach(function (p) { var parts = p.split('/'); var d = parts.length > 2 ? parts.slice(0, -1).join('/') + '/' : 'lib/'; dirs[d] = (dirs[d] || 0) + 1; });
+  var lines = [];
+  lines.push('Repository: ' + (repo.repoName || '') + ' @ ' + String(repo.headSha || '').slice(0, 7) + (repo.version ? ' — app version ' + repo.version : ''));
+  lines.push('Total text files: ' + paths.length + ' | lib/: ' + lib.length + ' | tests: ' + tests.length);
+  lines.push('lib/ folders: ' + Object.keys(dirs).sort().map(function (d) { return d + ' (' + dirs[d] + ')'; }).join(', '));
+  var listed = lib.concat(tests).concat(paths.filter(function (p) { return p === 'pubspec.yaml'; }));
+  listed.sort();
+  var truncatedTree = listed.length > ADVISOR_TREE_MAX_LINES;
+  lines.push('File tree (lib/, test/, pubspec.yaml)' + (truncatedTree ? ' — first ' + ADVISOR_TREE_MAX_LINES + ' of ' + listed.length : '') + ':');
+  listed.slice(0, ADVISOR_TREE_MAX_LINES).forEach(function (p) { lines.push('  ' + p + (repo.sizes && repo.sizes[p] != null ? ' [' + repo.sizes[p] + ' B]' : '')); });
+  var core = Object.keys(contents);
+  core.forEach(function (p) {
+    var c = String(contents[p] == null ? '' : contents[p]);
+    var cut = c.length > ADVISOR_CORE_FILE_CHARS;
+    lines.push('\n===== CORE FILE: ' + p + (cut ? ' (excerpt: first ' + ADVISOR_CORE_FILE_CHARS + ' chars of ' + c.length + ')' : '') + ' =====\n' + (cut ? c.slice(0, ADVISOR_CORE_FILE_CHARS) + '\n/* EXCERPT END */' : c) + '\n===== END CORE FILE =====');
+  });
+  return { text: lines.join('\n'), coreFiles: core, treeCount: listed.length, truncatedTree: truncatedTree };
+}
+
+function normalizeAdvisorCategory(c) {
+  var s = String(c || '').trim();
+  if (ADVISOR_CATEGORIES.indexOf(s) >= 0) return s;
+  if (/أمن|أمان|صلاحي|security|permission|role/i.test(s)) return 'أمان وصلاحيات';
+  if (/تقرير|تصدير|pdf|csv|excel|report|export/i.test(s)) return 'تقارير وتصدير';
+  if (/أداء|اداء|مزامن|sync|perf/i.test(s)) return 'أداء ومزامنة';
+  if (/واجه|تجرب|ui|ux|design/i.test(s)) return 'واجهة وتجربة';
+  if (/مال|financ|account/i.test(s)) return 'ذكاء مالي';
+  return 'ذكاء مالي';
+}
+function normalizeAdvisorPriority(p) {
+  var s = String(p || '').trim().toLowerCase();
+  if (/عال|high|critical/.test(s)) return 'عالية';
+  if (/تحسين|low|nice/.test(s)) return 'تحسينية';
+  return 'متوسطة';
+}
+
+/** Parses the AI response (raw JSON, fenced JSON, {suggestions:[...]} or array) into clean suggestion objects. */
+function parseAdvisorSuggestions(text, knownPaths) {
+  var json = parseModelJson(text);
+  var arr = Array.isArray(json) ? json : (json && (json.suggestions || json.items || json.data));
+  if (!Array.isArray(arr)) throw new Error('لم تُرجع الدراسة قائمة اقتراحات صالحة.');
+  var known = knownPaths ? (knownPaths instanceof Set ? knownPaths : new Set(knownPaths)) : null;
+  var out = [];
+  var seen = {};
+  arr.forEach(function (s, i) {
+    if (!s || typeof s !== 'object') return;
+    var title = String(s.title || s.titleAr || '').trim();
+    var prompt = String(s.prompt || s.implementationPrompt || s.request || '').trim();
+    if (!title || !prompt) return;
+    var key = title.replace(/\s+/g, ' ');
+    if (seen[key]) return;
+    seen[key] = true;
+    var tf = Array.isArray(s.target_files) ? s.target_files : Array.isArray(s.targetFiles) ? s.targetFiles : [];
+    var files = [];
+    tf.forEach(function (f) {
+      var p = normalizePath(typeof f === 'string' ? f : (f && f.path) || '');
+      if (!p || files.indexOf(p) >= 0) return;
+      if (known && !known.has(p)) return;
+      files.push(p);
+    });
+    out.push({
+      id: String(s.id || ('s' + (i + 1))).slice(0, 40),
+      title: title.slice(0, 200),
+      category: normalizeAdvisorCategory(s.category),
+      priority: normalizeAdvisorPriority(s.priority),
+      reason: String(s.reason || s.rationale || '').trim().slice(0, 800),
+      target_files: files.slice(0, 8),
+      prompt: prompt.slice(0, 4000),
+      dismissed: false
+    });
+  });
+  // unique ids
+  var ids = {};
+  out.forEach(function (s, i) { if (ids[s.id]) s.id = s.id + '-' + (i + 1); ids[s.id] = true; });
+  var rank = { 'عالية': 0, 'متوسطة': 1, 'تحسينية': 2 };
+  out.sort(function (a, b) { return rank[a.priority] - rank[b.priority]; });
+  return out.slice(0, 7);
+}
+
+var ADVISOR_SYSTEM = [
+  'You are a senior Flutter/Dart product architect acting as the "AI App Evolution Advisor" for the Arabic financial analyzer app "المحلل المالي – مجموعة بن شعلان" (repo bin-shalan-flutter).',
+  'You receive a REAL snapshot of the repository: the file tree of lib/, test/ and pubspec.yaml plus excerpts of key architectural files.',
+  'Study how the app actually works: its screens, navigation, state management, data sources, sync, reports, permissions and existing services.',
+  'First infer which features ALREADY exist (for example Zakat calculation steps, year-end financial study, executive services, liquidity/receivables analysis, inventory intelligence, what-if simulator, year closing and opening balances, monthly entry approval, Onyx trial balance matching, auditor/financial-observer read-only role, PDF/CSV export, etc.).',
+  'NEVER suggest a feature that already exists or duplicates an existing one. Suggest improvements or genuinely new capabilities grounded in the actual code.',
+  'Return ONLY a JSON object: {"existingFeaturesAr": ["..."], "suggestions": [ {"id": "s1", "title": "Arabic title", "category": "ذكاء مالي" | "واجهة وتجربة" | "أداء ومزامنة" | "أمان وصلاحيات" | "تقارير وتصدير", "priority": "عالية" | "متوسطة" | "تحسينية", "reason": "1-2 Arabic sentences explaining the value based on the studied code", "target_files": ["real/path/from/tree.dart"], "prompt": "ready-to-run detailed Arabic technical implementation request for an AI coding studio in edit mode"} ] }',
+  'Rules:',
+  '- Provide 5 to 7 concrete, realistic, high-value suggestions.',
+  '- target_files must be real paths that appear in the provided file tree (or a new path inside lib/ for a genuinely new file, clearly under an existing folder).',
+  '- The prompt must be self-contained, in Arabic, preserve existing architecture (Riverpod, go_router), Arabic RTL UI, accounting correctness, and must state: use real stored data only, never hardcoded numbers, keep existing features and permissions intact.',
+  '- Never include secrets, keys or tokens.',
+  '- Do not include markdown fences.'
+].join('\n');
+
 var Engine = {
   decodeBase64Utf8: decodeBase64Utf8,
   encodeUtf8Base64: encodeUtf8Base64,
@@ -1137,7 +1441,12 @@ var Engine = {
   checkDartBalance: checkDartBalance,
   isGuardProtectedPath: isGuardProtectedPath,
   scanSecrets: scanSecrets,
-  lintChanges: lintChanges
+  lintChanges: lintChanges,
+  selectAdvisorCoreFiles: selectAdvisorCoreFiles,
+  buildAdvisorSnapshot: buildAdvisorSnapshot,
+  parseAdvisorSuggestions: parseAdvisorSuggestions,
+  normalizeAdvisorCategory: normalizeAdvisorCategory,
+  normalizeAdvisorPriority: normalizeAdvisorPriority
 };
 if (typeof globalThis !== 'undefined') globalThis.BinShalanStudioEngine = Engine;
 if (typeof document === 'undefined') return;
@@ -2518,6 +2827,7 @@ function init() {
   initEvents();
   initV5();
   initV8();
+  initV9();
   $('composerPresetsBtn').addEventListener('click', function () { renderPresets(); openModal('presetsModal'); });
   $('composerFilesBtn').addEventListener('click', openFiles);
   // Resume polling for committed jobs whose build was still pending
@@ -2529,7 +2839,7 @@ function init() {
  *  v5 — smart services (consult mode, diff gate, auto-fix, explorer,
  *  presets, sessions, force update). All keys stay in localStorage only.
  * ==================================================================== */
-var STUDIO_VERSION = 'v8';
+var STUDIO_VERSION = 'v9';
 var LS5 = {
   sessions: 'binshalan_studio_sessions_v5',
   prompts: 'binshalan_studio_custom_prompts_v5'
@@ -2668,7 +2978,7 @@ function renderSessions() {
 }
 
 /* ---------------------------- drawers (v5) ---------------------------- */
-function anyModalOpen() { return ['settingsModal', 'presetsModal', 'diffModal'].some(function (id) { var el = $(id); return el && el.classList.contains('open'); }); }
+function anyModalOpen() { return ['settingsModal', 'presetsModal', 'diffModal', 'advisorModal'].some(function (id) { var el = $(id); return el && el.classList.contains('open'); }); }
 function anyDrawerOpen() { return ['buildsDrawer', 'filesDrawer', 'sessionsDrawer'].some(function (id) { var el = $(id); return el && el.classList.contains('open'); }); }
 function syncOverlay() { $('overlay').classList.toggle('show', anyModalOpen() || (anyDrawerOpen() && !(isDesktop() && $('buildsDrawer').classList.contains('open') && !['filesDrawer', 'sessionsDrawer'].some(function (id) { return $(id).classList.contains('open'); })))); }
 function openDrawer(id) {
@@ -3781,6 +4091,192 @@ function initV8() {
     if (d.unpin) togglePin(d.unpin);
     if (d.unpinAll) { savePinned([]); renderPinned(); if (repoTreeCache) renderExplorer(); }
     if (d.lintFix) lintAutoFix(d.lintFix);
+  });
+}
+
+
+/* ======================================================================
+ *  v9 — AI App Evolution Advisor UI («💡 اقتراحات تطوير ذكية»)
+ * ==================================================================== */
+var LS9 = { advisor: 'binshalan_studio_advisor_v9' };
+var advisorState = null;
+var advisorBusy = false;
+
+function loadAdvisor() {
+  try {
+    var a = JSON.parse(storageGet(LS9.advisor) || 'null');
+    if (a && typeof a === 'object' && Array.isArray(a.suggestions)) return a;
+  } catch (e) {}
+  return null;
+}
+function saveAdvisor() { if (advisorState) storageSet(LS9.advisor, JSON.stringify(advisorState)); else storageRemove(LS9.advisor); }
+function advisorActive() { return advisorState && Array.isArray(advisorState.suggestions) ? advisorState.suggestions.filter(function (s) { return !s.dismissed; }) : []; }
+function updateAdvisorBadge() {
+  var n = advisorActive().length;
+  ['advisorBadge', 'advisorChipBadge'].forEach(function (id) {
+    var el = $(id); if (!el) return;
+    el.hidden = !n; el.textContent = String(n);
+  });
+}
+function openAdvisor() { renderAdvisor(); openModal('advisorModal'); }
+function closeAdvisor() { closeModal('advisorModal'); }
+
+function advisorMissingHtml() {
+  var missing = missingAiKeys();
+  if (!settings.githubToken) missing.push('رمز GitHub');
+  if (!missing.length) return '';
+  return '<div class="alert warn">⚠️ لدراسة التطبيق يلزم إدخال: ' + esc(missing.join(' و ')) + '.<div class="actions" style="margin-top:6px"><button class="btn small primary" type="button" data-open-settings>⚙️ فتح الإعدادات</button></div></div>';
+}
+
+function renderAdvisor() {
+  var body = $('advisorBody'); if (!body) return;
+  updateAdvisorBadge();
+  var focus = (advisorState && advisorState.focus) || 'all';
+  var h = '<p class="hint" style="margin-top:0">يدرس المستشار الكود الفعلي لتطبيق بن شعلان من المستودع (<code>' + esc(repoParts().full) + '</code> — الفرع <code>' + esc(settings.branch || 'main') + '</code>): شجرة الملفات وأهم الملفات المعمارية، ثم يقترح عبر <strong>' + esc(providerLabel()) + '</strong> تطويرات جديدة غير موجودة مسبقاً في التطبيق.</p>';
+  h += advisorMissingHtml();
+  h += '<div class="advisor-controls"><label for="advisorFocus">تركيز الدراسة:</label><select id="advisorFocus">' + Object.keys(ADVISOR_FOCUS).map(function (k) {
+    return '<option value="' + k + '"' + (k === focus ? ' selected' : '') + '>' + esc(ADVISOR_FOCUS[k]) + '</option>';
+  }).join('') + '</select>';
+  var hasStudy = !!(advisorState && advisorState.suggestions && advisorState.suggestions.length);
+  h += '<button class="btn primary" type="button" id="advisorRunBtn"' + (advisorBusy ? ' disabled' : '') + '>' + (advisorBusy ? '⏳ جاري الدراسة...' : hasStudy ? '🔄 إعادة دراسة التطبيق' : '🔍 دراسة التطبيق واقتراح تطويرات جديدة') + '</button></div>';
+  h += '<div class="test-result" id="advisorStatus">' + (advisorState && advisorState.lastError ? '❌ ' + esc(advisorState.lastError) : '') + '</div>';
+  if (hasStudy) {
+    var when = advisorState.generatedAt ? fmtTime(advisorState.generatedAt) : '';
+    h += '<div class="advisor-meta">🕒 آخر دراسة: ' + esc(when) + (advisorState.commitSha ? ' · الالتزام <code>' + esc(String(advisorState.commitSha).slice(0, 7)) + '</code>' : '') + (advisorState.version ? ' · إصدار التطبيق <code>' + esc(advisorState.version) + '</code>' : '') + ' · التركيز: ' + esc(ADVISOR_FOCUS[advisorState.focus] || 'شامل') + (advisorState.provider ? ' · ' + esc(advisorState.provider) : '') + '</div>';
+    if (advisorState.coreFiles && advisorState.coreFiles.length) h += '<details class="preview-file"><summary>📚 الملفات التي دُرست (' + advisorState.coreFiles.length + ')</summary><ul class="files">' + advisorState.coreFiles.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></details>';
+    if (advisorState.existingFeatures && advisorState.existingFeatures.length) h += '<details class="preview-file"><summary>✅ ميزات موجودة رصدها المستشار (' + advisorState.existingFeatures.length + ')</summary><ul>' + advisorState.existingFeatures.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></details>';
+    var active = advisorActive();
+    h += active.length ? '<div class="advisor-list">' + active.map(advisorCardHtml).join('') + '</div>' : '<div class="alert warn">تم إخفاء جميع الاقتراحات. اضغط «🔄 إعادة دراسة التطبيق» للحصول على اقتراحات جديدة.</div>';
+    var hidden = advisorState.suggestions.length - active.length;
+    if (hidden > 0 && active.length) h += '<div class="hint">اقتراحات مخفية: ' + hidden + ' — <button class="btn small" type="button" id="advisorRestoreBtn">↩️ إظهار المخفية</button></div>';
+  } else if (!advisorBusy) {
+    h += '<div class="advisor-empty"><div style="font-size:34px">💡</div><strong>لم تتم دراسة التطبيق بعد</strong><p class="hint">اضغط «🔍 دراسة التطبيق واقتراح تطويرات جديدة» ليقترح المستشار 5–7 تطويرات واقعية مبنية على الكود الفعلي، مع إمكانية تنفيذ كل اقتراح أو مناقشته مباشرة.</p></div>';
+  }
+  body.innerHTML = h;
+  var run = $('advisorRunBtn'); if (run) run.addEventListener('click', function () { runAdvisorStudy($('advisorFocus').value); });
+  var rs = $('advisorRestoreBtn'); if (rs) rs.addEventListener('click', function () { advisorState.suggestions.forEach(function (s) { s.dismissed = false; }); saveAdvisor(); renderAdvisor(); });
+}
+
+function advisorCardHtml(s) {
+  var pr = s.priority === 'عالية' ? 'high' : s.priority === 'تحسينية' ? 'low' : 'mid';
+  var h = '<div class="advisor-card" data-adv-id="' + esc(s.id) + '">';
+  h += '<div class="advisor-card-head"><strong>' + esc(s.title) + '</strong><button class="btn small" type="button" data-adv-hide="' + esc(s.id) + '" title="إخفاء هذا الاقتراح">✕ إخفاء</button></div>';
+  h += '<div class="advisor-tags"><span class="adv-cat">🏷️ ' + esc(s.category) + '</span><span class="adv-pri ' + pr + '">الأولوية: ' + esc(s.priority) + '</span></div>';
+  if (s.reason) h += '<div class="advisor-reason">' + esc(s.reason) + '</div>';
+  if (s.target_files && s.target_files.length) h += '<div class="advisor-files">' + s.target_files.map(function (p) { return '<code class="adv-file">📄 ' + esc(p) + '</code>'; }).join('') + '</div>';
+  h += '<details class="preview-file"><summary>📝 طلب التنفيذ الجاهز</summary><pre style="direction:rtl;text-align:right;white-space:pre-wrap;font-family:var(--font)">' + esc(s.prompt) + '</pre></details>';
+  h += '<div class="actions"><button class="btn success small" type="button" data-adv-exec="' + esc(s.id) + '">⚡ نفّذ هذا التطوير</button><button class="btn small" type="button" data-adv-discuss="' + esc(s.id) + '">💬 ناقش الفكرة</button></div>';
+  h += '</div>';
+  return h;
+}
+function advisorFind(id) {
+  if (!advisorState) return null;
+  for (var i = 0; i < advisorState.suggestions.length; i++) if (advisorState.suggestions[i].id === id) return advisorState.suggestions[i];
+  return null;
+}
+
+async function runAdvisorStudy(focus) {
+  if (advisorBusy) return;
+  focus = ADVISOR_FOCUS[focus] ? focus : 'all';
+  var missing = missingAiKeys();
+  if (!settings.githubToken) missing.push('رمز GitHub');
+  if (missing.length) { renderAdvisor(); var st0 = $('advisorStatus'); if (st0) { st0.className = 'test-result err'; st0.textContent = '⚠️ يلزم إدخال: ' + missing.join(' و ') + ' من الإعدادات.'; } return; }
+  advisorBusy = true;
+  renderAdvisor();
+  var st = $('advisorStatus');
+  function status(t) { st = $('advisorStatus'); if (st) { st.className = 'test-result'; st.textContent = t; } }
+  try {
+    status('⏳ الخطوة 1: قراءة شجرة ملفات المستودع...');
+    var repo = await inspectRepo();
+    var ver = parsePubspecVersion(repo.pubspec);
+    var core = selectAdvisorCoreFiles(repo.paths, repo.sizes);
+    status('⏳ الخطوة 2: قراءة ' + core.length + ' من الملفات المعمارية الأساسية...');
+    var contents = await fetchFiles(core, repo.headSha);
+    if (contents['pubspec.yaml'] == null) contents['pubspec.yaml'] = repo.pubspec;
+    var snap = buildAdvisorSnapshot({
+      paths: repo.paths, sizes: repo.sizes, headSha: repo.headSha, repoName: repoParts().full,
+      version: ver ? ver.major + '.' + ver.minor + '.' + ver.patch + '+' + ver.build : ''
+    }, contents);
+    status('⏳ الخطوة 3: تحليل التطبيق واقتراح التطويرات عبر ' + providerLabel() + '...');
+    var prev = advisorState && advisorState.suggestions ? advisorState.suggestions.map(function (s) { return '- ' + s.title; }).join('\n') : '';
+    var prompt = 'Focus area requested by the user: ' + ADVISOR_FOCUS[focus] + (focus === 'all' ? ' (cover different categories)' : ' (prioritize suggestions in this area, others allowed if highly valuable)') +
+      (prev ? '\n\nSuggestions from the previous study (avoid repeating them verbatim; propose fresh or improved ideas):\n' + prev : '') +
+      '\n\nREAL CODEBASE SNAPSHOT:\n' + snap.text;
+    var out = await geminiGenerate({ system: ADVISOR_SYSTEM, contents: [{ role: 'user', parts: [{ text: prompt }] }], temperature: 0.4 });
+    var suggestions = parseAdvisorSuggestions(out, repo.pathSet);
+    if (!suggestions.length) throw new Error('لم تُرجع الدراسة أي اقتراح صالح. حاول مرة أخرى.');
+    var existing = [];
+    try { var j = parseModelJson(out); if (j && Array.isArray(j.existingFeaturesAr)) existing = j.existingFeaturesAr.map(String).slice(0, 30); } catch (e) {}
+    advisorState = {
+      generatedAt: Date.now(), commitSha: repo.headSha,
+      version: ver ? ver.major + '.' + ver.minor + '.' + ver.patch + '+' + ver.build : '',
+      focus: focus, provider: providerLabel(), coreFiles: snap.coreFiles, existingFeatures: existing,
+      suggestions: suggestions, lastError: ''
+    };
+    saveAdvisor();
+    advisorBusy = false;
+    renderAdvisor();
+    st = $('advisorStatus'); if (st) { st.className = 'test-result ok'; st.textContent = '✅ اكتملت الدراسة: ' + suggestions.length + ' اقتراحات تطوير.'; }
+  } catch (e) {
+    advisorBusy = false;
+    var msg = e && e.message ? e.message : String(e);
+    if (advisorState) { advisorState.lastError = msg; }
+    renderAdvisor();
+    st = $('advisorStatus'); if (st) { st.className = 'test-result err'; st.textContent = '❌ ' + msg; }
+  }
+}
+
+function advisorPinTargets(files) {
+  var a = loadPinned();
+  var added = 0;
+  (files || []).forEach(function (p) {
+    p = normalizePath(p);
+    if (!p || isBinaryPath(p) || isProtectedPath(p) || a.indexOf(p) >= 0) return;
+    if (a.length >= MAX_PINNED_FILES) return;
+    a.push(p); added++;
+  });
+  savePinned(a);
+  renderPinned();
+  if (repoTreeCache) renderExplorer();
+  return added;
+}
+function advisorExecute(id) {
+  var s = advisorFind(id); if (!s) return;
+  closeAdvisor();
+  applyWorkMode('edit');
+  var n = advisorPinTargets(s.target_files);
+  prefillComposer(s.prompt);
+  toast('⚡ تم تجهيز طلب التنفيذ في وضع التعديل' + (n ? ' وتثبيت ' + n + ' من الملفات المستهدفة' : '') + ' — راجعه ثم اضغط إرسال');
+}
+function advisorDiscuss(id) {
+  var s = advisorFind(id); if (!s) return;
+  closeAdvisor();
+  applyWorkMode('ask');
+  var n = advisorPinTargets(s.target_files);
+  prefillComposer('ناقش معي هذه الفكرة لتطوير التطبيق قبل تنفيذها: «' + s.title + '».\n\nسبب الاقتراح: ' + (s.reason || '—') + (s.target_files && s.target_files.length ? '\nالملفات المستهدفة: ' + s.target_files.join('، ') : '') + '\n\nطلب التنفيذ المقترح:\n' + s.prompt + '\n\nحلّل الفكرة: هل هي مناسبة؟ ما البدائل والمخاطر؟ وما خطة التنفيذ المقترحة؟');
+  toast('💬 تم تحميل الفكرة في وضع الاستشارة' + (n ? ' وتثبيت ' + n + ' من الملفات المستهدفة' : ''));
+}
+function advisorHide(id) {
+  var s = advisorFind(id); if (!s) return;
+  s.dismissed = true; saveAdvisor(); renderAdvisor();
+}
+
+function initV9() {
+  advisorState = loadAdvisor();
+  updateAdvisorBadge();
+  if ($('advisorToggle')) $('advisorToggle').addEventListener('click', openAdvisor);
+  if ($('advisorChip')) $('advisorChip').addEventListener('click', openAdvisor);
+  document.querySelectorAll('[data-close-v9]').forEach(function (b) { b.addEventListener('click', function () { closeModal(b.dataset.closeV9); }); });
+  $('overlay').addEventListener('click', function () { closeModal('advisorModal'); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal('advisorModal'); });
+  document.body.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('button') : null;
+    if (!t) return;
+    var d = t.dataset;
+    if (d.advExec) advisorExecute(d.advExec);
+    if (d.advDiscuss) advisorDiscuss(d.advDiscuss);
+    if (d.advHide) advisorHide(d.advHide);
+    if (t.hasAttribute('data-open-settings') && $('advisorModal') && $('advisorModal').classList.contains('open')) closeAdvisor();
   });
 }
 
