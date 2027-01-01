@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bin-shalan-studio-pwa-v11';
+const CACHE_NAME = 'bin-shalan-studio-pwa-v12';
 const CACHE_PREFIX = 'bin-shalan-studio-pwa-';
 const SHELL_ROOT = './';
 const SHELL_DOC = './index.html';

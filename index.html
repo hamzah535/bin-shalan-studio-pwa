@@ -597,7 +597,7 @@ body.panels-open #pwaInstallBtn, body.panels-open .toast{visibility:hidden !impo
     <div class="logo" aria-hidden="true">بش</div>
     <div style="min-width:0">
       <h1>استوديو تطوير تطبيق بن شعلان</h1>
-      <div class="sub">النسخة المحلية المستقلة — بدون تسجيل دخول وبدون خادم <span class="ver-badge" id="studioVersionBadge">v11</span></div>
+      <div class="sub">النسخة المحلية المستقلة — بدون تسجيل دخول وبدون خادم <span class="ver-badge" id="studioVersionBadge">v12</span></div>
     </div>
   </div>
   <div class="header-actions">
@@ -899,7 +899,7 @@ body.panels-open #pwaInstallBtn, body.panels-open .toast{visibility:hidden !impo
       <button class="btn block" id="forceUpdateBtn" type="button">🔄 تحديث الاستوديو لأحدث نسخة</button>
       <div class="hint">يمسح النسخة المخزنة مؤقتاً (Service Worker والكاش) ويعيد تحميل أحدث نسخة من الاستوديو. مفاتيحك ومحادثاتك وإعداداتك لا تتأثر.</div>
       <div class="test-result" id="forceUpdateStatus"></div>
-      <div class="hint">إصدار واجهة الاستوديو: <strong>v11</strong></div>
+      <div class="hint">إصدار واجهة الاستوديو: <strong>v12</strong></div>
 
       <div class="section-title">روابط مباشرة لإنشاء المفاتيح</div>
       <div class="links">
@@ -3065,7 +3065,7 @@ function init() {
  *  v5 — smart services (consult mode, diff gate, auto-fix, explorer,
  *  presets, sessions, force update). All keys stay in localStorage only.
  * ==================================================================== */
-var STUDIO_VERSION = 'v11';
+var STUDIO_VERSION = 'v12';
 var LS5 = {
   sessions: 'binshalan_studio_sessions_v5',
   prompts: 'binshalan_studio_custom_prompts_v5'
@@ -4845,6 +4845,1997 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     btn.style.display = 'none';
   });
 })();
+</script>
+<script>
+/* Bin Shalan Studio v12 — «محوّل PDF إلى Word» core engine.
+   Pure JS, no network, no CDN. Works in browsers (DecompressionStream) and Node >= 18.
+   Exposes globalThis.BnshPdf2Docx = { parsePdf, buildDocx, convert, ... }. */
+(function (root) {
+'use strict';
+
+/* ============================ bytes helpers ============================ */
+function latin1(bytes, start, end) {
+  start = start || 0; end = end == null ? bytes.length : end;
+  var out = '', CH = 8192;
+  for (var i = start; i < end; i += CH) out += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(end, i + CH)));
+  return out;
+}
+function strToBytes(s) { var a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 255; return a; }
+function utf8Bytes(s) { return new TextEncoder().encode(s); }
+function concatBytes(list) {
+  var n = 0, i; for (i = 0; i < list.length; i++) n += list[i].length;
+  var out = new Uint8Array(n), o = 0;
+  for (i = 0; i < list.length; i++) { out.set(list[i], o); o += list[i].length; }
+  return out;
+}
+async function inflate(bytes) {
+  var tries = ['deflate', 'deflate-raw'];
+  var lastErr = null;
+  for (var t = 0; t < tries.length; t++) {
+    try {
+      var ds = new DecompressionStream(tries[t]);
+      var stream = new Blob([bytes]).stream().pipeThrough(ds);
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    } catch (e) { lastErr = e; }
+  }
+  // tolerate truncated streams: try partial
+  throw lastErr || new Error('inflate failed');
+}
+function asciiHexDecode(bytes) {
+  var s = latin1(bytes).replace(/[^0-9A-Fa-f>]/g, '');
+  var end = s.indexOf('>'); if (end >= 0) s = s.slice(0, end);
+  if (s.length % 2) s += '0';
+  var out = new Uint8Array(s.length / 2);
+  for (var i = 0; i < out.length; i++) out[i] = parseInt(s.substr(i * 2, 2), 16);
+  return out;
+}
+function ascii85Decode(bytes) {
+  var s = latin1(bytes).replace(/\s/g, '');
+  if (s.slice(0, 2) === '<~') s = s.slice(2);
+  var end = s.indexOf('~>'); if (end >= 0) s = s.slice(0, end);
+  var out = [], group = [];
+  for (var i = 0; i < s.length; i++) {
+    var c = s[i];
+    if (c === 'z' && group.length === 0) { out.push(0, 0, 0, 0); continue; }
+    group.push(c.charCodeAt(0) - 33);
+    if (group.length === 5) {
+      var v = 0; for (var k = 0; k < 5; k++) v = v * 85 + group[k];
+      out.push((v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255); group = [];
+    }
+  }
+  if (group.length > 1) {
+    var n = group.length; while (group.length < 5) group.push(84);
+    var v2 = 0; for (var k2 = 0; k2 < 5; k2++) v2 = v2 * 85 + group[k2];
+    var b = [(v2 >>> 24) & 255, (v2 >>> 16) & 255, (v2 >>> 8) & 255, v2 & 255];
+    for (var j = 0; j < n - 1; j++) out.push(b[j]);
+  }
+  return new Uint8Array(out);
+}
+function runLengthDecode(bytes) {
+  var out = [], i = 0;
+  while (i < bytes.length) {
+    var l = bytes[i++];
+    if (l === 128) break;
+    if (l < 128) { for (var j = 0; j <= l && i < bytes.length; j++) out.push(bytes[i++]); }
+    else { var v = bytes[i++]; for (var k = 0; k < 257 - l; k++) out.push(v); }
+  }
+  return new Uint8Array(out);
+}
+function undoPredictor(data, parms, resolve) {
+  var pred = resolve(parms && parms.Predictor) || 1;
+  if (pred <= 1) return data;
+  var colors = resolve(parms.Colors) || 1, bpc = resolve(parms.BitsPerComponent) || 8, columns = resolve(parms.Columns) || 1;
+  var bpp = Math.max(1, Math.ceil(colors * bpc / 8));
+  var rowLen = Math.ceil(colors * bpc * columns / 8);
+  if (pred === 2) {
+    if (bpc !== 8) return data;
+    for (var r = 0; r + rowLen <= data.length; r += rowLen)
+      for (var i = bpp; i < rowLen; i++) data[r + i] = (data[r + i] + data[r + i - bpp]) & 255;
+    return data;
+  }
+  var rows = Math.floor(data.length / (rowLen + 1));
+  var out = new Uint8Array(rows * rowLen);
+  var prev = new Uint8Array(rowLen);
+  for (var y = 0; y < rows; y++) {
+    var ft = data[y * (rowLen + 1)];
+    var src = y * (rowLen + 1) + 1, dst = y * rowLen;
+    for (var x = 0; x < rowLen; x++) {
+      var raw = data[src + x];
+      var a = x >= bpp ? out[dst + x - bpp] : 0;
+      var b = prev[x];
+      var c = x >= bpp ? prev[x - bpp] : 0;
+      var v;
+      switch (ft) {
+        case 0: v = raw; break;
+        case 1: v = raw + a; break;
+        case 2: v = raw + b; break;
+        case 3: v = raw + ((a + b) >> 1); break;
+        case 4: {
+          var p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+          v = raw + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c); break;
+        }
+        default: v = raw;
+      }
+      out[dst + x] = v & 255;
+    }
+    prev = out.subarray(dst, dst + rowLen);
+  }
+  return out;
+}
+
+/* ============================ PDF object model ============================ */
+function Name(n) { this.name = n; }
+function Ref(num, gen) { this.num = num; this.gen = gen; }
+function Stream(dict, raw) { this.dict = dict; this.raw = raw; }
+function isWS(c) { return c === 0 || c === 9 || c === 10 || c === 12 || c === 13 || c === 32; }
+function isDelim(c) { return isWS(c) || c === 40 || c === 41 || c === 60 || c === 62 || c === 91 || c === 93 || c === 123 || c === 125 || c === 47 || c === 37; }
+
+function Lexer(bytes, pos) { this.b = bytes; this.p = pos || 0; this.s = null; }
+Lexer.prototype.str = function () { if (this.s === null || this.sBytes !== this.b) { this.s = latin1(this.b); this.sBytes = this.b; } return this.s; };
+Lexer.prototype.skip = function () {
+  var b = this.b;
+  for (;;) {
+    while (this.p < b.length && isWS(b[this.p])) this.p++;
+    if (b[this.p] === 37) { while (this.p < b.length && b[this.p] !== 10 && b[this.p] !== 13) this.p++; continue; }
+    break;
+  }
+};
+Lexer.prototype.readName = function () {
+  var b = this.b, out = '';
+  this.p++; // '/'
+  while (this.p < b.length && !isDelim(b[this.p])) {
+    var c = b[this.p];
+    if (c === 35 && this.p + 2 < b.length) { out += String.fromCharCode(parseInt(latin1(b, this.p + 1, this.p + 3), 16)); this.p += 3; }
+    else { out += String.fromCharCode(c); this.p++; }
+  }
+  return new Name(out);
+};
+Lexer.prototype.readLiteralString = function () {
+  var b = this.b, depth = 1, out = [];
+  this.p++;
+  while (this.p < b.length) {
+    var c = b[this.p++];
+    if (c === 92) {
+      var e = b[this.p++];
+      if (e === 110) out.push(10); else if (e === 114) out.push(13); else if (e === 116) out.push(9);
+      else if (e === 98) out.push(8); else if (e === 102) out.push(12);
+      else if (e === 13) { if (b[this.p] === 10) this.p++; }
+      else if (e === 10) { /* skip */ }
+      else if (e >= 48 && e <= 55) {
+        var oct = e - 48;
+        for (var k = 0; k < 2 && b[this.p] >= 48 && b[this.p] <= 55; k++) oct = oct * 8 + (b[this.p++] - 48);
+        out.push(oct & 255);
+      } else out.push(e);
+    } else if (c === 40) { depth++; out.push(c); }
+    else if (c === 41) { depth--; if (depth === 0) break; out.push(c); }
+    else out.push(c);
+  }
+  return { str: out, hex: false };
+};
+Lexer.prototype.readHexString = function () {
+  var b = this.b, hex = '';
+  this.p++;
+  while (this.p < b.length && b[this.p] !== 62) { var ch = String.fromCharCode(b[this.p++]); if (/[0-9A-Fa-f]/.test(ch)) hex += ch; }
+  this.p++;
+  if (hex.length % 2) hex += '0';
+  var out = [];
+  for (var i = 0; i < hex.length; i += 2) out.push(parseInt(hex.substr(i, 2), 16));
+  return { str: out, hex: true };
+};
+Lexer.prototype.readObject = function () {
+  this.skip();
+  var b = this.b;
+  if (this.p >= b.length) return undefined;
+  var c = b[this.p];
+  if (c === 47) return this.readName();
+  if (c === 40) return this.readLiteralString();
+  if (c === 60) {
+    if (b[this.p + 1] === 60) return this.readDict();
+    return this.readHexString();
+  }
+  if (c === 91) {
+    this.p++;
+    var arr = [];
+    for (;;) {
+      this.skip();
+      if (this.p >= b.length) break;
+      if (b[this.p] === 93) { this.p++; break; }
+      var before = this.p;
+      var v = this.readObject();
+      if (this.p === before) { this.p++; continue; }
+      arr.push(v);
+    }
+    return arr;
+  }
+  if (c === 93 || c === 62) { this.p++; return undefined; }
+  // number / keyword / ref
+  var s = this.str();
+  var m = /^[+\-]?(\d+\.?\d*|\.\d+)/.exec(s.slice(this.p, this.p + 40));
+  if (m && (c === 43 || c === 45 || c === 46 || (c >= 48 && c <= 57))) {
+    var numTok = m[0];
+    var n = parseFloat(numTok);
+    var save = this.p;
+    this.p += numTok.length;
+    if (/^\d+$/.test(numTok)) {
+      var p2 = this.p;
+      this.skip();
+      var m2 = /^\d+/.exec(s.slice(this.p, this.p + 12));
+      if (m2) {
+        var after = this.p + m2[0].length;
+        var p3 = after;
+        while (p3 < b.length && isWS(b[p3])) p3++;
+        if (b[p3] === 82 && (p3 + 1 >= b.length || isDelim(b[p3 + 1]))) {
+          this.p = p3 + 1;
+          return new Ref(n, parseInt(m2[0], 10));
+        }
+      }
+      this.p = p2;
+    }
+    return n;
+  }
+  // keyword
+  var start = this.p;
+  while (this.p < b.length && !isDelim(b[this.p])) this.p++;
+  if (this.p === start) { this.p++; return undefined; }
+  var kw = s.slice(start, this.p);
+  if (kw === 'true') return true;
+  if (kw === 'false') return false;
+  if (kw === 'null') return null;
+  return { kw: kw };
+};
+Lexer.prototype.readDict = function () {
+  var b = this.b;
+  this.p += 2;
+  var d = {};
+  for (;;) {
+    this.skip();
+    if (this.p >= b.length) break;
+    if (b[this.p] === 62 && b[this.p + 1] === 62) { this.p += 2; break; }
+    if (b[this.p] !== 47) {
+      var before = this.p;
+      this.readObject();
+      if (this.p === before) this.p++;
+      continue;
+    }
+    var key = this.readName().name;
+    var val = this.readObject();
+    d[key] = val;
+  }
+  return d;
+};
+
+function PdfDoc(bytes) {
+  this.bytes = bytes;
+  this.objects = new Map(); // num -> { value, gen }
+  this.warnings = [];
+}
+PdfDoc.prototype.resolve = function (v, depth) {
+  depth = depth || 0;
+  while (v instanceof Ref && depth++ < 64) {
+    var o = this.objects.get(v.num);
+    v = o ? o.value : undefined;
+  }
+  return v;
+};
+PdfDoc.prototype.get = function (dict, key) { return dict ? this.resolve(dict[key]) : undefined; };
+PdfDoc.prototype.decodeStream = async function (st) {
+  if (!(st instanceof Stream)) return st;
+  if (st.decoded) return st.decoded;
+  var self = this;
+  var data = st.raw;
+  var filters = this.resolve(st.dict.Filter);
+  if (filters instanceof Name) filters = [filters];
+  if (!Array.isArray(filters)) filters = [];
+  var parms = this.resolve(st.dict.DecodeParms || st.dict.DP);
+  if (parms && !Array.isArray(parms)) parms = [parms];
+  st.imageFilters = [];
+  for (var i = 0; i < filters.length; i++) {
+    var f = this.resolve(filters[i]);
+    var fname = f instanceof Name ? f.name : String(f);
+    var pm = parms ? this.resolve(parms[i]) : null;
+    if (fname === 'FlateDecode' || fname === 'Fl') {
+      try { data = await inflate(data); } catch (e) { this.warnings.push('تعذّر فك ضغط جزء من الملف'); data = new Uint8Array(0); }
+      if (pm) data = undoPredictor(data, pm, function (x) { return self.resolve(x); });
+    } else if (fname === 'ASCIIHexDecode' || fname === 'AHx') data = asciiHexDecode(data);
+    else if (fname === 'ASCII85Decode' || fname === 'A85') data = ascii85Decode(data);
+    else if (fname === 'RunLengthDecode' || fname === 'RL') data = runLengthDecode(data);
+    else { st.imageFilters.push(fname); st.finalFilter = fname; break; }
+  }
+  st.decoded = data;
+  return data;
+};
+
+async function loadPdfObjects(bytes) {
+  var doc = new PdfDoc(bytes);
+  var s = latin1(bytes);
+  if (s.slice(0, 5) !== '%PDF-' && s.indexOf('%PDF-') < 0) throw new Error('الملف ليس ملف PDF صالحاً.');
+  var re = /(\d+)[\r\n\t ]+(\d+)[\r\n\t ]+obj\b/g;
+  var m;
+  var positions = [];
+  while ((m = re.exec(s))) {
+    // ensure not inside something: previous char boundary
+    if (m.index > 0 && /[0-9]/.test(s[m.index - 1])) continue;
+    positions.push({ num: parseInt(m[1], 10), gen: parseInt(m[2], 10), start: m.index, body: m.index + m[0].length });
+  }
+  var objStreams = [];
+  for (var i = 0; i < positions.length; i++) {
+    var p = positions[i];
+    var lx = new Lexer(bytes, p.body);
+    var val;
+    try { val = lx.readObject(); } catch (e) { continue; }
+    lx.skip();
+    if (s.substr(lx.p, 6) === 'stream') {
+      var sp = lx.p + 6;
+      if (bytes[sp] === 13 && bytes[sp + 1] === 10) sp += 2; else if (bytes[sp] === 10 || bytes[sp] === 13) sp += 1;
+      var dict = val && !(val instanceof Stream) ? val : {};
+      var len = dict.Length;
+      var lenResolved = len instanceof Ref ? null : len;
+      var end = -1;
+      if (typeof lenResolved === 'number' && sp + lenResolved <= bytes.length) {
+        var after = s.slice(sp + lenResolved, sp + lenResolved + 22);
+        if (/^\s*endstream/.test(after)) end = sp + lenResolved;
+      }
+      if (end < 0) {
+        var es = s.indexOf('endstream', sp);
+        if (es < 0) es = bytes.length;
+        end = es;
+        while (end > sp && (bytes[end - 1] === 10 || bytes[end - 1] === 13)) end--;
+      }
+      val = new Stream(dict, bytes.subarray(sp, end));
+    }
+    doc.objects.set(p.num, { value: val, gen: p.gen, order: i });
+    if (val instanceof Stream && val.dict && val.dict.Type instanceof Name && val.dict.Type.name === 'ObjStm') objStreams.push(val);
+  }
+  // resolve indirect lengths
+  doc.objects.forEach(function (o) {
+    if (o.value instanceof Stream && o.value.dict.Length instanceof Ref) {
+      var L = doc.resolve(o.value.dict.Length);
+      if (typeof L === 'number') {
+        var st = o.value;
+        // recompute end if the guessed endstream scan was used and length fits
+        var startIdx = st.raw.byteOffset - bytes.byteOffset;
+        if (startIdx + L <= bytes.length) {
+          var tail = s.slice(startIdx + L, startIdx + L + 22);
+          if (/^\s*endstream/.test(tail)) st.raw = bytes.subarray(startIdx, startIdx + L);
+        }
+      }
+    }
+  });
+  // expand object streams (objects not defined directly override? direct definitions win if newer; simple: fill missing)
+  for (var k = 0; k < objStreams.length; k++) {
+    var os = objStreams[k];
+    var data;
+    try { data = await doc.decodeStream(os); } catch (e) { continue; }
+    var n = doc.resolve(os.dict.N) || 0, first = doc.resolve(os.dict.First) || 0;
+    var head = latin1(data, 0, first).trim().split(/\s+/).map(Number);
+    for (var j = 0; j < n; j++) {
+      var onum = head[j * 2], off = head[j * 2 + 1];
+      if (onum == null || off == null) continue;
+      if (doc.objects.has(onum)) continue;
+      try {
+        var l2 = new Lexer(data, first + off);
+        doc.objects.set(onum, { value: l2.readObject(), gen: 0, order: 1e9 + k });
+      } catch (e) {}
+    }
+  }
+  // trailer / root
+  var rootRef = null;
+  var tr = /trailer\s*<</g, tm;
+  while ((tm = tr.exec(s))) {
+    var l3 = new Lexer(bytes, tm.index + 7);
+    try { var td = l3.readObject(); if (td && td.Root) rootRef = td.Root; if (td && td.Encrypt) doc.encrypted = true; } catch (e) {}
+  }
+  doc.objects.forEach(function (o) {
+    var v = o.value;
+    var d = v instanceof Stream ? v.dict : v;
+    if (d && d.Type instanceof Name && d.Type.name === 'XRef' && d.Root) { rootRef = d.Root; if (d.Encrypt) doc.encrypted = true; }
+  });
+  if (rootRef) doc.catalog = doc.resolve(rootRef);
+  if (!doc.catalog) {
+    doc.objects.forEach(function (o) {
+      var d = o.value instanceof Stream ? o.value.dict : o.value;
+      if (!doc.catalog && d && d.Type instanceof Name && d.Type.name === 'Catalog') doc.catalog = d;
+    });
+  }
+  if (doc.encrypted) throw new Error('ملف PDF محمي بكلمة مرور — لا يمكن قراءته.');
+  if (!doc.catalog) throw new Error('تعذّرت قراءة بنية ملف PDF (لا يوجد فهرس صفحات).');
+  return doc;
+}
+
+function collectPages(doc) {
+  var pages = [];
+  var seen = new Set();
+  function walk(node, inherited, depth) {
+    node = doc.resolve(node);
+    if (!node || depth > 64) return;
+    if (node instanceof Stream) node = node.dict;
+    if (seen.has(node)) return; seen.add(node);
+    var inh = {
+      Resources: node.Resources != null ? node.Resources : inherited.Resources,
+      MediaBox: node.MediaBox != null ? node.MediaBox : inherited.MediaBox,
+      CropBox: node.CropBox != null ? node.CropBox : inherited.CropBox,
+      Rotate: node.Rotate != null ? node.Rotate : inherited.Rotate
+    };
+    var kids = doc.get(node, 'Kids');
+    var type = node.Type instanceof Name ? node.Type.name : '';
+    if (Array.isArray(kids) && type !== 'Page') {
+      for (var i = 0; i < kids.length; i++) walk(kids[i], inh, depth + 1);
+    } else {
+      pages.push({ dict: node, inherited: inh });
+    }
+  }
+  walk(doc.catalog.Pages, {}, 0);
+  if (!pages.length) {
+    doc.objects.forEach(function (o) {
+      var d = o.value instanceof Stream ? o.value.dict : o.value;
+      if (d && d.Type instanceof Name && d.Type.name === 'Page') pages.push({ dict: d, inherited: { Resources: d.Resources, MediaBox: d.MediaBox, CropBox: d.CropBox, Rotate: d.Rotate } });
+    });
+  }
+  return pages;
+}
+
+/* ============================ fonts & ToUnicode ============================ */
+var WINANSI_HIGH = { 0x80: 0x20AC, 0x82: 0x201A, 0x83: 0x0192, 0x84: 0x201E, 0x85: 0x2026, 0x86: 0x2020, 0x87: 0x2021, 0x88: 0x02C6, 0x89: 0x2030, 0x8A: 0x0160, 0x8B: 0x2039, 0x8C: 0x0152, 0x8E: 0x017D, 0x91: 0x2018, 0x92: 0x2019, 0x93: 0x201C, 0x94: 0x201D, 0x95: 0x2022, 0x96: 0x2013, 0x97: 0x2014, 0x98: 0x02DC, 0x99: 0x2122, 0x9A: 0x0161, 0x9B: 0x203A, 0x9C: 0x0153, 0x9E: 0x017E, 0x9F: 0x0178 };
+var GLYPH_NAMES = { space: ' ', comma: ',', period: '.', colon: ':', semicolon: ';', slash: '/', hyphen: '-', minus: '-', endash: '\u2013', emdash: '\u2014', parenleft: '(', parenright: ')', percent: '%', plus: '+', equal: '=', asterisk: '*', numbersign: '#', quotedbl: '"', quotesingle: "'", underscore: '_', bracketleft: '[', bracketright: ']', braceleft: '{', braceright: '}', dollar: '$', ampersand: '&', at: '@', exclam: '!', question: '?', less: '<', greater: '>', bar: '|', backslash: '\\', bullet: '\u2022', periodcentered: '\u00B7', nbspace: ' ', fi: 'fi', fl: 'fl', quotedblleft: '\u201C', quotedblright: '\u201D', quoteleft: '\u2018', quoteright: '\u2019' };
+function glyphNameToUnicode(name) {
+  if (!name) return '';
+  if (GLYPH_NAMES[name] != null) return GLYPH_NAMES[name];
+  var m = /^uni([0-9A-Fa-f]{4,6})$/.exec(name); if (m) return String.fromCharCode(parseInt(m[1], 16));
+  m = /^u([0-9A-Fa-f]{4,6})$/.exec(name); if (m) return String.fromCodePoint(parseInt(m[1], 16));
+  if (name.length === 1) return name;
+  m = /^g(\d+)$/.exec(name); if (m) return '';
+  return '';
+}
+function utf16beToString(arr) {
+  var out = '';
+  var start = 0;
+  if (arr.length >= 2 && arr[0] === 0xFE && arr[1] === 0xFF) start = 2;
+  for (var i = start; i + 1 < arr.length; i += 2) out += String.fromCharCode((arr[i] << 8) | arr[i + 1]);
+  if (arr.length - start === 1) out += String.fromCharCode(arr[start]);
+  return out;
+}
+function parseToUnicode(bytes) {
+  var s = latin1(bytes);
+  var map = new Map();
+  var codespace = [];
+  var cs = /begincodespacerange([\s\S]*?)endcodespacerange/g, m;
+  while ((m = cs.exec(s))) {
+    var hx = m[1].match(/<([0-9A-Fa-f]+)>/g) || [];
+    for (var i = 0; i + 1 < hx.length; i += 2) codespace.push(hx[i].length / 2 - 1);
+  }
+  var bc = /beginbfchar([\s\S]*?)endbfchar/g;
+  while ((m = bc.exec(s))) {
+    var toks = m[1].match(/<([0-9A-Fa-f]*)>|\[|\]/g) || [];
+    for (var j = 0; j + 1 < toks.length; j += 2) {
+      if (toks[j][0] !== '<' || toks[j + 1][0] !== '<') continue;
+      var src = parseInt(toks[j].slice(1, -1), 16);
+      var dstHex = toks[j + 1].slice(1, -1);
+      var arr = []; for (var k = 0; k < dstHex.length; k += 2) arr.push(parseInt(dstHex.substr(k, 2), 16));
+      map.set(src, utf16beToString(arr));
+    }
+  }
+  var br = /beginbfrange([\s\S]*?)endbfrange/g;
+  while ((m = br.exec(s))) {
+    var body = m[1];
+    var re = /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(?:<([0-9A-Fa-f]*)>|\[([\s\S]*?)\])/g, mm;
+    while ((mm = re.exec(body))) {
+      var lo = parseInt(mm[1], 16), hi = parseInt(mm[2], 16);
+      if (hi - lo > 65535) hi = lo + 65535;
+      if (mm[3] != null) {
+        var dh = mm[3];
+        var base = []; for (var q = 0; q < dh.length; q += 2) base.push(parseInt(dh.substr(q, 2), 16));
+        for (var c = lo; c <= hi; c++) {
+          var copy = base.slice();
+          if (copy.length >= 2) {
+            var last = copy.length - 2;
+            var v = ((copy[last] << 8) | copy[last + 1]) + (c - lo);
+            copy[last] = (v >> 8) & 255; copy[last + 1] = v & 255;
+          } else if (copy.length === 1) copy[0] = (copy[0] + (c - lo)) & 255;
+          map.set(c, utf16beToString(copy));
+        }
+      } else if (mm[4] != null) {
+        var items = mm[4].match(/<([0-9A-Fa-f]*)>/g) || [];
+        for (var t = 0; t < items.length && lo + t <= hi; t++) {
+          var ih = items[t].slice(1, -1), ia = [];
+          for (var z = 0; z < ih.length; z += 2) ia.push(parseInt(ih.substr(z, 2), 16));
+          map.set(lo + t, utf16beToString(ia));
+        }
+      }
+    }
+  }
+  return { map: map, codeBytes: codespace.length ? Math.max.apply(null, codespace) : 0 };
+}
+
+async function loadFont(doc, fontObj) {
+  fontObj = doc.resolve(fontObj);
+  if (fontObj instanceof Stream) fontObj = fontObj.dict;
+  var f = { bytes: 1, toUni: null, widths: null, dw: 500, type3Scale: 1, subtype: '', differences: null, encodingName: '' };
+  if (!fontObj) return f;
+  var subtype = fontObj.Subtype instanceof Name ? fontObj.Subtype.name : '';
+  f.subtype = subtype;
+  var tu = doc.get(fontObj, 'ToUnicode');
+  if (tu instanceof Stream) {
+    try { f.toUni = parseToUnicode(await doc.decodeStream(tu)); } catch (e) {}
+  }
+  if (subtype === 'Type0') {
+    var enc = doc.get(fontObj, 'Encoding');
+    var encName = enc instanceof Name ? enc.name : '';
+    f.bytes = /Identity-[HV]/.test(encName) ? 2 : (f.toUni && f.toUni.codeBytes ? f.toUni.codeBytes : 2);
+    if (/^UniJIS|^UniGB|^UniCNS|^UniKS/.test(encName)) f.bytes = 2;
+    var desc = doc.get(fontObj, 'DescendantFonts');
+    var cid = Array.isArray(desc) ? doc.resolve(desc[0]) : null;
+    if (cid instanceof Stream) cid = cid.dict;
+    if (cid) {
+      f.dw = typeof doc.get(cid, 'DW') === 'number' ? doc.get(cid, 'DW') : 1000;
+      var W = doc.get(cid, 'W');
+      if (Array.isArray(W)) {
+        f.widths = new Map();
+        for (var i = 0; i < W.length;) {
+          var c1 = doc.resolve(W[i++]);
+          var nx = doc.resolve(W[i]);
+          if (Array.isArray(nx)) {
+            i++;
+            for (var j = 0; j < nx.length; j++) f.widths.set(c1 + j, doc.resolve(nx[j]));
+          } else {
+            var c2 = nx; i++;
+            var w = doc.resolve(W[i++]);
+            if (typeof c1 === 'number' && typeof c2 === 'number' && c2 - c1 < 65536) for (var cc = c1; cc <= c2; cc++) f.widths.set(cc, w);
+          }
+          if (i > 200000) break;
+        }
+      }
+    }
+  } else {
+    f.bytes = 1;
+    var first = doc.get(fontObj, 'FirstChar') || 0;
+    var widths = doc.get(fontObj, 'Widths');
+    if (Array.isArray(widths)) { f.widths = new Map(); for (var wi = 0; wi < widths.length; wi++) f.widths.set(first + wi, doc.resolve(widths[wi])); }
+    if (subtype === 'Type3') {
+      var fm = doc.get(fontObj, 'FontMatrix');
+      if (Array.isArray(fm) && typeof fm[0] === 'number') f.type3Scale = Math.abs(fm[0]) * 1000;
+    }
+    var encoding = doc.get(fontObj, 'Encoding');
+    if (encoding instanceof Name) f.encodingName = encoding.name;
+    else if (encoding && typeof encoding === 'object') {
+      if (encoding.BaseEncoding instanceof Name) f.encodingName = encoding.BaseEncoding.name;
+      var diffs = doc.get(encoding, 'Differences');
+      if (Array.isArray(diffs)) {
+        f.differences = {};
+        var code = 0;
+        for (var di = 0; di < diffs.length; di++) {
+          var dv = doc.resolve(diffs[di]);
+          if (typeof dv === 'number') code = dv;
+          else if (dv instanceof Name) f.differences[code++] = dv.name;
+        }
+      }
+    }
+    var fd = doc.get(fontObj, 'FontDescriptor');
+    if (fd && typeof doc.get(fd, 'MissingWidth') === 'number') f.dw = doc.get(fd, 'MissingWidth');
+    else f.dw = subtype === 'Type3' ? 0 : 500;
+  }
+  return f;
+}
+
+function decodeGlyph(font, code) {
+  var txt = null;
+  if (font.toUni && font.toUni.map.has(code)) txt = font.toUni.map.get(code);
+  if (txt == null && font.bytes === 1) {
+    if (font.differences && font.differences[code] != null) txt = glyphNameToUnicode(font.differences[code]);
+    else if (code >= 32 && code < 127) txt = String.fromCharCode(code);
+    else if (WINANSI_HIGH[code] != null) txt = String.fromCharCode(WINANSI_HIGH[code]);
+    else if (code >= 160) txt = String.fromCharCode(code);
+    else txt = '';
+  }
+  if (txt == null) txt = '';
+  // drop control chars except tab
+  txt = txt.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  return txt;
+}
+function glyphWidth(font, code) {
+  var w = font.widths && font.widths.has(code) ? font.widths.get(code) : font.dw;
+  if (typeof w !== 'number') w = font.dw;
+  if (font.subtype === 'Type3') w = w * font.type3Scale;
+  return w;
+}
+
+/* ============================ content stream interpreter ============================ */
+function mul(m1, m2) { // m1 applied first, then m2
+  return [m1[0] * m2[0] + m1[1] * m2[2], m1[0] * m2[1] + m1[1] * m2[3],
+    m1[2] * m2[0] + m1[3] * m2[2], m1[2] * m2[1] + m1[3] * m2[3],
+    m1[4] * m2[0] + m1[5] * m2[2] + m2[4], m1[4] * m2[1] + m1[5] * m2[3] + m2[5]];
+}
+function apply(m, x, y) { return [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; }
+
+function tokenizeContent(bytes) {
+  var lx = new Lexer(bytes);
+  var toks = [];
+  var b = bytes;
+  for (;;) {
+    lx.skip();
+    if (lx.p >= b.length) break;
+    var c = b[lx.p];
+    if (c === 123 || c === 125) { lx.p++; continue; } // { } type4 functions
+    var before = lx.p;
+    if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 39 || c === 34) {
+      var start = lx.p;
+      while (lx.p < b.length && !isDelim(b[lx.p])) lx.p++;
+      toks.push({ op: latin1(b, start, lx.p) });
+      continue;
+    }
+    var v = lx.readObject();
+    if (lx.p === before) { lx.p++; continue; }
+    toks.push({ val: v });
+  }
+  return toks;
+}
+
+async function interpretPage(doc, page, pageIndex) {
+  var inh = page.inherited;
+  var mediaBox = doc.resolve(inh.CropBox || inh.MediaBox) || [0, 0, 612, 792];
+  mediaBox = mediaBox.map(function (x) { return doc.resolve(x); });
+  var mb = [Math.min(mediaBox[0], mediaBox[2]), Math.min(mediaBox[1], mediaBox[3]), Math.max(mediaBox[0], mediaBox[2]), Math.max(mediaBox[1], mediaBox[3])];
+  var rotate = ((doc.resolve(inh.Rotate) || 0) % 360 + 360) % 360;
+  var resources = doc.resolve(inh.Resources) || {};
+  var contents = doc.get(page.dict, 'Contents');
+  var parts = [];
+  if (contents instanceof Stream) parts.push(await doc.decodeStream(contents));
+  else if (Array.isArray(contents)) {
+    for (var i = 0; i < contents.length; i++) {
+      var cs = doc.resolve(contents[i]);
+      if (cs instanceof Stream) { parts.push(await doc.decodeStream(cs)); parts.push(new Uint8Array([10])); }
+    }
+  }
+  var content = concatBytes(parts);
+  var out = { width: mb[2] - mb[0], height: mb[3] - mb[1], rotate: rotate, glyphs: [], segments: [], rects: [], images: [], warnings: [] };
+  // normalize origin: translate so media box origin is 0,0
+  var base = [1, 0, 0, 1, -mb[0], -mb[1]];
+  var state = { ctm: base, fill: [0, 0, 0] };
+  var stack = [];
+  var tm = [1, 0, 0, 1, 0, 0], tlm = tm.slice();
+  var ts = { font: null, fontSize: 0, charSpace: 0, wordSpace: 0, hscale: 1, leading: 0, rise: 0, render: 0 };
+  var fontCache = new Map();
+  var mcStack = [];
+  var fontsDict = doc.get(resources, 'Font') || {};
+  var xobjects = doc.get(resources, 'XObject') || {};
+  var pathSegs = [];
+  var pathRects = [];
+  var cur = null, subStart = null;
+
+  async function getFont(name) {
+    if (fontCache.has(name)) return fontCache.get(name);
+    var fo = fontsDict ? fontsDict[name] : null;
+    var f = await loadFont(doc, fo);
+    fontCache.set(name, f);
+    return f;
+  }
+  function currentActual() {
+    for (var i = mcStack.length - 1; i >= 0; i--) if (mcStack[i].actual != null) return mcStack[i].actual;
+    return null;
+  }
+  function showText(items) {
+    var font = ts.font || { bytes: 1, dw: 500, subtype: '' };
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (typeof it === 'number') {
+        var tx = -it / 1000 * ts.fontSize * ts.hscale;
+        tm = mul([1, 0, 0, 1, tx, 0], tm);
+        continue;
+      }
+      var arr = it.str || [];
+      var step = font.bytes === 2 ? 2 : 1;
+      for (var k = 0; k < arr.length; k += step) {
+        var code = step === 2 ? ((arr[k] << 8) | (arr[k + 1] || 0)) : arr[k];
+        var text = decodeGlyph(font, code);
+        var w0 = glyphWidth(font, code) / 1000;
+        var adv = (w0 * ts.fontSize + ts.charSpace + (step === 1 && code === 32 ? ts.wordSpace : 0)) * ts.hscale;
+        var trm = mul(tm, state.ctm);
+        var p0 = apply(trm, 0, ts.rise);
+        var p1 = apply(trm, w0 * ts.fontSize * ts.hscale, ts.rise);
+        var sizeVec = Math.hypot(trm[2], trm[3]) * ts.fontSize;
+        var actual = currentActual();
+        var g = {
+          text: text, x: p0[0], y: p0[1], x2: p1[0], y2: p1[1],
+          w: Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), size: sizeVec || ts.fontSize,
+          space: text === ' ' || (step === 1 && code === 32),
+          actual: actual, order: out.glyphs.length, vertical: Math.abs(trm[1]) > Math.abs(trm[0])
+        };
+        if (ts.render !== 3 || text) out.glyphs.push(g);
+        tm = mul([1, 0, 0, 1, adv, 0], tm);
+      }
+    }
+  }
+  function addSegment(x1, y1, x2, y2) {
+    var a = apply(state.ctm, x1, y1), b = apply(state.ctm, x2, y2);
+    if (Math.abs(a[1] - b[1]) < 1.2 && Math.abs(a[0] - b[0]) > 3) out.segments.push({ o: 'h', y: (a[1] + b[1]) / 2, a: Math.min(a[0], b[0]), b: Math.max(a[0], b[0]) });
+    else if (Math.abs(a[0] - b[0]) < 1.2 && Math.abs(a[1] - b[1]) > 3) out.segments.push({ o: 'v', x: (a[0] + b[0]) / 2, a: Math.min(a[1], b[1]), b: Math.max(a[1], b[1]) });
+  }
+  function addRect(x, y, w, h, kind, color) {
+    var pts = [apply(state.ctm, x, y), apply(state.ctm, x + w, y), apply(state.ctm, x, y + h), apply(state.ctm, x + w, y + h)];
+    var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+    var r = { x0: Math.min.apply(null, xs), x1: Math.max.apply(null, xs), y0: Math.min.apply(null, ys), y1: Math.max.apply(null, ys), kind: kind, color: color };
+    var rw = r.x1 - r.x0, rh = r.y1 - r.y0;
+    if (kind === 'fill') {
+      if (rh <= 2.6 && rw > 6) { out.segments.push({ o: 'h', y: (r.y0 + r.y1) / 2, a: r.x0, b: r.x1 }); return; }
+      if (rw <= 2.6 && rh > 6) { out.segments.push({ o: 'v', x: (r.x0 + r.x1) / 2, a: r.y0, b: r.y1 }); return; }
+      if (rw > 6 && rh > 6) out.rects.push(r);
+    } else {
+      if (rw > 6 && rh > 6) {
+        out.segments.push({ o: 'h', y: r.y0, a: r.x0, b: r.x1 }, { o: 'h', y: r.y1, a: r.x0, b: r.x1 }, { o: 'v', x: r.x0, a: r.y0, b: r.y1 }, { o: 'v', x: r.x1, a: r.y0, b: r.y1 });
+      }
+    }
+  }
+  async function drawXObject(name, depth) {
+    var xo = doc.resolve(xobjects ? xobjects[name] : null);
+    if (!(xo instanceof Stream)) return;
+    var sub = xo.dict.Subtype instanceof Name ? xo.dict.Subtype.name : '';
+    if (sub === 'Image') {
+      var img = await extractImage(doc, xo);
+      var p = [apply(state.ctm, 0, 0), apply(state.ctm, 1, 0), apply(state.ctm, 0, 1), apply(state.ctm, 1, 1)];
+      var xs = p.map(function (q) { return q[0]; }), ys = p.map(function (q) { return q[1]; });
+      var box = { x0: Math.min.apply(null, xs), x1: Math.max.apply(null, xs), y0: Math.min.apply(null, ys), y1: Math.max.apply(null, ys) };
+      if (img) { img.box = box; img.order = out.images.length; out.images.push(img); }
+      else out.warnings.push('صورة بتنسيق غير مدعوم (' + (xo.finalFilter || 'غير معروف') + ')');
+    } else if (sub === 'Form' && depth < 6) {
+      var data = await doc.decodeStream(xo);
+      var m = doc.get(xo.dict, 'Matrix');
+      var saved = state;
+      var savedStack = stack.slice();
+      var ctm = state.ctm;
+      if (Array.isArray(m)) ctm = mul(m.map(function (v) { return doc.resolve(v); }), ctm);
+      var res2 = doc.get(xo.dict, 'Resources');
+      var savedFonts = fontsDict, savedX = xobjects;
+      if (res2) { fontsDict = doc.get(res2, 'Font') || fontsDict; xobjects = doc.get(res2, 'XObject') || xobjects; }
+      state = { ctm: ctm, fill: state.fill };
+      stack = [];
+      await runTokens(tokenizeContent(data), depth + 1);
+      fontsDict = savedFonts; xobjects = savedX;
+      state = saved; stack = savedStack;
+    }
+  }
+
+  async function runTokens(toks, depth) {
+    var args = [];
+    for (var i = 0; i < toks.length; i++) {
+      var t = toks[i];
+      if (t.val !== undefined) { args.push(t.val); continue; }
+      var op = t.op;
+      var n = args.map(function (a) { return typeof a === 'number' ? a : 0; });
+      switch (op) {
+        case 'q': stack.push({ ctm: state.ctm.slice(), fill: state.fill }); break;
+        case 'Q': if (stack.length) state = stack.pop(); break;
+        case 'cm': if (n.length >= 6) state.ctm = mul(n.slice(-6), state.ctm); break;
+        case 'BT': tm = [1, 0, 0, 1, 0, 0]; tlm = tm.slice(); break;
+        case 'ET': break;
+        case 'Tf': ts.font = await getFont(args[0] instanceof Name ? args[0].name : ''); ts.fontSize = n[1] || 0; break;
+        case 'Td': tlm = mul([1, 0, 0, 1, n[0], n[1]], tlm); tm = tlm.slice(); break;
+        case 'TD': ts.leading = -n[1]; tlm = mul([1, 0, 0, 1, n[0], n[1]], tlm); tm = tlm.slice(); break;
+        case 'Tm': if (n.length >= 6) { tlm = n.slice(-6); tm = tlm.slice(); } break;
+        case 'T*': tlm = mul([1, 0, 0, 1, 0, -ts.leading], tlm); tm = tlm.slice(); break;
+        case 'TL': ts.leading = n[0]; break;
+        case 'Tc': ts.charSpace = n[0]; break;
+        case 'Tw': ts.wordSpace = n[0]; break;
+        case 'Tz': ts.hscale = (n[0] || 100) / 100; break;
+        case 'Ts': ts.rise = n[0]; break;
+        case 'Tr': ts.render = n[0]; break;
+        case 'Tj': if (args[0] && args[0].str) showText([args[0]]); break;
+        case 'TJ': if (Array.isArray(args[0])) showText(args[0].map(function (x) { return typeof x === 'number' ? x : (x && x.str ? x : { str: [] }); })); break;
+        case "'": tlm = mul([1, 0, 0, 1, 0, -ts.leading], tlm); tm = tlm.slice(); if (args[0] && args[0].str) showText([args[0]]); break;
+        case '"': ts.wordSpace = n[0]; ts.charSpace = n[1]; tlm = mul([1, 0, 0, 1, 0, -ts.leading], tlm); tm = tlm.slice(); if (args[2] && args[2].str) showText([args[2]]); break;
+        case 'm': cur = [n[0], n[1]]; subStart = cur; break;
+        case 'l': if (cur) { pathSegs.push([cur[0], cur[1], n[0], n[1]]); cur = [n[0], n[1]]; } break;
+        case 'c': case 'v': case 'y': if (cur) cur = [n[n.length - 2], n[n.length - 1]]; break;
+        case 'h': if (cur && subStart) { pathSegs.push([cur[0], cur[1], subStart[0], subStart[1]]); cur = subStart; } break;
+        case 're': pathRects.push([n[0], n[1], n[2], n[3]]); break;
+        case 'S': case 's':
+          if (op === 's' && cur && subStart) pathSegs.push([cur[0], cur[1], subStart[0], subStart[1]]);
+          pathSegs.forEach(function (sg) { addSegment(sg[0], sg[1], sg[2], sg[3]); });
+          pathRects.forEach(function (r) { addRect(r[0], r[1], r[2], r[3], 'stroke'); });
+          pathSegs = []; pathRects = []; cur = null; break;
+        case 'f': case 'F': case 'f*': case 'B': case 'B*': case 'b': case 'b*':
+          pathRects.forEach(function (r) { addRect(r[0], r[1], r[2], r[3], 'fill', state.fill); });
+          if (op[0] === 'B' || op[0] === 'b') {
+            pathSegs.forEach(function (sg) { addSegment(sg[0], sg[1], sg[2], sg[3]); });
+            pathRects.forEach(function (r) { addRect(r[0], r[1], r[2], r[3], 'stroke'); });
+          }
+          pathSegs = []; pathRects = []; cur = null; break;
+        case 'n': pathSegs = []; pathRects = []; cur = null; break;
+        case 'rg': state.fill = [n[0], n[1], n[2]]; break;
+        case 'g': state.fill = [n[0], n[0], n[0]]; break;
+        case 'k': state.fill = [(1 - n[0]) * (1 - n[3]), (1 - n[1]) * (1 - n[3]), (1 - n[2]) * (1 - n[3])]; break;
+        case 'Do': if (args[0] instanceof Name) await drawXObject(args[0].name, depth); break;
+        case 'BMC': mcStack.push({ actual: null }); break;
+        case 'BDC': {
+          var props = args[1];
+          if (props instanceof Name) {
+            var pg = doc.get(resources, 'Properties');
+            props = pg ? doc.resolve(pg[props.name]) : null;
+          }
+          var actual = null;
+          if (props && props.ActualText && props.ActualText.str) actual = { text: decodeTextString(props.ActualText.str), used: false };
+          mcStack.push({ actual: actual });
+          break;
+        }
+        case 'EMC': mcStack.pop(); break;
+        case 'BI': {
+          // inline image: skip until EI token
+          while (i < toks.length && !(toks[i].op === 'EI')) i++;
+          break;
+        }
+        default: break;
+      }
+      args = [];
+    }
+  }
+  await runTokens(tokenizeContent(content), 0);
+  return out;
+}
+function decodeTextString(arr) {
+  if (arr.length >= 2 && arr[0] === 0xFE && arr[1] === 0xFF) return utf16beToString(arr);
+  if (arr.length >= 2 && arr[0] === 0xFF && arr[1] === 0xFE) { var o = ''; for (var i = 2; i + 1 < arr.length; i += 2) o += String.fromCharCode(arr[i] | (arr[i + 1] << 8)); return o; }
+  var s = '';
+  for (var j = 0; j < arr.length; j++) { var c = arr[j]; s += String.fromCharCode(WINANSI_HIGH[c] != null ? WINANSI_HIGH[c] : c); }
+  return s;
+}
+
+/* ============================ images ============================ */
+var CRC_TABLE = (function () {
+  var t = new Uint32Array(256);
+  for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(bytes) {
+  var c = 0xFFFFFFFF;
+  for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+async function deflateRaw(bytes) {
+  var cs = new CompressionStream('deflate');
+  var stream = new Blob([bytes]).stream().pipeThrough(cs);
+  var z = new Uint8Array(await new Response(stream).arrayBuffer());
+  return z; // zlib wrapped
+}
+async function encodePng(width, height, rgb, channels) {
+  // rgb: Uint8Array with `channels` (1 gray, 3 rgb) per pixel
+  var colorType = channels === 1 ? 0 : 2;
+  var stride = width * channels;
+  var raw = new Uint8Array((stride + 1) * height);
+  for (var y = 0; y < height; y++) { raw[y * (stride + 1)] = 0; raw.set(rgb.subarray(y * stride, (y + 1) * stride), y * (stride + 1) + 1); }
+  var idat = await deflateRaw(raw);
+  function chunk(type, data) {
+    var out = new Uint8Array(12 + data.length);
+    var dv = new DataView(out.buffer);
+    dv.setUint32(0, data.length);
+    for (var i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+    out.set(data, 8);
+    dv.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)));
+    return out;
+  }
+  var ihdr = new Uint8Array(13); var dv = new DataView(ihdr.buffer);
+  dv.setUint32(0, width); dv.setUint32(4, height); ihdr[8] = 8; ihdr[9] = colorType;
+  return concatBytes([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', idat), chunk('IEND', new Uint8Array(0))]);
+}
+function jpegComponents(bytes) {
+  var i = 2;
+  while (i + 9 < bytes.length) {
+    if (bytes[i] !== 0xFF) { i++; continue; }
+    var marker = bytes[i + 1];
+    if (marker === 0xD8 || marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)) { i += 2; continue; }
+    var len = (bytes[i + 2] << 8) | bytes[i + 3];
+    if (marker >= 0xC0 && marker <= 0xCF && marker !== 0xC4 && marker !== 0xC8 && marker !== 0xCC) return bytes[i + 9];
+    i += 2 + len;
+  }
+  return 3;
+}
+async function extractImage(doc, xo) {
+  var d = xo.dict;
+  var w = doc.get(d, 'Width'), h = doc.get(d, 'Height');
+  if (!w || !h) return null;
+  var mask = doc.get(d, 'ImageMask');
+  if (mask === true) return null;
+  await doc.decodeStream(xo);
+  var filter = xo.finalFilter || '';
+  if (filter === 'DCTDecode' || filter === 'DCT') {
+    var comps = jpegComponents(xo.decoded);
+    if (comps === 4) return null;
+    return { data: xo.decoded, ext: 'jpg', mime: 'image/jpeg', width: w, height: h };
+  }
+  if (filter && filter !== 'JPXDecode') return null;
+  if (filter === 'JPXDecode') return null;
+  var data = xo.decoded;
+  var bpc = doc.get(d, 'BitsPerComponent') || 8;
+  var cs = doc.get(d, 'ColorSpace');
+  var comps2 = 1, palette = null;
+  if (cs instanceof Name) {
+    if (cs.name === 'DeviceRGB' || cs.name === 'CalRGB') comps2 = 3;
+    else if (cs.name === 'DeviceCMYK') comps2 = 4;
+    else comps2 = 1;
+  } else if (Array.isArray(cs)) {
+    var kind = doc.resolve(cs[0]);
+    var kn = kind instanceof Name ? kind.name : '';
+    if (kn === 'ICCBased') {
+      var icc = doc.resolve(cs[1]);
+      var ncomp = icc instanceof Stream ? doc.get(icc.dict, 'N') : 1;
+      comps2 = ncomp || 1;
+    } else if (kn === 'Indexed') {
+      comps2 = 1;
+      var base = doc.resolve(cs[1]);
+      var bn = 1;
+      if (base instanceof Name) bn = base.name === 'DeviceRGB' ? 3 : base.name === 'DeviceCMYK' ? 4 : 1;
+      else if (Array.isArray(base)) { var bk = doc.resolve(base[0]); var bkn = bk instanceof Name ? bk.name : ''; if (bkn === 'ICCBased') { var ic2 = doc.resolve(base[1]); bn = (ic2 instanceof Stream ? doc.get(ic2.dict, 'N') : 3) || 3; } else if (bkn === 'DeviceRGB') bn = 3; }
+      var lookup = doc.resolve(cs[3]);
+      var lut = lookup instanceof Stream ? await doc.decodeStream(lookup) : (lookup && lookup.str ? new Uint8Array(lookup.str) : null);
+      palette = { lut: lut, baseN: bn };
+    } else if (kn === 'CalRGB' || kn === 'Lab') comps2 = 3;
+    else if (kn === 'DeviceCMYK') comps2 = 4;
+    else comps2 = 1;
+  }
+  if (bpc !== 8 && !(palette && (bpc === 1 || bpc === 2 || bpc === 4))) return null;
+  var px = w * h;
+  var samples;
+  if (bpc === 8) samples = data;
+  else {
+    samples = new Uint8Array(px);
+    var perByte = 8 / bpc, maskv = (1 << bpc) - 1;
+    var rowBytes = Math.ceil(w * bpc / 8);
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      var byte = data[y * rowBytes + Math.floor(x / perByte)] || 0;
+      var shift = 8 - bpc * ((x % perByte) + 1);
+      samples[y * w + x] = (byte >> shift) & maskv;
+    }
+  }
+  var rgb, channels;
+  if (palette && palette.lut) {
+    channels = 3; rgb = new Uint8Array(px * 3);
+    for (var p = 0; p < px; p++) {
+      var idx = samples[p] * palette.baseN;
+      if (palette.baseN === 3) { rgb[p * 3] = palette.lut[idx]; rgb[p * 3 + 1] = palette.lut[idx + 1]; rgb[p * 3 + 2] = palette.lut[idx + 2]; }
+      else if (palette.baseN === 1) { rgb[p * 3] = rgb[p * 3 + 1] = rgb[p * 3 + 2] = palette.lut[idx]; }
+      else { var c0 = palette.lut[idx] / 255, m0 = palette.lut[idx + 1] / 255, y0 = palette.lut[idx + 2] / 255, k0 = palette.lut[idx + 3] / 255; rgb[p * 3] = 255 * (1 - c0) * (1 - k0); rgb[p * 3 + 1] = 255 * (1 - m0) * (1 - k0); rgb[p * 3 + 2] = 255 * (1 - y0) * (1 - k0); }
+    }
+  } else if (comps2 === 3) {
+    if (samples.length < px * 3) return null;
+    channels = 3; rgb = samples.subarray(0, px * 3);
+  } else if (comps2 === 1) {
+    if (samples.length < px) return null;
+    channels = 1; rgb = samples.subarray(0, px);
+  } else if (comps2 === 4) {
+    if (samples.length < px * 4) return null;
+    channels = 3; rgb = new Uint8Array(px * 3);
+    for (var q = 0; q < px; q++) {
+      var cc = samples[q * 4] / 255, mm = samples[q * 4 + 1] / 255, yy = samples[q * 4 + 2] / 255, kk = samples[q * 4 + 3] / 255;
+      rgb[q * 3] = 255 * (1 - cc) * (1 - kk); rgb[q * 3 + 1] = 255 * (1 - mm) * (1 - kk); rgb[q * 3 + 2] = 255 * (1 - yy) * (1 - kk);
+    }
+  } else return null;
+  // apply soft mask? skip
+  var png = await encodePng(w, h, rgb, channels);
+  return { data: png, ext: 'png', mime: 'image/png', width: w, height: h };
+}
+
+/* ============================ bidi / text layout ============================ */
+var ARABIC_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+var LTR_RE = /[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF]/;
+function isDigitChar(c) { return /[0-9\u0660-\u0669\u06F0-\u06F9]/.test(c); }
+function normalizeArabic(s) {
+  try { s = s.normalize('NFKC'); } catch (e) {}
+  // lam-alef ligatures already decomposed by NFKC; remove tatweel? keep.
+  return s;
+}
+function charClass(ch) {
+  if (ARABIC_RE.test(ch)) {
+    if (/[\u0660-\u0669\u06F0-\u06F9]/.test(ch)) return 'EN';
+    if (/[\u060C\u061B\u061F\u066A-\u066D]/.test(ch)) return 'ON';
+    return 'R';
+  }
+  if (LTR_RE.test(ch)) return 'L';
+  if (/[0-9]/.test(ch)) return 'EN';
+  return 'ON';
+}
+function mirrorChar(ch) {
+  var m = { '(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{', '<': '>', '>': '<', '\u00AB': '\u00BB', '\u00BB': '\u00AB' };
+  return m[ch] || ch;
+}
+
+/** glyphs: array with x (left), x2 (right), text. Returns logical-order string. */
+function glyphsToLogical(glyphs) {
+  // expand ActualText groups
+  var units = [];
+  for (var i = 0; i < glyphs.length; i++) {
+    var g = glyphs[i];
+    if (g.actual) {
+      if (g.actual.used) continue;
+      g.actual.used = true;
+      var group = [g];
+      for (var j = i + 1; j < glyphs.length && glyphs[j].actual === g.actual; j++) group.push(glyphs[j]);
+      var left = Math.min.apply(null, group.map(function (q) { return Math.min(q.x, q.x2); }));
+      var right = Math.max.apply(null, group.map(function (q) { return Math.max(q.x, q.x2); }));
+      units.push({ text: normalizeArabic(g.actual.text || ""), left: left, right: right, size: g.size });
+    } else {
+      units.push({ text: normalizeArabic(g.text || ""), left: Math.min(g.x, g.x2), right: Math.max(g.x, g.x2), size: g.size, space: g.space });
+    }
+  }
+  units.sort(function (a, b) { return a.left - b.left; });
+  // insert spaces based on gaps when no explicit space glyph
+  var chars = [];
+  for (var u = 0; u < units.length; u++) {
+    var un = units[u];
+    if (u > 0) {
+      var prev = units[u - 1];
+      var gap = un.left - prev.right;
+      var thr = Math.max(0.9, 0.17 * (un.size || prev.size || 10));
+      var prevEndsSpace = /\s$/.test(prev.text), curStartsSpace = /^\s/.test(un.text);
+      if (gap > thr && !prevEndsSpace && !curStartsSpace) chars.push({ ch: ' ', cls: 'ON', synth: true });
+    }
+    var t = un.text;
+    for (var c = 0; c < t.length; c++) {
+      var ch = t[c];
+      if (ch === '\u00A0') ch = ' ';
+      if (/[\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/.test(ch)) continue;
+      chars.push({ ch: ch, cls: /\s/.test(ch) ? 'ON' : charClass(ch) });
+    }
+  }
+  var hasR = chars.some(function (c) { return c.cls === 'R'; });
+  if (!hasR) return chars.map(function (c) { return c.ch; }).join('').replace(/[ \t]+/g, ' ').trim();
+  // base RTL: resolve neutral classes
+  var n = chars.length;
+  var cls = chars.map(function (c) { return c.cls; });
+  for (var k = 0; k < n; k++) {
+    if (cls[k] !== 'ON') continue;
+    var a = k - 1; while (a >= 0 && cls[a] === 'ON') a--;
+    var b = k + 1; while (b < n && cls[b] === 'ON') b++;
+    var leftCls = a >= 0 ? cls[a] : 'R';
+    var rightCls = b < n ? cls[b] : 'R';
+    var lL = leftCls === 'L' || leftCls === 'EN', rL = rightCls === 'L' || rightCls === 'EN';
+    // European numbers behave as L for surrounding neutrals in many cases; digits separated by . , are part of number
+    var resolved;
+    if (leftCls === rightCls) resolved = leftCls;
+    else if (leftCls === 'EN' && rightCls === 'L' || leftCls === 'L' && rightCls === 'EN') resolved = 'L';
+    else resolved = 'R';
+    if (/[.,:\/\-]/.test(chars[k].ch) && (leftCls === 'EN' && rightCls === 'EN')) resolved = 'EN';
+    cls[k] = resolved;
+  }
+  // runs
+  var runs = [];
+  for (var r = 0; r < n; r++) {
+    var cc = cls[r] === 'EN' ? 'L' : cls[r];
+    if (!runs.length || runs[runs.length - 1].cls !== cc) runs.push({ cls: cc, chars: [] });
+    runs[runs.length - 1].chars.push(chars[r].ch);
+  }
+  runs.reverse();
+  var out = runs.map(function (run) {
+    if (run.cls === 'R') return run.chars.slice().reverse().join(''); /* PDF text already stores visual (mirrored) bracket glyphs */
+    return run.chars.join('');
+  }).join('');
+  out = out.replace(/[ \t]+/g, ' ').trim();
+  // Parentheses around a Latin/number span are visually "(" ... ")" already; undo accidental swaps.
+  out = out.replace(/\)([\d٠-٩.,%\-\s]*[\d٠-٩][\d٠-٩.,%\-\s]*)\(/g, '($1)');
+  out = out.replace(/\)([A-Za-z][A-Za-z0-9 .,&\-]*)\(/g, '($1)');
+  return out;
+}
+
+function groupLines(glyphs) {
+  var gs = glyphs.filter(function (g) { return g.text !== '' || g.space || g.actual; });
+  gs.sort(function (a, b) { return b.y - a.y || a.x - b.x; });
+  var lines = [];
+  gs.forEach(function (g) {
+    var tol = Math.max(1.5, 0.35 * (g.size || 10));
+    var best = null;
+    for (var i = lines.length - 1; i >= 0 && i >= lines.length - 4; i--) {
+      if (Math.abs(lines[i].y - g.y) <= Math.max(tol, lines[i].tol)) { best = lines[i]; break; }
+    }
+    if (!best) { best = { y: g.y, tol: tol, glyphs: [] }; lines.push(best); }
+    best.glyphs.push(g);
+  });
+  lines.forEach(function (ln) {
+    ln.glyphs.sort(function (a, b) { return a.x - b.x; });
+    ln.x0 = Math.min.apply(null, ln.glyphs.map(function (g) { return Math.min(g.x, g.x2); }));
+    ln.x1 = Math.max.apply(null, ln.glyphs.map(function (g) { return Math.max(g.x, g.x2); }));
+    ln.size = Math.max.apply(null, ln.glyphs.map(function (g) { return g.size || 10; }));
+  });
+  lines.sort(function (a, b) { return b.y - a.y; });
+  return lines;
+}
+
+/** Split a line's glyphs into segments separated by big horizontal gaps (table columns / side-by-side blocks). */
+function splitLineSegments(line, gapFactor, gapMin) {
+  var segs = [];
+  var cur = [];
+  var gs = line.glyphs;
+  for (var i = 0; i < gs.length; i++) {
+    var g = gs[i];
+    if (cur.length) {
+      var prevRight = Math.max.apply(null, cur.map(function (q) { return Math.max(q.x, q.x2); }));
+      var gap = Math.min(g.x, g.x2) - prevRight;
+      var thr = Math.max(gapMin == null ? 7 : gapMin, (gapFactor == null ? 1.35 : gapFactor) * (g.size || 10));
+      if (gap > thr) { segs.push(cur); cur = []; }
+    }
+    cur.push(g);
+  }
+  if (cur.length) segs.push(cur);
+  return segs.map(function (sg) {
+    return {
+      glyphs: sg, y: line.y,
+      x0: Math.min.apply(null, sg.map(function (q) { return Math.min(q.x, q.x2); })),
+      x1: Math.max.apply(null, sg.map(function (q) { return Math.max(q.x, q.x2); })),
+      size: Math.max.apply(null, sg.map(function (q) { return q.size || 10; }))
+    };
+  });
+}
+
+
+/* Overprinted bilingual headers (Arabic drawn on top of English at the same spot): split into two lines. */
+function splitOverprintedLines(lines) {
+  var out = [];
+  lines.forEach(function (ln) {
+    var gs = ln.glyphs;
+    var overlap = false;
+    for (var i = 1; i < gs.length && !overlap; i++) {
+      var a = gs[i - 1], b = gs[i];
+      var ta = (a.actual ? a.actual.text : a.text) || '', tb = (b.actual ? b.actual.text : b.text) || '';
+      var ca = ARABIC_RE.test(ta), cb = ARABIC_RE.test(tb);
+      var la = LTR_RE.test(ta), lb = LTR_RE.test(tb);
+      if (((ca && lb) || (la && cb)) && Math.min(a.x2, b.x2) - Math.max(a.x, b.x) > 1.0) overlap = true;
+    }
+    if (!overlap) { out.push(ln); return; }
+    var ar = [], lat = [];
+    var mode = null;
+    gs.forEach(function (g) {
+      var t = (g.actual ? g.actual.text : g.text) || '';
+      if (ARABIC_RE.test(t)) mode = 'ar'; else if (LTR_RE.test(t)) mode = 'lat';
+      (mode === 'ar' ? ar : lat).push(g);
+    });
+    [lat, ar].forEach(function (part) {
+      if (!part.length) return;
+      var c = { y: ln.y, tol: ln.tol, glyphs: part };
+      c.x0 = Math.min.apply(null, part.map(function (g) { return Math.min(g.x, g.x2); }));
+      c.x1 = Math.max.apply(null, part.map(function (g) { return Math.max(g.x, g.x2); }));
+      c.size = Math.max.apply(null, part.map(function (g) { return g.size || 10; }));
+      out.push(c);
+    });
+  });
+  return out;
+}
+
+/* ============================ tables ============================ */
+function clusterValues(vals, tol) {
+  vals = vals.slice().sort(function (a, b) { return a - b; });
+  var groups = [];
+  vals.forEach(function (v) {
+    var g = groups[groups.length - 1];
+    if (g && v - g[g.length - 1] <= tol) g.push(v); else groups.push([v]);
+  });
+  return groups.map(function (g) { return g.reduce(function (a, b) { return a + b; }, 0) / g.length; });
+}
+function mergeCollinear(segs, kind) {
+  // merge segments on same line that touch/overlap
+  var key = kind === 'h' ? 'y' : 'x';
+  var sorted = segs.slice().sort(function (a, b) { return a[key] - b[key] || a.a - b.a; });
+  var out = [];
+  sorted.forEach(function (s) {
+    for (var i = 0; i < out.length; i++) {
+      var o = out[i];
+      if (Math.abs(o[key] - s[key]) <= 2 && s.a <= o.b + 3 && s.b >= o.a - 3) {
+        o.a = Math.min(o.a, s.a); o.b = Math.max(o.b, s.b); return;
+      }
+    }
+    out.push({ o: kind, x: s.x, y: s.y, a: s.a, b: s.b });
+  });
+  return out;
+}
+function detectTables(page) {
+  var H = mergeCollinear(page.segments.filter(function (s) { return s.o === 'h'; }), 'h');
+  var V = mergeCollinear(page.segments.filter(function (s) { return s.o === 'v'; }), 'v');
+  if (H.length < 2 || V.length < 2) return [];
+  // intersections
+  function crosses(h, v) { return v.x >= h.a - 2.5 && v.x <= h.b + 2.5 && h.y >= v.a - 2.5 && h.y <= v.b + 2.5; }
+  var hInt = H.map(function (h) { return V.filter(function (v) { return crosses(h, v); }).length; });
+  H = H.filter(function (h, i) { return hInt[i] >= 2; });
+  var vInt = V.map(function (v) { return H.filter(function (h) { return crosses(h, v); }).length; });
+  V = V.filter(function (v, i) { return vInt[i] >= 2; });
+  if (H.length < 2 || V.length < 2) return [];
+  // union-find on segments
+  var nodes = H.map(function (h) { return { t: 'h', s: h }; }).concat(V.map(function (v) { return { t: 'v', s: v }; }));
+  var parent = nodes.map(function (_, i) { return i; });
+  function find(i) { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; }
+  for (var i = 0; i < H.length; i++) for (var j = 0; j < V.length; j++) {
+    if (crosses(H[i], V[j])) { var a = find(i), b = find(H.length + j); if (a !== b) parent[a] = b; }
+  }
+  var comps = new Map();
+  nodes.forEach(function (nd, idx) { var r = find(idx); if (!comps.has(r)) comps.set(r, { h: [], v: [] }); comps.get(r)[nd.t].push(nd.s); });
+  var tables = [];
+  comps.forEach(function (c) {
+    if (c.h.length < 2 || c.v.length < 2) return;
+    var ys = clusterValues(c.h.map(function (s) { return s.y; }), 2.5).sort(function (a, b) { return b - a; });
+    var xs = clusterValues(c.v.map(function (s) { return s.x; }), 2.5).sort(function (a, b) { return a - b; });
+    if (ys.length < 2 || xs.length < 2) return;
+    var rows = ys.length - 1, cols = xs.length - 1;
+    if (rows * cols < 2) return;
+    var x0 = xs[0], x1 = xs[xs.length - 1], yTop = ys[0], yBot = ys[ys.length - 1];
+    if (x1 - x0 < 30 || yTop - yBot < 8) return;
+    var cells = [];
+    for (var r = 0; r < rows; r++) {
+      var row = [];
+      for (var q = 0; q < cols; q++) row.push({ glyphs: [], fill: null });
+      cells.push(row);
+    }
+    // header shading: filled rect covering a cell with non-white color
+    page.rects.forEach(function (rc) {
+      if (!rc.color) return;
+      var lum = 0.299 * rc.color[0] + 0.587 * rc.color[1] + 0.114 * rc.color[2];
+      if (lum > 0.93) return;
+      for (var r = 0; r < rows; r++) for (var q = 0; q < cols; q++) {
+        var cx = (xs[q] + xs[q + 1]) / 2, cy = (ys[r] + ys[r + 1]) / 2;
+        if (cx >= rc.x0 - 1 && cx <= rc.x1 + 1 && cy >= rc.y0 - 1 && cy <= rc.y1 + 1 && (rc.x1 - rc.x0) <= (xs[q + 1] - xs[q]) + 4 && (rc.y1 - rc.y0) <= (ys[r] - ys[r + 1]) + 4) {
+          cells[r][q].fill = lum < 0.6 ? 'dark' : 'light';
+        }
+      }
+    });
+    tables.push({ x0: x0, x1: x1, yTop: yTop, yBot: yBot, xs: xs, ys: ys, rows: rows, cols: cols, cells: cells, outside: [] });
+  });
+  return tables;
+}
+function locateCell(t, x, y) {
+  if (x < t.x0 - 2 || x > t.x1 + 2 || y > t.yTop + 2 || y < t.yBot - 2) return null;
+  var r = -1, c = -1;
+  for (var i = 0; i < t.rows; i++) if (y <= t.ys[i] + 2 && y >= t.ys[i + 1] - 2) { r = i; break; }
+  for (var j = 0; j < t.cols; j++) if (x >= t.xs[j] - 2 && x <= t.xs[j + 1] + 2) { c = j; break; }
+  if (r < 0 || c < 0) return null;
+  return { r: r, c: c };
+}
+
+
+/* Borderless tables: infer columns from recurring segment positions (e.g. Onyx statements without ruling lines). */
+function inferBorderlessTables(blocks, page) {
+  var lines = blocks.map(function (b, i) { return { b: b, i: i }; }).filter(function (x) { return x.b.type === 'paragraph' || x.b.type === 'heading'; });
+  lines.forEach(function (x) {
+    var ln = { glyphs: x.b._glyphs || [], y: x.b.y };
+    x.segs = ln.glyphs.length ? splitLineSegments(ln, 0.6, 3.2) : [];
+  });
+  var cand = lines.filter(function (x) { return x.segs.length >= 2; });
+  if (cand.length < 3) return blocks;
+  // cluster candidate lines into vertical groups (consecutive, similar spacing)
+  var groups = [];
+  cand.forEach(function (x) {
+    var g = groups[groups.length - 1];
+    if (g && Math.abs(g[g.length - 1].b.y - x.b.y) < 4.5 * (x.b.size || 10) && x.i - g[g.length - 1].i <= 2) g.push(x);
+    else groups.push([x]);
+  });
+  var replace = new Map();
+  groups.forEach(function (g) {
+    if (g.length < 4) return;
+    var acct = g.filter(function (x) { return x.segs.some(function (s) { return /^[0-9٠-٩]{10,}$/.test(s.glyphs.map(function (q) { return (q.actual ? q.actual.text : q.text) || ''; }).join('')); }); }).length;
+    if (acct < 3) return;
+    var edges = [];
+    g.forEach(function (x) { x.segs.forEach(function (s) { edges.push({ x0: s.x0, x1: s.x1, line: x }); }); });
+    // columns by right edge clustering (numbers are right aligned) — merge edges close together
+    var sorted = edges.slice().sort(function (a, b) { return a.x1 - b.x1; });
+    var cols = [];
+    sorted.forEach(function (e) {
+      var c = cols[cols.length - 1];
+      if (c && e.x1 - c.x1 <= 14) { c.items.push(e); c.x1 = (c.x1 * (c.items.length - 1) + e.x1) / c.items.length; }
+      else cols.push({ x1: e.x1, items: [e] });
+    });
+    cols = cols.filter(function (c) { var ls = new Set(c.items.map(function (e) { return e.line; })); return ls.size >= Math.max(2, Math.ceil(g.length * 0.08)); });
+    if (cols.length < 3) return;
+    var rows = [];
+    var arabic = 0, latin = 0;
+    g.forEach(function (x) {
+      var row = cols.map(function () { return { text: '', fill: null, size: x.b.size || 10, parts: [] }; });
+      x.segs.forEach(function (s) {
+        var best = 0, bd = Infinity;
+        cols.forEach(function (c, ci) { var d = Math.abs(c.x1 - s.x1); if (d < bd) { bd = d; best = ci; } });
+        row[best].parts.push(s);
+      });
+      row.forEach(function (cell) {
+        cell.parts.sort(function (a, b) { return a.x0 - b.x0; });
+        var gl = [];
+        cell.parts.forEach(function (s, k) { if (k) gl.push({ text: ' ', x: s.x0 - 0.1, x2: s.x0, size: s.size }); gl.push.apply(gl, s.glyphs); });
+        cell.text = gl.length ? glyphsToLogical(gl) : '';
+        for (var k = 0; k < cell.text.length; k++) { if (ARABIC_RE.test(cell.text[k])) arabic++; else if (LTR_RE.test(cell.text[k])) latin++; }
+        delete cell.parts;
+      });
+      rows.push(row);
+    });
+    var keep = cols.map(function (c, ci) { return rows.some(function (r) { return String(r[ci].text || "").trim(); }); });
+    rows = rows.map(function (r) { return r.filter(function (_, ci) { return keep[ci]; }); });
+    cols = cols.filter(function (_, ci) { return keep[ci]; });
+    var widths = cols.map(function (c, i) { var left = i ? cols[i - 1].x1 : c.x1 - 60; return Math.max(20, c.x1 - left); });
+    var tbl = { type: 'table', rows: rows, widths: widths, rtl: arabic >= latin, header: false, y: g[0].b.y, inferred: true };
+    replace.set(g[0].i, tbl);
+    for (var k = 1; k < g.length; k++) replace.set(g[k].i, null);
+  });
+  if (!replace.size) return blocks;
+  var out = [];
+  blocks.forEach(function (b, i) { if (!replace.has(i)) out.push(b); else if (replace.get(i)) out.push(replace.get(i)); });
+  return out;
+}
+
+/* ============================ page -> blocks ============================ */
+function buildPageBlocks(page, pageIndex) {
+  var tables = detectTables(page);
+  var lines = splitOverprintedLines(groupLines(page.glyphs));
+  var items = []; // positioned blocks not yet ordered
+  var tableItems = tables.map(function (t) { return { type: 'table', table: t, y: t.yTop, x: t.x0 }; });
+  lines.forEach(function (ln) {
+    var segs = splitLineSegments(ln);
+    var free = [];
+    segs.forEach(function (sg) {
+      // assign glyph-by-glyph so neighbouring columns without a gap still land in their own cells
+      var rest = [];
+      // build clusters: ActualText groups, then neighbouring glyphs that touch (same word / number)
+      var clusters = [];
+      var i = 0;
+      var atoms = [];
+      while (i < sg.glyphs.length) {
+        var g0 = sg.glyphs[i];
+        var atom = [g0];
+        if (g0.actual) { while (i + atom.length < sg.glyphs.length && sg.glyphs[i + atom.length].actual === g0.actual) atom.push(sg.glyphs[i + atom.length]); }
+        i += atom.length;
+        atoms.push(atom);
+      }
+      atoms.forEach(function (atom) {
+        var ax0 = Math.min.apply(null, atom.map(function (q) { return Math.min(q.x, q.x2); }));
+        var prev = clusters[clusters.length - 1];
+        var isSpace = atom.every(function (q) { return !String((q.actual ? q.actual.text : q.text) || '').trim(); });
+        if (prev && ax0 - prev.x1 <= Math.max(1.2, 0.12 * (sg.size || 10))) { prev.atoms.push(atom); prev.x1 = Math.max(prev.x1, Math.max.apply(null, atom.map(function (q) { return Math.max(q.x, q.x2); }))); prev.space = prev.space && isSpace; }
+        else clusters.push({ atoms: [atom], x1: Math.max.apply(null, atom.map(function (q) { return Math.max(q.x, q.x2); })), space: isSpace });
+      });
+      // attach whitespace clusters to the previous cluster
+      var merged = [];
+      clusters.forEach(function (c) { if (c.space && merged.length) { merged[merged.length - 1].atoms.push.apply(merged[merged.length - 1].atoms, c.atoms); } else merged.push(c); });
+      for (var ci = 0; ci < merged.length; ci++) {
+        var grp = [];
+        merged[ci].atoms.forEach(function (a) { grp.push.apply(grp, a); });
+        var gx0 = Math.min.apply(null, grp.map(function (q) { return Math.min(q.x, q.x2); }));
+        var gx1 = Math.max.apply(null, grp.map(function (q) { return Math.max(q.x, q.x2); }));
+        var cx = (gx0 + gx1) / 2;
+        var placed = false;
+        for (var ti = 0; ti < tables.length && !placed; ti++) {
+          var t = tables[ti];
+          var cell = locateCell(t, cx, sg.y + 0.3 * sg.size);
+          if (!cell) cell = locateCell(t, cx, sg.y);
+          if (cell) { t.cells[cell.r][cell.c].glyphs.push.apply(t.cells[cell.r][cell.c].glyphs, grp); placed = true; }
+        }
+        if (!placed) rest.push.apply(rest, grp);
+      }
+      if (rest.length) {
+        free.push({ glyphs: rest, y: sg.y, size: sg.size,
+          x0: Math.min.apply(null, rest.map(function (q) { return Math.min(q.x, q.x2); })),
+          x1: Math.max.apply(null, rest.map(function (q) { return Math.max(q.x, q.x2); })) });
+      }
+    });
+    if (!free.length) return;
+    // free segments on the same line: combine into one line (side-by-side text like header fields)
+    var all = [];
+    free.forEach(function (s) { all.push.apply(all, s.glyphs); });
+    items.push({ type: 'line', glyphs: all, y: ln.y, x0: Math.min.apply(null, free.map(function (s) { return s.x0; })), x1: Math.max.apply(null, free.map(function (s) { return s.x1; })), size: ln.size, segments: free.length });
+  });
+  tableItems.forEach(function (ti) { items.push(ti); });
+  page.images.forEach(function (im) {
+    var w = im.box.x1 - im.box.x0, h = im.box.y1 - im.box.y0;
+    if (w < 4 || h < 4) return;
+    items.push({ type: 'image', image: im, y: im.box.y1, x: im.box.x0, w: w, h: h });
+  });
+  items.sort(function (a, b) { return b.y - a.y; });
+
+  var sizes = page.glyphs.map(function (g) { return g.size; }).filter(function (s) { return s > 0; }).sort(function (a, b) { return a - b; });
+  var median = sizes.length ? sizes[Math.floor(sizes.length / 2)] : 11;
+  var blocks = [];
+  var arabicChars = 0, latinChars = 0;
+  page.glyphs.forEach(function (g) { var t = (g.actual ? g.actual.text : g.text) || ""; for (var i = 0; i < t.length; i++) { if (ARABIC_RE.test(t[i])) arabicChars++; else if (LTR_RE.test(t[i])) latinChars++; } });
+  var pageRtl = arabicChars > latinChars;
+
+  items.forEach(function (it) {
+    if (it.type === 'table') {
+      var t = it.table;
+      var rows = [];
+      var arabic = 0, latin = 0;
+      for (var r = 0; r < t.rows; r++) {
+        var row = [];
+        for (var c = 0; c < t.cols; c++) {
+          var cell = t.cells[r][c];
+          var cl = groupLines(cell.glyphs);
+          var texts = cl.map(function (ln) { return glyphsToLogical(ln.glyphs); }).filter(Boolean);
+          var txt = texts.join('\n');
+          for (var k = 0; k < txt.length; k++) { if (ARABIC_RE.test(txt[k])) arabic++; else if (LTR_RE.test(txt[k])) latin++; }
+          row.push({ text: txt, fill: cell.fill, size: cl.length ? cl[0].size : median });
+        }
+        rows.push(row);
+      }
+      // drop fully empty rows
+      rows = rows.filter(function (row) { return row.some(function (c) { return c.text; }); });
+      if (!rows.length) return;
+      var widths = [];
+      for (var q = 0; q < t.cols; q++) widths.push(t.xs[q + 1] - t.xs[q]);
+      blocks.push({ type: 'table', rows: rows, widths: widths, rtl: arabic > latin || (arabic === 0 && latin === 0 && pageRtl), header: rows[0].some(function (c) { return c.fill; }), y: it.y });
+    } else if (it.type === 'image') {
+      blocks.push({ type: 'image', image: it.image, w: it.w, h: it.h, y: it.y });
+    } else {
+      var text = glyphsToLogical(it.glyphs);
+      if (!text) return;
+      var rtl = false, ar = 0, la = 0;
+      for (var z = 0; z < text.length; z++) { if (ARABIC_RE.test(text[z])) ar++; else if (LTR_RE.test(text[z])) la++; }
+      rtl = ar > 0 && ar >= la;
+      if (ar === 0 && la === 0) rtl = pageRtl;
+      var align = 'right';
+      var pw = page.width;
+      var centerDist = Math.abs((it.x0 + it.x1) / 2 - pw / 2);
+      if (centerDist < pw * 0.04 && it.x0 > pw * 0.12 && it.x1 < pw * 0.88) align = 'center';
+      else if (rtl) align = (pw - it.x1) > it.x0 + pw * 0.15 ? 'left' : 'right';
+      else align = it.x0 > pw * 0.55 ? 'right' : 'left';
+      blocks.push({ _glyphs: it.glyphs, type: it.size >= median * 1.22 ? 'heading' : 'paragraph', text: text, rtl: rtl, align: align, size: it.size, y: it.y, x0: it.x0, x1: it.x1, segments: it.segments });
+    }
+  });
+
+  if (!tables.length) blocks = inferBorderlessTables(blocks, page);
+  blocks.forEach(function (b) { delete b._glyphs; });
+  var textChars = page.glyphs.reduce(function (a, g) { return a + (g.actual ? (g.actual.used ? 0 : g.actual.text.length) : g.text.replace(/\s/g, '').length); }, 0);
+  var imgArea = page.images.reduce(function (a, im) { return a + (im.box.x1 - im.box.x0) * (im.box.y1 - im.box.y0); }, 0);
+  var scanned = textChars < 15 && imgArea > 0.25 * page.width * page.height;
+  return { blocks: blocks, width: page.width, height: page.height, scanned: scanned, textChars: textChars, rtl: pageRtl, index: pageIndex, images: page.images, warnings: page.warnings };
+}
+
+async function parsePdf(input, onProgress) {
+  var bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
+  var doc = await loadPdfObjects(bytes);
+  var pages = collectPages(doc);
+  if (!pages.length) throw new Error('لم يتم العثور على صفحات داخل ملف PDF.');
+  var result = { pages: [], pageCount: pages.length, warnings: [] };
+  for (var i = 0; i < pages.length; i++) {
+    if (onProgress) onProgress(i, pages.length);
+    var pg = await interpretPage(doc, pages[i], i);
+    result.pages.push(buildPageBlocks(pg, i));
+    if (i % 3 === 2) await new Promise(function (r) { setTimeout(r, 0); });
+  }
+  result.pages.forEach(function (p) { result.warnings = result.warnings.concat(p.warnings); });
+  return result;
+}
+
+/* ============================ ZIP writer ============================ */
+var CRC_T = CRC_TABLE;
+function dosDateTime(d) {
+  d = d || new Date();
+  var time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  var date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  return { time: time, date: date };
+}
+async function buildZip(files) {
+  var locals = [], centrals = [], offset = 0;
+  var dt = dosDateTime();
+  for (var i = 0; i < files.length; i++) {
+    var f = files[i];
+    var name = utf8Bytes(f.name);
+    var data = typeof f.data === 'string' ? utf8Bytes(f.data) : f.data;
+    var crc = crc32(data);
+    var comp = data, method = 0;
+    if (f.compress !== false && data.length > 64) {
+      try {
+        var z = await deflateRaw(data);
+        var rawDeflate = z.subarray(2, z.length - 4);
+        if (rawDeflate.length < data.length) { comp = rawDeflate; method = 8; }
+      } catch (e) {}
+    }
+    var lh = new Uint8Array(30 + name.length);
+    var dv = new DataView(lh.buffer);
+    dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true); dv.setUint16(8, method, true);
+    dv.setUint16(10, dt.time, true); dv.setUint16(12, dt.date, true); dv.setUint32(14, crc, true);
+    dv.setUint32(18, comp.length, true); dv.setUint32(22, data.length, true); dv.setUint16(26, name.length, true); dv.setUint16(28, 0, true);
+    lh.set(name, 30);
+    locals.push(lh, comp);
+    var ch = new Uint8Array(46 + name.length);
+    var cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true); cv.setUint16(10, method, true);
+    cv.setUint16(12, dt.time, true); cv.setUint16(14, dt.date, true); cv.setUint32(16, crc, true);
+    cv.setUint32(20, comp.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, name.length, true);
+    cv.setUint32(42, offset, true);
+    ch.set(name, 46);
+    centrals.push(ch);
+    offset += lh.length + comp.length;
+  }
+  var cdSize = centrals.reduce(function (a, c) { return a + c.length; }, 0);
+  var end = new Uint8Array(22);
+  var ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+  return concatBytes(locals.concat(centrals, [end]));
+}
+
+/* ============================ DOCX builder ============================ */
+function xmlEsc(s) {
+  return String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function splitRuns(text) {
+  // split into RTL (Arabic) and LTR runs; neutrals join neighbours
+  var runs = [];
+  var chars = Array.from(String(text));
+  var cls = chars.map(function (ch) { var c = charClass(ch); return c === 'R' ? 'R' : (c === 'L' || c === 'EN') ? 'L' : 'N'; });
+  for (var i = 0; i < cls.length; i++) {
+    if (cls[i] !== 'N') continue;
+    var a = i - 1; while (a >= 0 && cls[a] === 'N') a--;
+    var b = i + 1; while (b < cls.length && cls[b] === 'N') b++;
+    var L = a >= 0 ? cls[a] : null, R = b < cls.length ? cls[b] : null;
+    cls[i] = L && R ? (L === R ? L : 'N') : (L || R || 'N');
+  }
+  for (var k = 0; k < chars.length; k++) {
+    var c = cls[k] === 'N' ? (runs.length ? runs[runs.length - 1].cls : 'N') : cls[k];
+    if (runs.length && runs[runs.length - 1].cls === c) runs[runs.length - 1].text += chars[k];
+    else runs.push({ cls: c, text: chars[k] });
+  }
+  return runs;
+}
+function runXml(text, opts) {
+  opts = opts || {};
+  var halfPt = Math.max(12, Math.round((opts.size || 11) * 2));
+  var parts = opts.rtl ? splitRuns(text) : [{ cls: 'L', text: text }];
+  return parts.map(function (r) {
+    var rtl = opts.rtl && r.cls !== 'L';
+    var rpr = '<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>' +
+      (opts.bold ? '<w:b/><w:bCs/>' : '') +
+      '<w:sz w:val="' + halfPt + '"/><w:szCs w:val="' + halfPt + '"/>' +
+      (rtl ? '<w:rtl/>' : '') + (opts.color ? '<w:color w:val="' + opts.color + '"/>' : '') + '</w:rPr>';
+    return '<w:r>' + rpr + '<w:t xml:space="preserve">' + xmlEsc(r.text) + '</w:t></w:r>';
+  }).join('');
+}
+function paraXml(text, opts) {
+  opts = opts || {};
+  var lines = String(text).split('\n');
+  var jc = opts.align || (opts.rtl ? 'right' : 'left');
+  var ppr = '<w:pPr>' + (opts.style ? '<w:pStyle w:val="' + opts.style + '"/>' : '') +
+    (opts.rtl ? '<w:bidi/>' : '') + '<w:jc w:val="' + jc + '"/>' +
+    '<w:spacing w:after="' + (opts.after == null ? 80 : opts.after) + '" w:line="276" w:lineRule="auto"/></w:pPr>';
+  var body = lines.map(function (ln, i) { return (i ? '<w:r><w:br/></w:r>' : '') + runXml(ln, opts); }).join('');
+  return '<w:p>' + ppr + body + '</w:p>';
+}
+var drawingId = 1;
+function imageXml(relId, wPt, hPt, name) {
+  var cx = Math.round(wPt * 12700), cy = Math.round(hPt * 12700);
+  var id = drawingId++;
+  return '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing>' +
+    '<wp:inline distT="0" distB="0" distL="0" distR="0">' +
+    '<wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:effectExtent l="0" t="0" r="0" b="0"/>' +
+    '<wp:docPr id="' + id + '" name="' + xmlEsc(name || ('صورة ' + id)) + '"/>' +
+    '<wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr>' +
+    '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+    '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="' + id + '" name="' + xmlEsc(name || ('image' + id)) + '"/><pic:cNvPicPr/></pic:nvPicPr>' +
+    '<pic:blipFill><a:blip r:embed="' + relId + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
+    '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>' +
+    '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+}
+function tableXml(block, contentWidthTwips) {
+  var cols = block.widths.length;
+  var total = block.widths.reduce(function (a, b) { return a + b; }, 0) || 1;
+  var grid = block.widths.map(function (w) { return Math.max(300, Math.round(contentWidthTwips * w / total)); });
+  // bidiVisual puts first XML cell on the right: reverse visual LTR columns for RTL tables
+  var order = [];
+  for (var i = 0; i < cols; i++) order.push(block.rtl ? cols - 1 - i : i);
+  var border = '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (s) { return '<w:' + s + ' w:val="single" w:sz="4" w:space="0" w:color="8A8F98"/>'; }).join('') + '</w:tblBorders>';
+  var xml = '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="' + contentWidthTwips + '" w:type="dxa"/>' +
+    (block.rtl ? '<w:bidiVisual/>' : '') + '<w:jc w:val="center"/>' + border +
+    '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr>';
+  xml += '<w:tblGrid>' + order.map(function (ci) { return '<w:gridCol w:w="' + grid[ci] + '"/>'; }).join('') + '</w:tblGrid>';
+  block.rows.forEach(function (row, ri) {
+    var isHeader = ri === 0 && block.header;
+    xml += '<w:tr>' + (isHeader ? '<w:trPr><w:tblHeader/></w:trPr>' : '');
+    order.forEach(function (ci) {
+      var cell = row[ci] || { text: '' };
+      var shade = cell.fill === 'dark' ? '1F2A44' : cell.fill === 'light' ? 'EEF1F6' : (isHeader ? 'FDE9DC' : null);
+      var color = cell.fill === 'dark' ? 'FFFFFF' : null;
+      var cellRtl = /[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(cell.text) || (!/[A-Za-z]/.test(cell.text) && block.rtl);
+      xml += '<w:tc><w:tcPr><w:tcW w:w="' + grid[ci] + '" w:type="dxa"/>' + (shade ? '<w:shd w:val="clear" w:color="auto" w:fill="' + shade + '"/>' : '') + '<w:vAlign w:val="center"/></w:tcPr>';
+      xml += paraXml(cell.text, { rtl: cellRtl, size: Math.min(14, Math.max(8, (cell.size || 10) * 0.95)), bold: isHeader || cell.fill === 'dark', color: color, align: 'center', after: 0 });
+      xml += '</w:tc>';
+    });
+    xml += '</w:tr>';
+  });
+  xml += '</w:tbl><w:p><w:pPr><w:spacing w:after="60"/></w:pPr></w:p>';
+  return xml;
+}
+
+async function buildDocx(parsed, options) {
+  options = options || {};
+  drawingId = 1;
+  var media = [];
+  var rels = ['<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'];
+  var first = parsed.pages[0] || { width: 595, height: 842 };
+  var pageW = Math.round(first.width * 20), pageH = Math.round(first.height * 20);
+  var landscape = first.width > first.height;
+  var margin = 720;
+  var contentWidthTwips = pageW - 2 * margin;
+  var contentWidthPt = contentWidthTwips / 20;
+  var body = [];
+  var stats = { paragraphs: 0, headings: 0, tables: 0, images: 0, scannedPages: 0 };
+  parsed.pages.forEach(function (pg, pi) {
+    if (pi > 0) body.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
+    if (pg.scanned) stats.scannedPages++;
+    pg.blocks.forEach(function (b) {
+      if (b.type === 'table') { body.push(tableXml(b, contentWidthTwips)); stats.tables++; }
+      else if (b.type === 'image') {
+        var im = b.image;
+        var idx = media.length + 1;
+        var fname = 'image' + idx + '.' + im.ext;
+        media.push({ name: 'word/media/' + fname, data: im.data, compress: im.ext === 'png' ? false : false });
+        var relId = 'rIdImg' + idx;
+        rels.push('<Relationship Id="' + relId + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/' + fname + '"/>');
+        var w = b.w, h = b.h;
+        var maxW = contentWidthPt, maxH = first.height - 90;
+        var scale = Math.min(1, maxW / w, maxH / h);
+        body.push(imageXml(relId, w * scale, h * scale, 'صورة ' + idx));
+        stats.images++;
+      } else if (b.type === 'heading') {
+        body.push(paraXml(b.text, { rtl: b.rtl, align: b.align, size: Math.min(28, b.size * 0.95), bold: true, style: 'Heading2', color: 'C2410C' }));
+        stats.headings++;
+      } else {
+        body.push(paraXml(b.text, { rtl: b.rtl, align: b.align, size: Math.min(20, Math.max(8, b.size * 0.95)) }));
+        stats.paragraphs++;
+      }
+    });
+    if (pg.scanned && !pg.blocks.some(function (b) { return b.type !== 'image'; }) && options.scannedNote !== false) {
+      body.push(paraXml('صفحة مصوّرة (ممسوحة ضوئياً) — تم تضمين صورتها كما هي. استخدم «التحسين الذكي بالذكاء الاصطناعي» لتحويل محتواها إلى نص وجداول قابلة للتحرير.', { rtl: true, size: 9, color: '6B7280' }));
+    }
+  });
+  var sect = '<w:sectPr>' + (parsed.pages[0] && parsed.pages[0].rtl ? '<w:bidi/>' : '') + '<w:pgSz w:w="' + pageW + '" w:h="' + pageH + '"' + (landscape ? ' w:orient="landscape"' : '') + '/>' +
+    '<w:pgMar w:top="' + margin + '" w:right="' + margin + '" w:bottom="' + margin + '" w:left="' + margin + '" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr>';
+  var documentXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+    '<w:body>' + body.join('') + sect + '</w:body></w:document>';
+  var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+    '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-US" w:bidi="ar-SA"/></w:rPr></w:rPrDefault>' +
+    '<w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
+    '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="200" w:after="80"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:bCs/><w:color w:val="C2410C"/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style>' +
+    '<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:tblPr><w:tblBorders>' +
+    ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (s) { return '<w:' + s + ' w:val="single" w:sz="4" w:space="0" w:color="auto"/>'; }).join('') +
+    '</w:tblBorders></w:tblPr></w:style></w:styles>';
+  var contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="png" ContentType="image/png"/>' +
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+    '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>';
+  var rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>' +
+    '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>';
+  var now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  var core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>' + xmlEsc(options.title || 'مستند محوّل من PDF') + '</dc:title><dc:creator>استوديو تطوير تطبيق بن شعلان</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">' + now + '</dcterms:created></cp:coreProperties>';
+  var app = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Bin Shalan Studio</Application></Properties>';
+  var files = [
+    { name: '[Content_Types].xml', data: contentTypes },
+    { name: '_rels/.rels', data: rootRels },
+    { name: 'word/document.xml', data: documentXml },
+    { name: 'word/styles.xml', data: styles },
+    { name: 'word/_rels/document.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + rels.join('') + '</Relationships>' },
+    { name: 'docProps/core.xml', data: core },
+    { name: 'docProps/app.xml', data: app }
+  ].concat(media);
+  var zip = await buildZip(files);
+  return { bytes: zip, stats: stats, documentXml: documentXml };
+}
+
+async function convert(input, options, onProgress) {
+  var parsed = await parsePdf(input, onProgress);
+  var docx = await buildDocx(parsed, options);
+  return { parsed: parsed, docx: docx.bytes, stats: docx.stats };
+}
+
+root.BnshPdf2Docx = { splitLineSegments: splitLineSegments,
+  _dbg: { loadPdfObjects: loadPdfObjects, collectPages: collectPages, interpretPage: interpretPage, groupLines: groupLines },
+  parsePdf: parsePdf, buildDocx: buildDocx, convert: convert, buildZip: buildZip,
+  glyphsToLogical: glyphsToLogical, loadPdfObjects: loadPdfObjects, encodePng: encodePng
+};
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* Bin Shalan Studio v12 — «📄 محوّل PDF إلى Word» UI (100% local, offline capable). */
+(function () {
+'use strict';
+  function $(id) { return document.getElementById(id); }
+  function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function notify(msg) { try { if (typeof toast === 'function') toast(msg); } catch (e) {} }
+
+  var state = { file: null, bytes: null, parsed: null, docx: null, busy: false, aiUsed: 0 };
+
+  var css = '' +
+    '#pdf2wordModal .card{width:min(1080px,100%)}' +
+    '.p2w-drop{border:2px dashed var(--warm-border);border-radius:18px;padding:18px;text-align:center;background:var(--peach-bg);cursor:pointer;transition:border-color .15s}' +
+    '.p2w-drop.drag{border-color:var(--primary)}' +
+    '.p2w-drop strong{display:block;font-size:15px;margin-bottom:4px}' +
+    '.p2w-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}' +
+    '.p2w-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}' +
+    '.p2w-stat{background:var(--surface);border:1px solid var(--warm-border);border-radius:14px;padding:8px 10px;text-align:center}' +
+    '.p2w-stat b{display:block;font-size:18px;color:var(--primary)}' +
+    '.p2w-stat span{font-size:12px;color:var(--muted)}' +
+    '.p2w-preview{border:1px solid var(--warm-border);border-radius:16px;background:var(--surface);max-height:52vh;overflow:auto;padding:10px}' +
+    '.p2w-page{border-bottom:1px dashed var(--warm-border);padding:8px 4px;margin-bottom:6px}' +
+    '.p2w-page h4{margin:0 0 6px;font-size:13px;color:var(--muted)}' +
+    '.p2w-block{padding:3px 6px;border-radius:8px;margin:2px 0;white-space:pre-wrap;word-break:break-word}' +
+    '.p2w-block.h{font-weight:800;color:var(--primary-hover)}' +
+    '.p2w-block img{max-width:160px;max-height:160px;border:1px solid var(--warm-border);border-radius:8px;display:block}' +
+    '.p2w-tbl{border-collapse:collapse;margin:4px 0;font-size:12px;max-width:100%;display:block;overflow-x:auto}' +
+    '.p2w-tbl td{border:1px solid var(--warm-border);padding:3px 6px;white-space:pre-wrap;min-width:40px}' +
+    '.p2w-tbl tr:first-child td{background:var(--peach-bg);font-weight:700}' +
+    '.p2w-progress{height:8px;border-radius:6px;background:var(--surface2, #eee);overflow:hidden;margin:8px 0;display:none}' +
+    '.p2w-progress i{display:block;height:100%;width:0;background:var(--grad-primary, #F26D21);transition:width .2s}' +
+    '.p2w-note{font-size:12.5px;color:var(--muted);line-height:1.7}' +
+    '.p2w-ai{display:flex;gap:8px;align-items:flex-start;background:var(--peach-bg);border:1px solid var(--warm-border);border-radius:14px;padding:8px 10px;margin:8px 0}' +
+    '.p2w-status{font-size:13px;margin:6px 0;min-height:18px}' +
+    '.p2w-status.err{color:#c0392b}.p2w-status.ok{color:#1e8e4e}' +
+    '.header-actions .pdf2word-btn{background:var(--peach-bg);border-color:transparent;color:var(--primary-hover);font-weight:700}';
+  var styleEl = document.createElement('style');
+  styleEl.textContent = css;
+  document.head.appendChild(styleEl);
+
+  var modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.id = 'pdf2wordModal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'pdf2wordTitle');
+  modal.innerHTML =
+    '<div class="card"><header><h2 id="pdf2wordTitle">📄 محوّل PDF إلى Word</h2><button class="btn icon-btn" id="pdf2wordClose" type="button" aria-label="إغلاق">✕</button></header>' +
+    '<div class="body">' +
+    '<p class="p2w-note">يحوّل ملفات PDF إلى مستند Word ‏(<code>.docx</code>) قابل للتحرير بالكامل داخل المتصفح محلياً وبدون إنترنت أو VPN: يحافظ على النص العربي (من اليمين لليسار) والإنجليزي، ويعيد بناء الجداول كجداول Word حقيقية، ويضمّن الصور والشعارات، ويفصل الصفحات بفواصل صفحات.</p>' +
+    '<div class="p2w-drop" id="p2wDrop" tabindex="0" role="button" aria-label="اختيار ملف PDF"><strong>📥 اختر ملف PDF أو اسحبه وأفلته هنا</strong><span class="p2w-note">يدعم ملفات PDF النصية (بما فيها كشوف أونكس وملفات Chrome/Skia) والصفحات المصوّرة</span><input type="file" id="p2wFile" accept="application/pdf,.pdf" hidden></div>' +
+    '<label class="p2w-ai"><input type="checkbox" id="p2wAi" style="margin-top:4px"><span><b>تحسين ذكي بالذكاء الاصطناعي للصفحات المصوّرة/المعقّدة</b><br><span class="p2w-note" id="p2wAiHint">يرسل صور الصفحات الممسوحة ضوئياً إلى مزوّد الذكاء الاصطناعي المضبوط في الإعدادات لإعادة بنائها كنص وجداول قابلة للتحرير. عند عدم توفره يعمل المحرك المحلي وحده ويضمّن صور تلك الصفحات.</span></span></label>' +
+    '<div class="p2w-progress" id="p2wProgress"><i id="p2wBar"></i></div>' +
+    '<div class="p2w-status" id="p2wStatus"></div>' +
+    '<div id="p2wResult" hidden>' +
+    '<div class="p2w-stats" id="p2wStats"></div>' +
+    '<div class="p2w-row"><button class="btn primary" id="p2wDownload" type="button">⬇️ تحميل ملف Word (.docx)</button><button class="btn" id="p2wAnother" type="button">📄 تحويل ملف آخر</button></div>' +
+    '<h3 style="font-size:14px;margin:8px 0">👁️ معاينة المحتوى المستخرج</h3>' +
+    '<div class="p2w-preview" id="p2wPreview"></div>' +
+    '</div></div></div>';
+  document.body.appendChild(modal);
+
+  function openTool() {
+    modal.classList.add('open');
+    var ov = $('overlay'); if (ov) ov.classList.add('show');
+    document.body.classList.add('panels-open');
+    refreshAiAvailability();
+  }
+  function closeTool() {
+    modal.classList.remove('open');
+    var anyOpen = document.querySelector('.modal.open, .drawer.open');
+    var ov = $('overlay');
+    if (!anyOpen && ov) ov.classList.remove('show');
+    if (!anyOpen) document.body.classList.remove('panels-open');
+  }
+  $('pdf2wordClose').addEventListener('click', closeTool);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeTool(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) closeTool(); });
+
+  // toolbar button (after the customizer button) + quick chip
+  var actions = document.querySelector('.header-actions');
+  if (actions) {
+    var btn = document.createElement('button');
+    btn.className = 'btn small pdf2word-btn';
+    btn.id = 'pdf2wordToggle';
+    btn.type = 'button';
+    btn.title = 'محوّل PDF إلى Word';
+    btn.innerHTML = '📄<span class="hide-mobile"> PDF إلى Word</span>';
+    var ref = $('advisorToggle') || actions.firstChild;
+    actions.insertBefore(btn, ref);
+    btn.addEventListener('click', openTool);
+  }
+  var chips = $('chips');
+  if (chips) {
+    var chip = document.createElement('button');
+    chip.className = 'chip accent';
+    chip.id = 'pdf2wordChip';
+    chip.type = 'button';
+    chip.textContent = '📄 محوّل PDF إلى Word';
+    var anchor = $('customizerChip');
+    if (anchor && anchor.nextSibling) chips.insertBefore(chip, anchor.nextSibling); else chips.appendChild(chip);
+    chip.addEventListener('click', openTool);
+  }
+
+  function setStatus(msg, kind) { var s = $('p2wStatus'); s.textContent = msg || ''; s.className = 'p2w-status' + (kind ? ' ' + kind : ''); }
+  function setProgress(p) { var pr = $('p2wProgress'); if (p == null) { pr.style.display = 'none'; return; } pr.style.display = 'block'; $('p2wBar').style.width = Math.max(0, Math.min(100, p)) + '%'; }
+
+  function normalizeOpenAIBase(base) { var b = String(base || '').trim().replace(/\/+$/, ''); if (b && !/^https?:\/\//i.test(b)) b = 'https://' + b; return b.replace(/\/chat\/completions$/i, '').replace(/\/models$/i, ''); }
+  function openAICompatUrl(base, suffix) { return normalizeOpenAIBase(base) + suffix; }
+  function buildGeminiUrl(pq, provider, proxyBase) { var base = 'https://generativelanguage.googleapis.com'; if (provider === 'gemini_proxy') base = String(proxyBase || '').trim().replace(/\/+$/, ''); return base + pq; }
+  function aiConfig() {
+    var st = null;
+    try { st = JSON.parse(localStorage.getItem('binshalan_studio_settings_v1') || '{}') || {}; } catch (e) { st = {}; }
+    if (!st) return { ok: false, reason: 'لا توجد إعدادات' };
+    var p = st.aiProvider || 'gemini';
+    if (p === 'openrouter') return st.openrouterApiKey ? { ok: true, provider: p, label: 'OpenRouter' } : { ok: false, provider: p, label: 'OpenRouter' };
+    if (p === 'openai_compat') return (st.openaiApiKey && st.openaiBaseUrl && st.openaiModel) ? { ok: true, provider: p, label: 'المزوّد المتوافق مع OpenAI' } : { ok: false, provider: p, label: 'المزوّد المتوافق مع OpenAI' };
+    if (p === 'gemini_proxy') return (st.geminiKey && st.geminiProxyUrl) ? { ok: true, provider: p, label: 'Gemini عبر بروكسي' } : { ok: false, provider: p, label: 'Gemini عبر بروكسي' };
+    return st.geminiKey ? { ok: true, provider: 'gemini', label: 'Google Gemini' } : { ok: false, provider: 'gemini', label: 'Google Gemini' };
+  }
+  function refreshAiAvailability() {
+    var cfg = aiConfig();
+    var hint = $('p2wAiHint');
+    var online = navigator.onLine !== false;
+    if (cfg.ok && online) hint.textContent = 'المزوّد المضبوط: ' + cfg.label + '. يُستخدم فقط للصفحات المصوّرة (الممسوحة ضوئياً) أو عند الحاجة، ويُرسل صورة الصفحة فقط إلى هذا المزوّد.';
+    else if (!online) hint.textContent = 'أنت غير متصل بالإنترنت — سيعمل المحرك المحلي وحده ويضمّن صور الصفحات المصوّرة كما هي.';
+    else hint.textContent = 'لا يوجد مفتاح لمزوّد الذكاء الاصطناعي (' + (cfg.label || '') + ') في الإعدادات — سيعمل المحرك المحلي وحده ويضمّن صور الصفحات المصوّرة كما هي.';
+  }
+
+  var drop = $('p2wDrop');
+  drop.addEventListener('click', function () { $('p2wFile').click(); });
+  drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('p2wFile').click(); } });
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('drag'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('drag'); }); });
+  drop.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) handleFile(f); });
+  $('p2wFile').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; if (f) handleFile(f); e.target.value = ''; });
+  $('p2wAnother').addEventListener('click', function () { $('p2wFile').click(); });
+
+  function bytesToBase64(bytes) {
+    var bin = '', CH = 0x8000;
+    for (var i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(bytes.length, i + CH)));
+    return btoa(bin);
+  }
+
+  var AI_PROMPT = 'هذه صورة صفحة من مستند PDF مصوّر (ممسوح ضوئياً). استخرج محتواها بدقة كاملة كما هو مكتوب دون ترجمة أو تلخيص أو تصحيح أرقام. ' +
+    'أعد النتيجة JSON فقط بالشكل: {"blocks":[{"type":"heading","text":"..."},{"type":"paragraph","text":"..."},{"type":"table","rows":[["خلية","خلية"]]}]} بنفس ترتيب القراءة من الأعلى للأسفل. ' +
+    'اكتب النص العربي بترتيبه المنطقي الصحيح (الحروف غير معكوسة) واحتفظ بالأرقام والفواصل العشرية والإشارات والأقواس كما هي تماماً. ' +
+    'في الجداول اكتب الصفوف بترتيب الأعمدة البصري من اليسار إلى اليمين كما تظهر في الصورة، وضع كل مبلغ في عموده الصحيح، واترك الخلية الفارغة "". لا تضف أي شرح خارج JSON.';
+
+  async function aiReconstructImage(img) {
+    var cfg = aiConfig();
+    var st = {};
+    try { st = JSON.parse(localStorage.getItem('binshalan_studio_settings_v1') || '{}') || {}; } catch (e) { st = {}; }
+    if (!cfg.ok) throw new Error('لا يوجد مزوّد ذكاء اصطناعي مضبوط');
+    var b64 = bytesToBase64(img.data);
+    var mime = img.mime || 'image/jpeg';
+    var text = '';
+    if (cfg.provider === 'openrouter' || cfg.provider === 'openai_compat') {
+      var isOR = cfg.provider === 'openrouter';
+      var base = isOR ? 'https://openrouter.ai/api/v1' : normalizeOpenAIBase(st.openaiBaseUrl);
+      var key = isOR ? st.openrouterApiKey : st.openaiApiKey;
+      var model = isOR ? (st.openrouterModel || 'google/gemini-2.5-flash') : st.openaiModel;
+      var headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key };
+      if (isOR) { headers['X-Title'] = 'Bin Shalan Flutter Studio'; try { headers['HTTP-Referer'] = location.origin; } catch (e) {} }
+      var res = await fetch(openAICompatUrl(base, '/chat/completions'), { method: 'POST', headers: headers, body: JSON.stringify({ model: model, temperature: 0, messages: [{ role: 'user', content: [{ type: 'text', text: AI_PROMPT }, { type: 'image_url', image_url: { url: 'data:' + mime + ';base64,' + b64 } }] }] }) });
+      var data = await res.json().catch(function () { return null; });
+      if (!res.ok) throw new Error('خطأ من المزوّد (' + res.status + ')' + (data && data.error ? ': ' + (data.error.message || data.error) : ''));
+      var c = data && data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '';
+      text = typeof c === 'string' ? c : Array.isArray(c) ? c.map(function (p) { return p.text || ''; }).join('') : '';
+    } else {
+      var gmodel = st.model || 'gemini-2.5-flash';
+      var url = buildGeminiUrl('/v1beta/models/' + encodeURIComponent(gmodel) + ':generateContent', cfg.provider, st.geminiProxyUrl);
+      var r2 = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': st.geminiKey }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: AI_PROMPT }, { inlineData: { mimeType: mime, data: b64 } }] }], generationConfig: { temperature: 0, responseMimeType: 'application/json' } }) });
+      var d2 = await r2.json().catch(function () { return null; });
+      if (!r2.ok) throw new Error('خطأ Gemini (' + r2.status + ')' + (d2 && d2.error ? ': ' + d2.error.message : ''));
+      var parts = d2 && d2.candidates && d2.candidates[0] && d2.candidates[0].content ? d2.candidates[0].content.parts || [] : [];
+      text = parts.map(function (p) { return p.text || ''; }).join('');
+    }
+    return parseAiBlocks(text);
+  }
+  function parseAiBlocks(text) {
+    var t = String(text || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+    var a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a >= 0 && b > a) t = t.slice(a, b + 1);
+    var obj = JSON.parse(t);
+    var blocks = Array.isArray(obj) ? obj : (obj.blocks || []);
+    var out = [];
+    var isRtl = function (s) { return /[\u0600-\u06FF]/.test(s); };
+    blocks.forEach(function (bl) {
+      if (!bl) return;
+      if (bl.type === 'table' && Array.isArray(bl.rows)) {
+        var rows = bl.rows.filter(Array.isArray).map(function (r) { return r.map(function (c) { var s = c == null ? '' : String(c); return { text: s, fill: null, size: 10 }; }); });
+        if (!rows.length) return;
+        var cols = Math.max.apply(null, rows.map(function (r) { return r.length; }));
+        rows.forEach(function (r) { while (r.length < cols) r.push({ text: '', fill: null, size: 10 }); });
+        var widths = []; for (var i = 0; i < cols; i++) widths.push(1);
+        var rtl = rows.some(function (r) { return r.some(function (c) { return isRtl(c.text); }); });
+        out.push({ type: 'table', rows: rows, widths: widths, rtl: rtl, header: true });
+      } else if (typeof bl.text === 'string' && bl.text.trim()) {
+        var rtl2 = isRtl(bl.text);
+        out.push({ type: bl.type === 'heading' ? 'heading' : 'paragraph', text: bl.text.trim(), rtl: rtl2, align: rtl2 ? 'right' : 'left', size: bl.type === 'heading' ? 15 : 11 });
+      }
+    });
+    return out;
+  }
+
+  async function handleFile(file) {
+    if (state.busy) return;
+    if (!/pdf$/i.test(file.name || '') && file.type !== 'application/pdf') { setStatus('الرجاء اختيار ملف PDF.', 'err'); return; }
+    state.busy = true;
+    state.file = file;
+    state.aiUsed = 0;
+    $('p2wResult').hidden = true;
+    setStatus('جارٍ قراءة الملف «' + file.name + '»…');
+    setProgress(2);
+    try {
+      var buf = await file.arrayBuffer();
+      state.bytes = new Uint8Array(buf);
+      var parsed = await BnshPdf2Docx.parsePdf(state.bytes, function (i, n) {
+        setProgress(5 + 75 * i / n);
+        setStatus('جارٍ استخراج الصفحة ' + (i + 1) + ' من ' + n + '…');
+      });
+      state.parsed = parsed;
+      var wantAi = $('p2wAi').checked;
+      var cfg = aiConfig();
+      var scanned = parsed.pages.filter(function (p) { return p.scanned; });
+      if (wantAi && scanned.length) {
+        if (!cfg.ok || navigator.onLine === false) {
+          setStatus('الصفحات المصوّرة ستبقى كصور مضمّنة لأن التحسين الذكي غير متاح حالياً (' + (!cfg.ok ? 'لا يوجد مفتاح مزوّد مضبوط' : 'لا يوجد اتصال') + ').');
+        } else {
+          for (var s = 0; s < scanned.length; s++) {
+            var pg = scanned[s];
+            setStatus('🤖 تحسين ذكي للصفحة المصوّرة ' + (pg.index + 1) + ' (' + (s + 1) + '/' + scanned.length + ')…');
+            try {
+              var big = pg.images.slice().sort(function (a, b) { return (b.width * b.height) - (a.width * a.height); })[0];
+              var blocks = big ? await aiReconstructImage(big) : [];
+              if (blocks.length) {
+                var imgs = pg.blocks.filter(function (b) { return b.type === 'image'; });
+                pg.blocks = blocks.concat(imgs.length > 1 ? imgs.slice(1) : []);
+                pg.aiReconstructed = true;
+                state.aiUsed++;
+              }
+            } catch (e) {
+              pg.aiError = (e && e.message) ? e.message : String(e);
+            }
+          }
+        }
+      }
+      setProgress(90);
+      setStatus('جارٍ إنشاء ملف Word…');
+      await rebuildDocx();
+      setProgress(100);
+      renderResult();
+      var errs = parsed.pages.filter(function (p) { return p.aiError; }).length;
+      setStatus('✅ تم التحويل بنجاح' + (state.aiUsed ? ' (مع تحسين ذكي لـ ' + state.aiUsed + ' صفحة مصوّرة)' : '') + (errs ? ' — تعذّر التحسين الذكي لـ ' + errs + ' صفحة فبقيت صورها مضمّنة' : '') + '.', 'ok');
+      setTimeout(function () { setProgress(null); }, 800);
+    } catch (e) {
+      setProgress(null);
+      setStatus('❌ ' + (e && e.message ? e.message : 'تعذّر تحويل الملف.'), 'err');
+    }
+    state.busy = false;
+  }
+
+  async function rebuildDocx() {
+    var out = await BnshPdf2Docx.buildDocx(state.parsed, { title: (state.file && state.file.name || '').replace(/\.pdf$/i, '') });
+    state.docx = out.bytes;
+    state.stats = out.stats;
+  }
+
+  function renderResult() {
+    var p = state.parsed;
+    var st = state.stats || {};
+    var scanned = p.pages.filter(function (x) { return x.scanned; }).length;
+    $('p2wStats').innerHTML =
+      stat(p.pageCount, 'صفحات') + stat((st.paragraphs || 0) + (st.headings || 0), 'فقرات وعناوين') + stat(st.tables || 0, 'جداول') + stat(st.images || 0, 'صور') + stat(scanned, 'صفحات مصوّرة') + stat(((state.docx ? state.docx.length : 0) / 1024).toFixed(0) + ' KB', 'حجم ملف Word');
+    var html = '';
+    p.pages.forEach(function (pg) {
+      html += '<div class="p2w-page"><h4>الصفحة ' + (pg.index + 1) + (pg.scanned ? ' — مصوّرة' + (pg.aiReconstructed ? ' (أُعيد بناؤها بالذكاء الاصطناعي)' : '') : '') + '</h4>';
+      pg.blocks.forEach(function (b) {
+        if (b.type === 'table') {
+          html += '<table class="p2w-tbl">' + b.rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + escHtml(c.text) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+        } else if (b.type === 'image') {
+          var url = '';
+          try { url = URL.createObjectURL(new Blob([b.image.data], { type: b.image.mime })); } catch (e) {}
+          html += '<div class="p2w-block">' + (url ? '<img src="' + url + '" alt="صورة">' : '🖼️ صورة') + '</div>';
+        } else {
+          html += '<div class="p2w-block' + (b.type === 'heading' ? ' h' : '') + '" dir="' + (b.rtl ? 'rtl' : 'ltr') + '">' + escHtml(b.text) + '</div>';
+        }
+      });
+      html += '</div>';
+    });
+    $('p2wPreview').innerHTML = html || '<p class="p2w-note">لم يتم العثور على محتوى.</p>';
+    $('p2wResult').hidden = false;
+  }
+  function stat(v, label) { return '<div class="p2w-stat"><b>' + escHtml(v) + '</b><span>' + escHtml(label) + '</span></div>'; }
+
+  $('p2wDownload').addEventListener('click', function () {
+    if (!state.docx) return;
+    var name = ((state.file && state.file.name) || 'document.pdf').replace(/\.pdf$/i, '') + '.docx';
+    var blob = new Blob([state.docx], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    notify('⬇️ تم تجهيز ' + name);
+  });
+
+  window.BnshPdf2WordUI = { open: openTool, close: closeTool, state: state, handleFile: handleFile };
+})();
+
 </script>
 </body>
 </html>
